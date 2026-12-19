@@ -73,23 +73,36 @@ export BLENDLOOP_REASONING_EFFORT="${BLENDLOOP_REASONING_EFFORT:-low}"
 export MPLBACKEND=Agg
 
 FORCE_SYSTEMS="${FORCE_SYSTEMS:-}"
+SYSTEM_RETRIES="${SYSTEM_RETRIES:-3}"
+RETRY_DELAY_S="${RETRY_DELAY_S:-20}"
 run_system() {
   local system="$1"
   local force_flag=""
   case ",$FORCE_SYSTEMS," in *",$system,"*) force_flag="--force" ;; esac
-  log "system $system start${force_flag:+ (force)}"
-  "$BLENDER" -b --factory-startup --disable-autoexec --python-exit-code 1 --python "$REPO_ROOT/bench/run_loop.py" -- \
-    --system "$system" --instances "@$INSTANCES_FILE" \
-    --results-dir "$RESULTS_DIR" --bench-data "$CLONE_DIR/bench_data" \
-    --budget "$BUDGET" $force_flag > "$LOG_DIR/$system.log" 2>&1
-  local code=$?
+  local attempt=1
+  local code=1
+  while [ "$attempt" -le "$SYSTEM_RETRIES" ]; do
+    log "system $system start${force_flag:+ (force)} attempt=$attempt"
+    "$BLENDER" -b --factory-startup --disable-autoexec --python-exit-code 1 --python "$REPO_ROOT/bench/run_loop.py" -- \
+      --system "$system" --instances "@$INSTANCES_FILE" \
+      --results-dir "$RESULTS_DIR" --bench-data "$CLONE_DIR/bench_data" \
+      --budget "$BUDGET" $force_flag > "$LOG_DIR/$system.log" 2>&1
+    code=$?
+    if [ "$code" -eq 0 ]; then break; fi
+    if [ "$code" -eq 2 ]; then
+      log "rate limited/paused during $system; stopping pipeline cleanly"
+      exit 2
+    fi
+    force_flag=""
+    attempt=$((attempt + 1))
+    if [ "$attempt" -le "$SYSTEM_RETRIES" ]; then
+      log "system $system failed (exit $code); resuming in ${RETRY_DELAY_S}s"
+      sleep "$RETRY_DELAY_S"
+    fi
+  done
   log "system $system exit=$code"
-  if [ "$code" -eq 2 ]; then
-    log "rate limited/paused during $system; stopping pipeline cleanly"
-    exit 2
-  fi
   if [ "$code" -ne 0 ]; then
-    log "system $system failed (exit $code); see $LOG_DIR/$system.log"
+    log "system $system failed (exit $code) after $SYSTEM_RETRIES attempts; see $LOG_DIR/$system.log"
     exit "$code"
   fi
 }
