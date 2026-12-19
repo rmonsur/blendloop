@@ -1,9 +1,9 @@
 """B2/B3: 3D parameter error against BlenderGym's hidden goal scripts.
 
 Pure Python (stdlib only) so it runs in .venv and inside Blender.
+The static goal.py parser lives in bench/goal_parser.py.
 
 Public seam (see docs/CHECKLIST.md):
-    parse_goal_script(source: str) -> dict          static AST parse of goal.py
     param_errors(goal_state, final_state) -> ParamErrors
     improvement_ratio(start_error, final_error) -> float   (< 1.0 = success)
 
@@ -20,7 +20,7 @@ Error definitions (hand-worked in tests/test_param_error.py):
     placement position (m)   Euclidean distance between locations
     placement rotation (deg) angle between orientations R_goal^T R_final
     light color RGB distance Euclidean distance between RGB triples
-    light energy rel %       |final - goal| / max(|goal|, EPS) * 100
+    light energy rel %       |final - goal| / max(|goal|, ENERGY_FLOOR_W) * 100
     light position (m)       Euclidean distance between locations
     light rotation (deg)     angle between orientations
     shape-key absolute error |final - goal|
@@ -31,18 +31,18 @@ ParamErrors.missing (is_valid False), so deleting or mangling an object can
 never lower the error or the improvement ratio.
 """
 
-import ast
 import math
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
-EPS = 1e-9
-RADIANS_TO_DEGREES = 180.0 / math.pi
+from .goal_parser import RADIANS_TO_DEGREES, as_scalar, as_vector
+
 DEGREES_TO_RADIANS = math.pi / 180.0
+# Tolerance below which two orientations are treated as identical (the trace
+# of R1^T R2 is 3 up to floating-point noise).
+ROTATION_ZERO_TOL = 1e-9
 # Worst-case error for a goal parameter that is absent or malformed in the
 # final state. Infinite so it is strictly larger than any finite error.
-# Fail-closed: deleting/mangling a goal object can never lower the total
-# error or the improvement ratio.
 MISSING_PARAMETER_PENALTY = math.inf
 # Relative energy error uses this floor in the denominator (watts) so a goal
 # energy near zero cannot produce an unbounded percentage, and the percentage
@@ -86,29 +86,6 @@ class ParamErrors:
         )
 
 
-def _as_scalar(value: Any) -> Optional[float]:
-    """Finite real number (rejects bool, strings, NaN, inf, overflowing ints)."""
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return None
-    try:
-        number = float(value)
-    except OverflowError:
-        return None
-    return number if math.isfinite(number) else None
-
-
-def _as_vector(value: Any, length: int) -> Optional[List[float]]:
-    if not isinstance(value, (list, tuple)) or len(value) != length:
-        return None
-    result: List[float] = []
-    for item in value:
-        number = _as_scalar(item)
-        if number is None:
-            return None
-        result.append(number)
-    return result
-
-
 def _euclidean(a: List[float], b: List[float]) -> float:
     # hypot avoids intermediate overflow for very large (finite) coordinates.
     return math.hypot(*(x - y for x, y in zip(a, b)))
@@ -136,7 +113,7 @@ def _rotation_angle_deg(goal_deg: List[float], final_deg: List[float]) -> float:
         for col in range(3):
             trace += r1[row][col] * r2[row][col]  # trace(R1^T R2)
     cosine = max(-1.0, min(1.0, (trace - 1.0) / 2.0))
-    if cosine >= 1.0 - 1e-9:
+    if cosine >= 1.0 - ROTATION_ZERO_TOL:
         return 0.0
     return math.acos(cosine) * RADIANS_TO_DEGREES
 
@@ -165,16 +142,16 @@ def param_errors(goal_state: Dict[str, Any], final_state: Dict[str, Any]) -> Par
 
     for name, goal_obj in goal_objects.items():
         final_obj = final_objects.get(name) or {}
-        goal_loc = _as_vector(goal_obj.get("location"), 3)
+        goal_loc = as_vector(goal_obj.get("location"), 3)
         if goal_loc is not None:
-            final_loc = _as_vector(final_obj.get("location"), 3)
+            final_loc = as_vector(final_obj.get("location"), 3)
             if final_loc is None:
                 penalize(placement_position, name, "objects", "location")
             else:
                 placement_position[name] = _euclidean(goal_loc, final_loc)
-        goal_rot = _as_vector(goal_obj.get("rotation_euler_deg"), 3)
+        goal_rot = as_vector(goal_obj.get("rotation_euler_deg"), 3)
         if goal_rot is not None:
-            final_rot = _as_vector(final_obj.get("rotation_euler_deg"), 3)
+            final_rot = as_vector(final_obj.get("rotation_euler_deg"), 3)
             if final_rot is None:
                 penalize(placement_rotation, name, "objects", "rotation_euler_deg")
             else:
@@ -182,9 +159,9 @@ def param_errors(goal_state: Dict[str, Any], final_state: Dict[str, Any]) -> Par
 
     for name, goal_light in goal_lights.items():
         final_light = final_lights.get(name) or {}
-        goal_energy = _as_scalar(goal_light.get("energy"))
+        goal_energy = as_scalar(goal_light.get("energy"))
         if goal_energy is not None:
-            final_energy = _as_scalar(final_light.get("energy"))
+            final_energy = as_scalar(final_light.get("energy"))
             if final_energy is None:
                 penalize(light_energy, name, "lights", "energy")
             else:
@@ -194,33 +171,33 @@ def param_errors(goal_state: Dict[str, Any], final_state: Dict[str, Any]) -> Par
                     * 100.0
                 )
                 light_energy[name] = min(relative_pct, ENERGY_REL_ERROR_CAP_PCT)
-        goal_color = _as_vector(goal_light.get("color"), 3)
+        goal_color = as_vector(goal_light.get("color"), 3)
         if goal_color is not None:
-            final_color = _as_vector(final_light.get("color"), 3)
+            final_color = as_vector(final_light.get("color"), 3)
             if final_color is None:
                 penalize(light_color, name, "lights", "color")
             else:
                 light_color[name] = _euclidean(goal_color, final_color)
-        goal_loc = _as_vector(goal_light.get("location"), 3)
+        goal_loc = as_vector(goal_light.get("location"), 3)
         if goal_loc is not None:
-            final_loc = _as_vector(final_light.get("location"), 3)
+            final_loc = as_vector(final_light.get("location"), 3)
             if final_loc is None:
                 penalize(light_position, name, "lights", "location")
             else:
                 light_position[name] = _euclidean(goal_loc, final_loc)
-        goal_rot = _as_vector(goal_light.get("rotation_euler_deg"), 3)
+        goal_rot = as_vector(goal_light.get("rotation_euler_deg"), 3)
         if goal_rot is not None:
-            final_rot = _as_vector(final_light.get("rotation_euler_deg"), 3)
+            final_rot = as_vector(final_light.get("rotation_euler_deg"), 3)
             if final_rot is None:
                 penalize(light_rotation, name, "lights", "rotation_euler_deg")
             else:
                 light_rotation[name] = _rotation_angle_deg(goal_rot, final_rot)
 
     for name, goal_value in goal_keys.items():
-        goal_scalar = _as_scalar(goal_value)
+        goal_scalar = as_scalar(goal_value)
         if goal_scalar is None:
             continue
-        final_scalar = _as_scalar(final_keys.get(name))
+        final_scalar = as_scalar(final_keys.get(name))
         if final_scalar is None:
             shape_keys[name] = MISSING_PARAMETER_PENALTY
             missing.append("shape_keys:{}".format(name))
@@ -246,159 +223,3 @@ def improvement_ratio(start_error: float, final_error: float) -> float:
     if start_error <= 0.0:
         return 1.0 if final_error <= 0.0 else float("inf")
     return float(final_error) / float(start_error)
-
-
-# ---------------------------------------------------------------------------
-# Static goal.py parser (never executes the hidden script)
-# ---------------------------------------------------------------------------
-
-def _literal(node: ast.AST) -> Optional[Any]:
-    try:
-        return ast.literal_eval(node)
-    except (ValueError, SyntaxError, TypeError, OverflowError):
-        return None
-
-
-def _subscript_key(node: ast.AST) -> Optional[str]:
-    """Return the string key of ``something['Name']``."""
-    if isinstance(node, ast.Subscript):
-        key = _literal(node.slice)
-        if isinstance(key, str):
-            return key
-    return None
-
-
-def _resolve_object_alias(node: ast.AST) -> Optional[str]:
-    """``bpy.data.objects['Chair']`` -> 'Chair'."""
-    if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Attribute):
-        if node.value.attr == "objects" and isinstance(node.value.value, ast.Attribute):
-            if node.value.value.attr == "data" and isinstance(node.value.value.value, ast.Name):
-                if node.value.value.value.id == "bpy":
-                    return _subscript_key(node)
-    return None
-
-
-def _resolve_keyblock_alias(node: ast.AST) -> Optional[str]:
-    """``bpy.data.shape_keys['Key'].key_blocks['Smile']`` -> 'Smile'."""
-    if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Attribute):
-        if node.value.attr == "key_blocks":
-            base = node.value.value
-            if isinstance(base, ast.Subscript) and isinstance(base.value, ast.Attribute):
-                if base.value.attr == "shape_keys" and isinstance(base.value.value, ast.Attribute):
-                    if base.value.value.attr == "data" and isinstance(base.value.value.value, ast.Name):
-                        if base.value.value.value.id == "bpy":
-                            return _subscript_key(node)
-    return None
-
-
-def _target_parts(target: ast.AST) -> Optional[Tuple[str, str, List[str]]]:
-    """Split ``a.b.c`` into (kind, name, ['b', 'c']).
-
-    kind is 'alias' for a plain Name base, 'object' for
-    ``bpy.data.objects['Name'].attr`` and 'keyblock' for
-    ``bpy.data.shape_keys['Key'].key_blocks['Smile'].attr``.
-    """
-    attributes: List[str] = []
-    node = target
-    while isinstance(node, ast.Attribute):
-        attributes.insert(0, node.attr)
-        node = node.value
-    if isinstance(node, ast.Name):
-        return "alias", node.id, attributes
-    if isinstance(node, ast.Subscript):
-        resolved_object = _resolve_object_alias(node)
-        if resolved_object is not None:
-            return "object", resolved_object, attributes
-        resolved_key = _resolve_keyblock_alias(node)
-        if resolved_key is not None:
-            return "keyblock", resolved_key, attributes
-    return None
-
-
-def _iter_assignments(tree: ast.AST):
-    """Yield (target, value) for every Assign node, recursing into blocks."""
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Assign) and len(node.targets) == 1:
-            yield node.targets[0], node.value
-
-
-def parse_goal_script(source: str) -> Dict[str, Any]:
-    """Statically parse a BlenderGym goal.py into a normalized state dict."""
-    tree = ast.parse(source)
-    object_aliases: Dict[str, str] = {}
-    keyblock_aliases: Dict[str, str] = {}
-    props: Dict[str, Dict[str, Any]] = {}
-    shape_keys: Dict[str, float] = {}
-
-    for target, value in _iter_assignments(tree):
-        if isinstance(target, ast.Name):
-            resolved_object = _resolve_object_alias(value)
-            if resolved_object is not None:
-                object_aliases[target.id] = resolved_object
-                continue
-            resolved_key = _resolve_keyblock_alias(value)
-            if resolved_key is not None:
-                keyblock_aliases[target.id] = resolved_key
-                continue
-            continue
-
-        parts = _target_parts(target)
-        if parts is None:
-            continue
-        kind, owner, attributes = parts
-        if not attributes:
-            continue
-
-        literal = _literal(value)
-        scalar = _as_scalar(literal)
-        if kind == "keyblock":
-            if attributes == ["value"] and scalar is not None:
-                shape_keys[owner] = scalar
-            continue
-        if kind == "alias" and owner in keyblock_aliases:
-            if attributes == ["value"] and scalar is not None:
-                shape_keys[keyblock_aliases[owner]] = scalar
-            continue
-
-        if kind == "object":
-            name = owner
-        elif kind == "alias" and owner in object_aliases:
-            name = object_aliases[owner]
-        else:
-            continue
-
-        entry = props.setdefault(name, {})
-        if attributes == ["location"]:
-            vector = _as_vector(literal, 3)
-            if vector is not None:
-                entry["location"] = vector
-        elif attributes == ["rotation_euler"]:
-            vector = _as_vector(literal, 3)
-            if vector is not None:
-                entry["rotation_euler_deg"] = [angle * RADIANS_TO_DEGREES for angle in vector]
-        elif attributes == ["rotation_euler_deg"]:
-            vector = _as_vector(literal, 3)
-            if vector is not None:
-                entry["rotation_euler_deg"] = vector
-        elif attributes == ["scale"]:
-            vector = _as_vector(literal, 3)
-            if vector is not None:
-                entry["scale"] = vector
-        elif attributes == ["data", "energy"]:
-            if scalar is not None:
-                entry["energy"] = scalar
-        elif attributes == ["data", "color"]:
-            vector = _as_vector(literal, 3)
-            if vector is not None:
-                entry["color"] = vector
-
-    objects: Dict[str, Dict[str, Any]] = {}
-    lights: Dict[str, Dict[str, Any]] = {}
-    for name, entry in props.items():
-        if not entry:
-            continue
-        if "energy" in entry or "color" in entry:
-            lights[name] = entry
-        else:
-            objects[name] = entry
-    return {"objects": objects, "lights": lights, "shape_keys": shape_keys}

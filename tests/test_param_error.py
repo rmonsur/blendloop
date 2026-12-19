@@ -19,13 +19,13 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from bench.goal_parser import parse_goal_script  # noqa: E402
 from bench.param_error import (  # noqa: E402
     ENERGY_REL_ERROR_CAP_PCT,
     MISSING_PARAMETER_PENALTY,
     ParamErrors,
     improvement_ratio,
     param_errors,
-    parse_goal_script,
 )
 
 REAL_PLACEMENT_GOAL = REPO_ROOT / "BlenderGym-Open" / "bench_data" / "placement1" / "goal.py"

@@ -37,6 +37,7 @@ DEFAULT_TIMEOUT_S = 180
 MAX_RETRIES = 3
 RETRY_BACKOFF_S = 5.0
 RETRYABLE_STATUS = (429, 500, 502, 503, 504)
+ERROR_BODY_MAX_CHARS = 500
 # data URI magic prefixes -> real mime type (TaskSolver labels PNG bytes as jpeg)
 IMAGE_MAGIC_TO_MIME = (
     ("iVBORw0KGgo", "image/png"),
@@ -138,7 +139,7 @@ class FireworksModel(object):
                 with urllib.request.urlopen(request, timeout=DEFAULT_TIMEOUT_S) as response:
                     return json.loads(response.read().decode("utf-8"))
             except urllib.error.HTTPError as error:
-                detail = error.read().decode("utf-8", errors="replace")[:500]
+                detail = error.read().decode("utf-8", errors="replace")[:ERROR_BODY_MAX_CHARS]
                 last_error = RuntimeError(
                     "Fireworks HTTP {}: {}".format(error.code, detail)
                 )
@@ -163,31 +164,13 @@ class FireworksModel(object):
         body["model"] = self.api_model
 
         results: List[Optional[Tuple[dict, dict]]] = [None] * n_choices
+        errors: List[Optional[BaseException]] = [None] * n_choices
 
         def worker(index: int) -> None:
-            response = self._post(body)
-            choices = response.get("choices") or []
-            if not choices:
-                raise RuntimeError("Fireworks response had no choices: {}".format(response))
-            message = choices[0].get("message", {})
-            content = message.get("content")
-            if isinstance(content, list):
-                content = "".join(
-                    part.get("text", "") for part in content if isinstance(part, dict)
-                )
-            metadata = {
-                "usage": response.get("usage", {}),
-                "model": response.get("model"),
-                "requested_model": self.api_model,
-                "id": response.get("id"),
-                "finish_reason": choices[0].get("finish_reason"),
-            }
-            logger.info(
-                "Fireworks served model={} usage={}",
-                metadata["model"],
-                metadata["usage"],
-            )
-            results[index] = ({"role": "assistant", "content": content or ""}, metadata)
+            try:
+                results[index] = self._complete(body)
+            except BaseException as error:  # capture and re-raise on the caller thread
+                errors[index] = error
 
         if n_choices > 1:
             threads = [threading.Thread(target=worker, args=(i,)) for i in range(n_choices)]
@@ -197,9 +180,44 @@ class FireworksModel(object):
                 thread.join()
         else:
             worker(0)
-        messages = [res[0] for res in results if res is not None]
-        metadata = [res[1] for res in results if res is not None]
+        for error in errors:
+            if error is not None:
+                raise error
+        messages: List[dict] = []
+        metadata: List[dict] = []
+        for index in range(n_choices):
+            result = results[index]
+            if result is None:
+                raise RuntimeError("Fireworks worker {} returned no result".format(index))
+            messages.append(result[0])
+            metadata.append(result[1])
         return messages, metadata
+
+    def _complete(self, body: dict) -> Tuple[dict, dict]:
+        """POST once and normalize the response into (message, metadata)."""
+        response = self._post(body)
+        choices = response.get("choices") or []
+        if not choices:
+            raise RuntimeError("Fireworks response had no choices: {}".format(response))
+        message = choices[0].get("message", {})
+        content = message.get("content")
+        if isinstance(content, list):
+            content = "".join(
+                part.get("text", "") for part in content if isinstance(part, dict)
+            )
+        metadata = {
+            "usage": response.get("usage", {}),
+            "model": response.get("model"),
+            "requested_model": self.api_model,
+            "id": response.get("id"),
+            "finish_reason": choices[0].get("finish_reason"),
+        }
+        logger.info(
+            "Fireworks served model={} usage={}",
+            metadata["model"],
+            metadata["usage"],
+        )
+        return {"role": "assistant", "content": content or ""}, metadata
 
     def rough_guess(
         self,
