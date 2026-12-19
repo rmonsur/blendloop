@@ -20,7 +20,7 @@ VENV_BIN="$REPO_ROOT/.venv/bin"
 INSTANCES_FILE="$SCRIPT_DIR/eval_instances.txt"
 BUDGET="${BUDGET:-60}"
 EVAL_RENDER_DIR="$CLONE_DIR/eval_renders/blendloop_results"
-LOG_DIR="$RESULTS_DIR/logs"
+LOG_DIR="${EVAL_LOG_DIR:-/tmp/bench_eval_logs}"
 mkdir -p "$LOG_DIR" "$RESULTS_DIR"
 
 log() { printf '[eval %s] %s\n' "$(date +%H:%M:%S)" "$*"; }
