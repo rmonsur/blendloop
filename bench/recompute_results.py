@@ -11,6 +11,7 @@ Usage: .venv/bin/python -m bench.recompute_results bench/results
 """
 
 import argparse
+import hashlib
 import json
 import math
 import sys
@@ -54,12 +55,26 @@ def recompute_record(record: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     directory = Path(instance_dir)
     if not (directory / "goal.py").is_file():
         return None
-    start_state = record.get("start_state")
-    if not isinstance(start_state, dict):
-        start_path = directory / "start.py"
-        if not start_path.is_file():
+    start_path = directory / "start.py"
+    persisted_state = record.get("start_state")
+    start_hash = None
+    if start_path.is_file():
+        # start.py is the authoritative ground truth. A cached start_state is
+        # only a convenience copy; if it disagrees the record is refused.
+        start_text = start_path.read_text(encoding="utf-8")
+        start_state = parse_goal_script(start_text)
+        start_hash = hashlib.sha256(start_text.encode("utf-8")).hexdigest()
+        if isinstance(persisted_state, dict) and persisted_state != start_state:
+            print(
+                "recompute: refusing %s: persisted start_state differs from start.py"
+                % record.get("instance_id"),
+                file=sys.stderr,
+            )
             return None
-        start_state = parse_goal_script(start_path.read_text(encoding="utf-8"))
+    elif isinstance(persisted_state, dict):
+        start_state = persisted_state
+    else:
+        return None
     goal_state = parse_goal_script((directory / "goal.py").read_text(encoding="utf-8"))
     task_family = record.get("task_family") or "placement"
     start_errors, final_errors, start_summary, final_summary = _errors_for(
@@ -70,6 +85,10 @@ def recompute_record(record: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         return None  # never publish a ratio from an invalid start state
     updated = dict(record)
     updated["start_state"] = start_state
+    if start_hash is not None:
+        updated["start_state_sha256"] = start_hash
+    else:
+        updated.pop("start_state_sha256", None)
     updated["param_errors"] = {"start": start_summary, "final": final_summary}
     updated["improvement_ratio"] = improvement_ratio(start_total, final_summary["total"])
     updated["success"] = bool(final_errors.is_valid and updated["improvement_ratio"] < 1.0)

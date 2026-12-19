@@ -434,3 +434,44 @@ def test_plan_instance_write_same_system_force_preserves_other_systems_and_race(
     assert payload["per_system"]["S1"]["improvement_ratio"] == pytest.approx(0.6)
     assert payload["per_system"]["S2b"]["improvement_ratio"] == pytest.approx(0.2)
     assert payload["race"]["S3"]["rounds"] == 4
+
+
+def test_recompute_rejects_tampered_persisted_start_state(tmp_path):
+    record = _recompute_fixture(tmp_path)
+    # attacker-supplied cached start state differs from the authoritative start.py
+    record["start_state"] = {
+        "objects": {}, "lights": {"top": {"energy": 400.0}, "side": {"energy": 0.0}}, "shape_keys": {}
+    }
+    assert recompute_record(record) is None
+
+
+def test_recompute_prefers_parsed_start_py_and_records_hash(tmp_path=None):
+    import hashlib
+    import tempfile
+    from pathlib import Path as _Path
+
+    tmp = _Path(tempfile.mkdtemp())
+    record = _recompute_fixture(tmp)
+    updated = recompute_record(record)
+    assert updated is not None
+    start_text = (tmp / "bench_data" / "lighting11" / "start.py").read_text()
+    assert updated["start_state_sha256"] == hashlib.sha256(start_text.encode("utf-8")).hexdigest()
+    # a matching persisted cache is accepted
+    again = dict(record)
+    again["start_state"] = updated["start_state"]
+    assert recompute_record(again) is not None
+
+
+def test_recompute_falls_back_to_persisted_start_state_only_when_start_py_absent(tmp_path):
+    record = _recompute_fixture(tmp_path)
+    persisted = {
+        "objects": {},
+        "lights": {"top": {"energy": 0.0}, "side": {"energy": 0.0}},
+        "shape_keys": {},
+    }
+    record["start_state"] = persisted
+    (tmp_path / "bench_data" / "lighting11" / "start.py").unlink()
+    updated = recompute_record(record)
+    assert updated is not None
+    assert updated["improvement_ratio"] == pytest.approx((0.025 + 8.5) / 100.0)
+    assert "start_state_sha256" not in updated
