@@ -215,20 +215,19 @@ if inf_new == inf and block not in inf:
     raise SystemExit("inference.py: task_instance_count_dict not found")
 inf_path.write_text(inf_new)
 
-# --- render scripts: Cycles compute_device_type CUDA -> METAL on macOS ----
-# Upstream hardcodes CUDA, which is not a valid Cycles enum on macOS.
-render_scripts = [
-    clone / "system" / "blender_base" / "pipeline_render_script.py",
-    clone / "system" / "blender_base" / "standard.py",
-    clone / "bench_data" / "pipeline_render_script.py",
-    clone / "bench_data" / "all_render_script.py",
-]
+# --- render scripts: macOS Metal + argv-index-independent arguments -------
+# Upstream hardcodes CUDA (not a valid Cycles enum on macOS) and reads the
+# script/render paths from sys.argv[6]/[7], which breaks once Blender is
+# called with extra flags (--factory-startup --disable-autoexec).
+render_scripts = sorted((clone / "bench_data").glob("*.py")) + sorted(
+    (clone / "system" / "blender_base").glob("*.py")
+)
 for script in render_scripts:
-    if not script.is_file():
-        continue
     text = script.read_text()
     patched = text.replace("compute_device_type = 'CUDA'", "compute_device_type = 'METAL'")
     patched = patched.replace('compute_device_type = "CUDA"', 'compute_device_type = "METAL"')
+    patched = patched.replace("sys.argv[6]", "sys.argv[-2]")
+    patched = patched.replace("sys.argv[7]", "sys.argv[-1]")
     if patched != text:
         script.write_text(patched)
 
