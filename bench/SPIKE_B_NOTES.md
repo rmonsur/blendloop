@@ -274,3 +274,36 @@ PATH="$PWD/../.venv/bin:$PATH" BLENDLOOP_FW_KEY=... MPLBACKEND=Agg \
   --generator_type fireworks-auto --verifier_type fireworks-auto \
   --tree_dims 3x4 --info_saving_dir_path info_saved/run1
 ```
+
+## Phase 2 bench pipeline verification (Blender 3.6.0, fake transport)
+
+`bench/run_loop.py` was run inside Blender 3.6.0 on the dev instance
+`placement4` with a fake HTTP transport (no API key):
+
+```bash
+blender -b --factory-startup --disable-autoexec --python <smoke> -- \
+  --system S2b --instances placement4 --results-dir <tmp> --budget 20 --max-rounds 2
+```
+
+Result: exit 0, 2 rounds, `improvement_ratio = 0.0`, `success = true`; wrote
+`instances/placement_0004.json` (site/README.md v1 schema, `best_edits`
+included for export), `assets/placement_0004_{start,goal,final}.png` and
+`assets/placement_0004_r{0,1}_{candidate,heatmap}.png`, and
+`last_finished.json`. The warm worker pool (4 Blender 3.6 daemons), `loop.py`,
+`micro_polish` (polish_ms ~1.2 s), `verifier`, `prompt_builder` and
+`fireworks_client` all ran on Blender 3.6's bundled Python 3.10.12.
+
+Then `bench/export_metadata.export_from_results_dir(<results>)` wrote
+`proposals/placement_0004_S2b_{r0,selected}.py` and `official_metadata.json`,
+which `evaluation.py` consumed (exit 0, `eval_renders/blendloop_bench_smoke_results/`):
+`selected_n_clip = 1.0e-7`, `selected_pl = 4.1e-10` (the fake transport placed the
+object exactly at the goal). `bench/summarize.py <results> --eval-dir <eval_dir>`
+then produced `summary.json` mapping those official scores to S2b
+(`B1_photometric = 0.0`, `B1_clip = 1.0`) and the start baseline to S0
+(`B1_photometric = 0.001889`, `B1_clip = 0.9782`), with B2/B3/B7 metrics,
+ttft_curve, misses and H1-H4 (H4 `pass`, H1-H3 `inconclusive` with N=1).
+
+Two Blender 3.6 issues in the add-on were found during this smoke and fixed by
+Agent 1: `scene.node_tree` is None until `scene.use_nodes = True`
+(`worker_render.DepthCompositor._setup_legacy`), and the legacy File Output node
+treats `base_path` as a directory (EXR path `<dir>/<prefix>_<frame>.exr`).

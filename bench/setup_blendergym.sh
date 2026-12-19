@@ -1,21 +1,9 @@
 #!/usr/bin/env bash
-# Set up the official BlenderGym harness for BlendLoop (Spike B).
-#
-# What this does, in order:
-#   1. Clone BlenderGym-Open into ./BlenderGym-Open (gitignored, never vendored)
-#      and pin it to the exact commit verified in bench/SPIKE_B_NOTES.md.
-#   2. Patch its SSH clone URLs (git@github.com:...) to HTTPS.
-#   3. Install BlenderGym's Python deps into .venv (uv-managed Python 3.10.19; no conda).
-#   4. Copy our own TaskSolver plug-in (bench/fireworks_plugin.py -> fireworks.py).
-#   5. Download Blender 3.6.0 (macOS arm64, SHA-256 pinned) directly into
-#      ./infinigen/blender/ instead of running the full Infinigen install.
-#      Placement/Lighting tasks only need the Blender 3.6 binary, never the
-#      Infinigen Python package (see bench/SPIKE_B_NOTES.md).
-#   6. Download BG_bench_data (SHA-256 pinned) via the repo's generate_benchdata.py
-#      into ./bench_data/.
-#   7. Patch the clone (agent.py registration, decord guard, task list, macOS
-#      Metal, hardened blender_step flags).
-#
+# Set up the official BlenderGym harness for BlendLoop (Spike B). See
+# bench/SPIKE_B_NOTES.md for the pinned commit/SHA-256 values and the finding
+# that Placement/Lighting need only the Blender 3.6 binary (not Infinigen).
+# Steps: clone + pin -> HTTPS patch -> deps into .venv -> Fireworks plug-in ->
+# Blender 3.6 dmg (hash-checked) -> bench_data (hash-checked) -> clone patches.
 # Usage: bash bench/setup_blendergym.sh
 set -euo pipefail
 
