@@ -63,3 +63,22 @@ def clear_exrs(prefix):
             os.remove(path)
         except OSError:
             pass
+
+
+def has_modern_compositor(scene):
+    """Blender 5.x exposes scene.compositing_node_group; 3.6/4.x use scene.node_tree."""
+    return hasattr(scene, "compositing_node_group")
+
+
+def ensure_legacy_node_tree(scene):
+    """Return scene.node_tree for legacy Blender (3.6/4.x), enabling use_nodes first.
+
+    In Blender 3.6 scene.node_tree is None until scene.use_nodes = True.
+    """
+    tree = getattr(scene, "node_tree", None)
+    if tree is None:
+        scene.use_nodes = True
+        tree = getattr(scene, "node_tree", None)
+    if tree is None:
+        raise RuntimeError("scene.node_tree is unavailable even with use_nodes enabled")
+    return tree

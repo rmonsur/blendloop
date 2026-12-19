@@ -40,7 +40,9 @@ HIST_BINS = 32
 SOBEL_NORM = 4.0
 NEUTRAL_THRESHOLD = 0.05
 DEPTH_FOREGROUND_MIN = 0.0
-DEPTH_FOREGROUND_MAX = 1e6
+# Foreground depth must be closer than this; backgrounds are 65504 (Blender 3.6
+# half-float EXR) or ~1e10 / inf (Blender 5.x), all above this cutoff.
+DEPTH_FOREGROUND_MAX = 1e4
 EDGE_MASK_THRESHOLD = 0.1
 HEATMAP_BASE_GREY = 64
 HEATMAP_SPAN = 191

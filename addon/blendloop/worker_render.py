@@ -7,7 +7,14 @@ bpy is imported lazily inside methods so this module stays importable in the
 import os
 import time
 
-from .worker_engines import clear_exrs, discover_engines, find_exr, pick_engine
+from .worker_engines import (
+    clear_exrs,
+    discover_engines,
+    ensure_legacy_node_tree,
+    find_exr,
+    has_modern_compositor,
+    pick_engine,
+)
 from .worker_guard import (
     DEFAULT_DIMENSION,
     DEFAULT_SAMPLES,
@@ -31,7 +38,7 @@ class DepthCompositor:
         self.scene = bpy.context.scene
         self.scene.render.use_compositing = True
         bpy.context.view_layer.use_pass_z = True
-        self._modern = hasattr(self.scene, "compositing_node_group")
+        self._modern = has_modern_compositor(self.scene)
         if self._modern:
             self._setup_modern()
         else:
@@ -54,13 +61,12 @@ class DepthCompositor:
         self._output = output
 
     def _setup_legacy(self):
-        tree = self.scene.node_tree
+        tree = ensure_legacy_node_tree(self.scene)
         tree.nodes.clear()
         render_layers = tree.nodes.new("CompositorNodeRLayers")
         output = tree.nodes.new("CompositorNodeOutputFile")
         output.format.file_format = "OPEN_EXR"
         output.format.color_depth = "32"
-        output.file_slots[0].path = "depth_"
         tree.links.new(render_layers.outputs["Depth"], output.inputs[0])
         self._output = output
 
@@ -69,7 +75,11 @@ class DepthCompositor:
             self._output.directory = os.path.dirname(prefix) or "."
             self._output.file_name = os.path.basename(prefix)
         else:
-            self._output.base_path = prefix
+            # Legacy (3.6/4.x) File Output: base_path is a directory and each
+            # slot path is a filename prefix; output is <dir>/<prefix>_<frame>.exr,
+            # which matches find_exr(prefix) -> <dir>/<prefix>*.exr.
+            self._output.base_path = (os.path.dirname(prefix) or ".") + os.sep
+            self._output.file_slots[0].path = os.path.basename(prefix) + "_"
 
 
 def _load_depth(exr_path, width, height):

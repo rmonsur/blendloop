@@ -121,3 +121,16 @@ def test_weights_frozen_match_protocol_constants():
         "W_SIL": verifier.W_SIL,
     }
     assert found == expected, "verifier weights drifted from bench/PROTOCOL.md"
+
+
+def test_silhouette_ignores_far_background_depth_sentinels():
+    # Blender 3.6 EXR stores background as 65504; 5.x uses ~1e10. Neither is foreground.
+    for background in (65504.0, 1e10, float("inf")):
+        depth = np.full((32, 32), background, dtype=np.float64)
+        depth[0:16, 0:16] = 5.0
+        mask = np.zeros((32, 32), dtype=bool)
+        mask[0:16, 0:16] = True
+        frame = Frame(rgb=solid(32, 32, 0.0), depth=depth)
+        reference = Frame(rgb=solid(32, 32, 0.0), mask=mask)
+        result = verifier.score(frame, reference)
+        assert result.terms["sil"] == pytest.approx(0.0), background

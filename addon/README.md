@@ -303,3 +303,32 @@ classifier); run with `BLENDLOOP_FW_KEY` exported for the real Fireworks call.
   `socket_arity` / `world_corners` in `dsl_types`, shared quadrant constants,
   shared `cache_hit_pct` helper; dead prefs/constants/imports removed; named
   constants for magic numbers; `panel_state.py` + `panel_draw.py` extracted.
+
+
+### Blender 3.6.0 vs 5.3.1 compatibility (benchmark daemon path)
+
+Verified for real on both binaries (3.6.0 at `infinigen/blender/blender`, 5.3.1
+`blender`): spawn pool -> reset -> apply (transform + light + shape key +
+material) -> render Workbench and EEVEE 8 samples -> depth .npy 256x256 ->
+restore baseline exact (max diff 0.000000) -> verifier V=0 on identical frames;
+plus the full headless runner/loop smoke on both versions.
+
+- Legacy compositor (3.6/4.x): `scene.node_tree` is `None` until
+  `scene.use_nodes = True`; `worker_engines.ensure_legacy_node_tree(scene)`
+  enables it first (and raises if still missing). Modern (5.x) detection via
+  `worker_engines.has_modern_compositor(scene)` (`scene.compositing_node_group`).
+- Legacy File Output node: `base_path` is a directory (not a filename prefix),
+  and output is `<dir>/<slot_path><frame>.exr`; `DepthCompositor.set_prefix`
+  now sets `base_path = dirname(prefix)/` and slot path `basename(prefix)_`, so
+  `find_exr(prefix)` (`<dir>/<prefix>*.exr`) matches on both versions (5.x uses
+  `directory` + `file_name` + `file_output_items`).
+- Depth background sentinels differ: 5.x ~1e10, 3.6 half-float EXR 65504
+  (32-bit EXR 1e10). `verifier.DEPTH_FOREGROUND_MAX = 1e4` excludes both (and
+  inf) from the foreground silhouette mask.
+- Engine IDs come from the runtime enum/probe on both versions
+  (`BLENDER_WORKBENCH`, `BLENDER_EEVEE`); `scene.eevee.taa_render_samples` and
+  `image.pixels.foreach_get` work on both; JPEG reference encoding works on
+  both with a PNG fallback if any image-save API raises.
+- Measured: 3.6 spawn 2 workers ~1.6 s, warm Workbench ~24-50 ms, EEVEE 8
+  samples ~4.5 s first render in a fresh process; 5.3.1 spawn ~3.3 s, warm
+  Workbench ~275 ms single / ~30-50 ms parallel, EEVEE ~2 s first render.

@@ -87,3 +87,43 @@ def test_baseline_capture_and_restore_roundtrip():
     assert bpy.light.data.energy == pytest.approx(750.0)
     assert tuple(bpy.base_color.default_value) == pytest.approx((0.8, 0.8, 0.8, 1.0))
     assert bpy.roughness.default_value == pytest.approx(0.5)
+
+
+class _LegacyScene:
+    """Fake 3.6 scene: node_tree is None until use_nodes is switched on."""
+
+    def __init__(self):
+        object.__setattr__(self, "_tree", object())
+        object.__setattr__(self, "node_tree", None)
+        object.__setattr__(self, "use_nodes", False)
+
+    def __setattr__(self, name, value):
+        object.__setattr__(self, name, value)
+        if name == "use_nodes" and value:
+            object.__setattr__(self, "node_tree", self._tree)
+
+
+def test_ensure_legacy_node_tree_enables_use_nodes_when_tree_is_none():
+    scene = _LegacyScene()
+    assert scene.node_tree is None
+    tree = worker_engines.ensure_legacy_node_tree(scene)
+    assert scene.use_nodes is True
+    assert tree is scene._tree
+
+
+def test_ensure_legacy_node_tree_reuses_existing_tree():
+    tree = object()
+    scene = SimpleNamespace(use_nodes=True, node_tree=tree)
+    assert worker_engines.ensure_legacy_node_tree(scene) is tree
+    assert scene.use_nodes is True
+
+
+def test_ensure_legacy_node_tree_raises_if_still_missing():
+    scene = SimpleNamespace(use_nodes=True, node_tree=None)
+    with pytest.raises(RuntimeError):
+        worker_engines.ensure_legacy_node_tree(scene)
+
+
+def test_has_modern_compositor_detects_api():
+    assert worker_engines.has_modern_compositor(SimpleNamespace(compositing_node_group=None)) is True
+    assert worker_engines.has_modern_compositor(_LegacyScene()) is False

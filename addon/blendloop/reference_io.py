@@ -98,7 +98,7 @@ def reference_image_data_uri(reference_rgb, work_dir, size=RENDER_SIZE):
             from . import prompt_builder
 
             return prompt_builder.image_bytes_data_uri(handle.read(), "image/jpeg")
-    except (OSError, RuntimeError):
+    except (OSError, RuntimeError, AttributeError, TypeError):
         from . import prompt_builder
 
         with open(png_path, "rb") as handle:
