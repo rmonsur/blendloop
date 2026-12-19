@@ -9,6 +9,7 @@
 # --force; S1 runs per instance and skips instances that already produced a
 # metadata JSON with proposals; evaluate/summarize are idempotent.
 set -uo pipefail
+umask 077
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -20,8 +21,20 @@ VENV_BIN="$REPO_ROOT/.venv/bin"
 INSTANCES_FILE="$SCRIPT_DIR/eval_instances.txt"
 BUDGET="${BUDGET:-60}"
 EVAL_RENDER_DIR="$CLONE_DIR/eval_renders/blendloop_results"
-LOG_DIR="${EVAL_LOG_DIR:-/tmp/bench_eval_logs}"
-mkdir -p "$LOG_DIR" "$RESULTS_DIR"
+# Logs contain model I/O and upstream error bodies: private 0700 dir, 0600
+# files (umask 077 above). Default lives under the results dir; an explicit
+# EVAL_LOG_DIR must be an existing non-symlink directory owned by this user.
+LOG_DIR="${EVAL_LOG_DIR:-$RESULTS_DIR/logs}"
+if [ -n "${EVAL_LOG_DIR:-}" ]; then
+  if [ ! -d "$LOG_DIR" ] || [ -L "$LOG_DIR" ] || [ "$(stat -f %u "$LOG_DIR" 2>/dev/null)" != "$(id -u)" ]; then
+    echo "error: EVAL_LOG_DIR must be an existing non-symlink directory owned by $(id -u): $LOG_DIR" >&2
+    exit 1
+  fi
+else
+  mkdir -p "$LOG_DIR"
+  chmod 700 "$LOG_DIR"
+fi
+mkdir -p "$RESULTS_DIR"
 
 log() { printf '[eval %s] %s\n' "$(date +%H:%M:%S)" "$*"; }
 wants() { case ",$STEPS," in *",$1,"*) return 0;; *) return 1;; esac; }
