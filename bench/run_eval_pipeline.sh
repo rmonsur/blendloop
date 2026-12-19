@@ -93,9 +93,6 @@ run_system() {
 
 if wants s2b; then run_system S2b; fi
 if wants s2a; then run_system S2a; fi
-if wants s3; then run_system S3; fi
-if wants s4; then run_system S4; fi
-
 if wants s1; then
   log "S1 official start"
   mkdir -p "$CLONE_DIR/info_saved/s1"
@@ -130,6 +127,9 @@ PY
   done < "$INSTANCES_FILE"
   log "S1 official done"
 fi
+
+if wants s3; then run_system S3; fi
+if wants s4; then run_system S4; fi
 
 if wants heldout; then
   log "B6 held-out start"
