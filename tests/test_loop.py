@@ -1,0 +1,353 @@
+"""TDD seam tests for blendloop.loop.run_loop(deps, config)."""
+
+import copy
+import json
+import math
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from blendloop import dsl, loop, micro_polish
+
+ROUND_TELEMETRY_KEYS = {
+    "round_idx",
+    "requested_model",
+    "served_model",
+    "ttft_ms",
+    "tps",
+    "prompt_tokens",
+    "cached_tokens",
+    "cache_hit_pct",
+    "completion_tokens",
+    "est_usd",
+    "render_ms",
+    "polish_ms",
+    "V_before_polish",
+    "V_after_polish",
+    "invalid_json_count",
+    "v_score",
+    "dsl",
+    "candidate_render",
+    "heatmap",
+}
+TARGET = 1.0
+
+
+def score_location(edits):
+    if not edits:
+        return 1.0
+    loc = edits[0]["location"]
+    return sum((float(loc[i]) - (TARGET if i == 0 else 0.0)) ** 2 for i in range(3))
+
+
+def scene_index():
+    return dsl.SceneIndex(
+        objects=("Chair",),
+        lights=("KeyLight",),
+        shape_keys={},
+        materials={},
+        bbox_min=(-2.0, -2.0, -2.0),
+        bbox_max=(2.0, 2.0, 2.0),
+    )
+
+
+def cand(x, rationale="r"):
+    return {
+        "edits": [{"op": "set_transform", "object": "Chair", "location": [float(x), 0.0, 0.0]}],
+        "rationale": rationale,
+    }
+
+
+def make_telemetry(**overrides):
+    data = {
+        "requested_model": "auto",
+        "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+        "ttft_ms": 450.0,
+        "tps": 800.0,
+        "prompt_tokens": 1000,
+        "cached_tokens": 600,
+        "cache_hit_pct": 60.0,
+        "completion_tokens": 100,
+        "est_usd": 0.001,
+        "invalid_json_count": 0,
+        "text_only_model_alert": False,
+        "attempts": 1,
+        "prefix_hash": "abc",
+    }
+    data.update(overrides)
+    return data
+
+
+def x_for_v(v):
+    return TARGET - math.sqrt(max(v, 0.0))
+
+
+class FakeClock:
+    def __init__(self):
+        self.t = 0.0
+
+    def __call__(self):
+        return self.t
+
+
+class Harness:
+    def __init__(self, responses, round_advance_s=0.0, polish_fn=None):
+        self.responses = list(responses)
+        self.round_advance_s = round_advance_s
+        self.clock = FakeClock()
+        self.propose_calls = []
+        self.render_calls = []
+        self.heatmap_calls = []
+        self._render_counter = 0
+        self.prefix = {
+            "system": "SYS",
+            "static_user": [{"type": "text", "text": "SCENE"}],
+            "system_hash": "abc",
+        }
+        self.deps = loop.LoopDeps(
+            prefix=self.prefix,
+            reference="REF",
+            propose=self.propose,
+            render=self.render,
+            verify=self.verify,
+            scene_index=scene_index(),
+            scope=dsl.Scope(),
+            image_uri=lambda path: "uri:" + str(path),
+            save_heatmap=self.save_heatmap,
+            polish_fn=polish_fn,
+            clock=self.clock,
+        )
+
+    def propose(self, prefix, tail):
+        self.propose_calls.append((prefix, copy.deepcopy(tail)))
+        self.clock.t += self.round_advance_s
+        item = self.responses.pop(0)
+        if callable(item):
+            return item(prefix, tail)
+        return item["candidates"], item["telemetry"]
+
+    def render(self, edits):
+        self.render_calls.append(copy.deepcopy(list(edits)))
+        self._render_counter += 1
+        v = score_location(list(edits))
+        return SimpleNamespace(
+            rgb_path="renders/r%03d.png" % self._render_counter,
+            depth_path="renders/d%03d.npy" % self._render_counter,
+            render_ms=120.0,
+            V=v,
+        )
+
+    def verify(self, outcome, reference):
+        assert reference == "REF"
+        return SimpleNamespace(
+            V=outcome.V,
+            heatmap_rgb=np.zeros((4, 4, 3), dtype=np.uint8),
+            quadrant_errors={"Q5": {"l2": round(outcome.V, 4), "luma_delta": 0.0}},
+        )
+
+    def save_heatmap(self, heatmap_rgb, round_idx):
+        self.heatmap_calls.append((round_idx, np.asarray(heatmap_rgb).shape))
+        return "assets/heat_%d.png" % round_idx
+
+
+def test_budget_stop_and_round_telemetry_fields():
+    responses = [
+        {"candidates": [cand(0.5), cand(0.7), cand(0.3), cand(0.8)], "telemetry": make_telemetry()}
+        for _ in range(4)
+    ]
+    harness = Harness(responses, round_advance_s=25.0)
+    result = loop.run_loop(
+        harness.deps,
+        loop.LoopConfig(wall_clock_budget_s=60.0, polish_enabled=False),
+    )
+    assert result.stop_reason == "budget"
+    assert result.rounds_completed == 3
+    assert len(result.rounds) == 3
+    assert [r["round_idx"] for r in result.rounds] == [0, 1, 2]
+    for record in result.rounds:
+        assert set(record.keys()) == ROUND_TELEMETRY_KEYS
+        assert record["requested_model"] == "auto"
+        assert record["served_model"] == "deepseek-v4p1-flash-1214-ultrafast"
+        assert record["prompt_tokens"] == 1000
+        assert record["cached_tokens"] == 600
+        assert record["cache_hit_pct"] == pytest.approx(60.0)
+        assert record["completion_tokens"] == 100
+        assert record["est_usd"] == pytest.approx(0.001)
+        assert record["render_ms"] == pytest.approx(120.0)
+        assert record["polish_ms"] == 0.0
+        assert record["V_before_polish"] is None
+        assert record["V_after_polish"] is None
+        assert record["invalid_json_count"] == 0
+        assert record["candidate_render"].startswith("renders/")
+        assert record["heatmap"].startswith("assets/heat_")
+        assert "candidates" in record["dsl"] and "edits" in record["dsl"]["candidates"][0]
+    assert result.rounds[0]["v_score"] == pytest.approx(0.04)
+    assert result.final["V"] == pytest.approx(result.best_v)
+    assert result.final["rounds_completed"] == 3
+    assert result.final["est_usd_total"] == pytest.approx(0.003)
+    assert result.final["model_mix"] == {"deepseek-v4p1-flash-1214-ultrafast": 3}
+    assert result.est_usd_total == pytest.approx(0.003)
+    # prefix is byte-identical across rounds and the tail grows by one message per round
+    assert [len(call[1]) for call in harness.propose_calls] == [1, 2, 3]
+    assert all(call[0] is harness.prefix for call in harness.propose_calls)
+    round_zero_message = json.dumps(harness.propose_calls[0][1][0])
+    assert "uri:renders/" in round_zero_message
+    assert "assets/heat_0.png" in round_zero_message
+    assert "Q5" in round_zero_message
+    # initial render is edits=[]; round 0 renders 4 candidates
+    assert harness.render_calls[0] == []
+    assert len(harness.render_calls) == 1 + 3 * 4
+    # site-shaped serialization round-trips through JSON
+    fields = result.to_instance_fields()
+    assert set(fields) == {"rounds", "final"}
+    assert json.loads(json.dumps(fields))["final"]["rounds_completed"] == 3
+
+
+def test_beam_keeps_top_two_and_leader_is_best_edits():
+    responses = [
+        {"candidates": [cand(0.5), cand(0.7), cand(0.2), cand(0.6)], "telemetry": make_telemetry()},
+        {"candidates": [cand(0.0), cand(0.1), cand(0.2), cand(0.15)], "telemetry": make_telemetry()},
+    ]
+    harness = Harness(responses)
+    result = loop.run_loop(
+        harness.deps,
+        loop.LoopConfig(wall_clock_budget_s=600.0, max_rounds=2, polish_enabled=False),
+    )
+    assert result.best_v == pytest.approx(0.09)
+    assert result.best_edits[0]["location"][0] == pytest.approx(0.7)
+    assert result.beam_v == pytest.approx((0.09, 0.16))
+
+
+def test_stall_stop_after_three_rounds_below_half_percent():
+    values = [0.9, 0.8991, 0.8982009, 0.897302, 0.8964]
+    responses = [
+        {"candidates": [cand(x_for_v(v))], "telemetry": make_telemetry()} for v in values
+    ]
+    harness = Harness(responses)
+    result = loop.run_loop(
+        harness.deps,
+        loop.LoopConfig(wall_clock_budget_s=600.0, polish_enabled=False),
+    )
+    assert result.stop_reason == "stall"
+    assert result.rounds_completed == 4
+
+
+def test_large_improvement_resets_stall_counter():
+    values = [0.9, 0.8991, 0.8982, 0.5, 0.4995, 0.499, 0.4985, 0.1]
+    responses = [
+        {"candidates": [cand(x_for_v(v))], "telemetry": make_telemetry()} for v in values
+    ]
+    harness = Harness(responses)
+    result = loop.run_loop(
+        harness.deps,
+        loop.LoopConfig(wall_clock_budget_s=600.0, polish_enabled=False),
+    )
+    assert result.stop_reason == "stall"
+    assert result.rounds_completed == 7
+
+
+def test_micro_polish_runs_on_new_leader_and_logs_before_after():
+    polish_calls = []
+
+    def recording_polish(leader, score_fn, budget):
+        polish_calls.append((copy.deepcopy(list(leader)), budget))
+        return micro_polish.polish(leader, score_fn, budget)
+
+    responses = [
+        {"candidates": [cand(0.8), cand(0.7), cand(0.6), cand(0.5)], "telemetry": make_telemetry()},
+        {"candidates": [cand(0.1), cand(0.2), cand(0.15), cand(0.05)], "telemetry": make_telemetry()},
+    ]
+    harness = Harness(responses, polish_fn=recording_polish)
+    result = loop.run_loop(
+        harness.deps,
+        loop.LoopConfig(wall_clock_budget_s=600.0, max_rounds=2, polish_enabled=True, polish_max_evals=12),
+    )
+    assert len(polish_calls) == 1, "polish only runs on a new leader"
+    assert polish_calls[0][1] == {"max_evals": 12}
+    first = result.rounds[0]
+    assert first["V_before_polish"] == pytest.approx(0.04)
+    assert first["V_after_polish"] < first["V_before_polish"]
+    assert first["polish_ms"] >= 0.0
+    assert first["v_score"] == pytest.approx(first["V_after_polish"])
+    assert first["dsl"]["candidates"][0]["edits"][0]["location"][0] == pytest.approx(
+        result.best_edits[0]["location"][0]
+    )
+    assert result.rounds[1]["V_before_polish"] is None
+    assert result.rounds[1]["V_after_polish"] is None
+
+
+def test_invalid_candidate_retries_once_with_validation_error():
+    invalid = {"edits": [{"op": "set_transform", "object": "Ghost", "location": [0, 0, 0]}], "rationale": "bad"}
+    first = [cand(0.5), cand(0.7), invalid, cand(0.6)]
+    responses = [
+        {"candidates": first, "telemetry": make_telemetry()},
+        {"candidates": first, "telemetry": make_telemetry()},
+    ]
+    harness = Harness(responses)
+    result = loop.run_loop(
+        harness.deps,
+        loop.LoopConfig(wall_clock_budget_s=600.0, max_rounds=1, polish_enabled=False),
+    )
+    assert len(harness.propose_calls) == 2
+    retry_message = json.dumps(harness.propose_calls[1][1][-1])
+    assert "unknown_object: Ghost" in retry_message
+    record = result.rounds[0]
+    assert record["invalid_json_count"] == 1
+    assert record["prompt_tokens"] == 2000
+    assert record["est_usd"] == pytest.approx(0.002)
+    assert record["v_score"] == pytest.approx(0.09)
+
+
+def test_retry_that_fixes_all_candidates_leaves_zero_invalid():
+    invalid = {"edits": [{"op": "set_transform", "object": "Ghost", "location": [0, 0, 0]}], "rationale": "bad"}
+    responses = [
+        {"candidates": [cand(0.5), invalid], "telemetry": make_telemetry()},
+        {"candidates": [cand(0.5), cand(0.7)], "telemetry": make_telemetry()},
+    ]
+    harness = Harness(responses)
+    result = loop.run_loop(
+        harness.deps,
+        loop.LoopConfig(wall_clock_budget_s=600.0, max_rounds=1, polish_enabled=False),
+    )
+    assert len(harness.propose_calls) == 2
+    assert result.rounds[0]["invalid_json_count"] == 0
+    assert result.rounds[0]["v_score"] == pytest.approx(0.09)
+
+
+def test_all_invalid_candidates_are_counted_and_loop_survives():
+    invalid = {"edits": [{"op": "set_transform", "object": "Ghost", "location": [0, 0, 0]}], "rationale": "bad"}
+    responses = [
+        {"candidates": [invalid, invalid], "telemetry": make_telemetry()},
+        {"candidates": [invalid, invalid], "telemetry": make_telemetry()},
+    ]
+    harness = Harness(responses)
+    result = loop.run_loop(
+        harness.deps,
+        loop.LoopConfig(wall_clock_budget_s=600.0, max_rounds=1, polish_enabled=False),
+    )
+    record = result.rounds[0]
+    assert record["invalid_json_count"] == 2
+    assert record["v_score"] == pytest.approx(1.0)
+    assert record["dsl"]["candidates"][0]["edits"] == []
+    assert len(harness.render_calls) == 1, "only the initial render happens"
+
+
+def test_state_file_written_per_round_for_resume(tmp_path):
+    state_path = tmp_path / "state.json"
+    responses = [
+        {"candidates": [cand(0.5), cand(0.7)], "telemetry": make_telemetry()},
+        {"candidates": [cand(0.8), cand(0.9)], "telemetry": make_telemetry()},
+    ]
+    harness = Harness(responses)
+    result = loop.run_loop(
+        harness.deps,
+        loop.LoopConfig(
+            wall_clock_budget_s=600.0, max_rounds=2, polish_enabled=False, state_path=str(state_path)
+        ),
+    )
+    state = json.loads(state_path.read_text())
+    assert state["stop_reason"] == "max_rounds"
+    assert len(state["rounds"]) == 2
+    assert state["best_v"] == pytest.approx(result.best_v)
+    assert state["best_edits"] == [dict(e) for e in result.best_edits]
