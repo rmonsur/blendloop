@@ -9,6 +9,7 @@ Used by panel.py's Run operator and by the headless smoke test:
 import os
 import tempfile
 import time
+import zlib
 
 import numpy as np
 
@@ -18,6 +19,7 @@ from . import (
     loop,
     png_io,
     prompt_builder,
+    reference_guard,
     scene_state,
     verifier,
     worker_pool,
@@ -28,6 +30,11 @@ RENDER_SIZE = 256
 DEFAULT_EEVEE_SAMPLES = 8
 RENDER_DIR_NAME = "renders"
 SCENE_COPY_NAME = "scene_copy.blend"
+PNG_READ_ERRORS = (OSError, ValueError, zlib.error, IndexError, OverflowError, MemoryError)
+
+# Session-only confirmation (never persisted in the .blend): realpaths the user
+# explicitly picked/captured/confirmed this session.
+SESSION_CONFIRMED_REFERENCE_PATHS = set()
 
 
 class _LiveContext:
@@ -53,16 +60,33 @@ def apply_edits_to_scene(edits, scope):
     return dsl.apply_edits(list(edits), _LiveContext(), scope)
 
 
+def confirm_reference_path(path):
+    """Mark a user-chosen/captured image as the session's confirmed reference."""
+    real = reference_guard.validate_reference_path(path, {os.path.realpath(str(path))})
+    SESSION_CONFIRMED_REFERENCE_PATHS.add(real)
+    return real
+
+
+def _read_png_safe(path):
+    try:
+        return png_io.read_png_rgb(path)
+    except PNG_READ_ERRORS as exc:
+        raise ValueError("cannot read PNG %s: %s" % (path, exc))
+
+
 def load_reference_rgb(path):
     """Load a reference image -> float RGB in [0, 1] (PNG via png_io, else bpy)."""
     if path.lower().endswith(".png"):
         try:
-            return png_io.read_png_rgb(path).astype(np.float64) / 255.0
-        except (OSError, ValueError):
+            return _read_png_safe(path).astype(np.float64) / 255.0
+        except ValueError:
             pass
     import bpy
 
-    image = bpy.data.images.load(path, check_existing=False)
+    try:
+        image = bpy.data.images.load(path, check_existing=False)
+    except RuntimeError as exc:
+        raise ValueError("cannot read reference image %s: %s" % (path, exc))
     try:
         width, height = int(image.size[0]), int(image.size[1])
         channels = image.channels
@@ -75,8 +99,11 @@ def load_reference_rgb(path):
 
 
 def read_frame(rgb_path, depth_path):
-    rgb = png_io.read_png_rgb(rgb_path).astype(np.float64) / 255.0
-    depth = np.load(depth_path)
+    rgb = _read_png_safe(rgb_path).astype(np.float64) / 255.0
+    try:
+        depth = np.load(depth_path)
+    except (OSError, ValueError) as exc:
+        raise ValueError("cannot read depth buffer %s: %s" % (depth_path, exc))
     return verifier.Frame(rgb=rgb, depth=depth)
 
 
@@ -134,6 +161,7 @@ def run_loop_in_scene(
     max_rounds=None,
     wall_clock_budget_s=None,
     polish_enabled=None,
+    confirmed_reference_paths=None,
 ):
     """Run the full BlendLoop loop against the live scene; returns a state dict."""
     work_dir = work_dir or tempfile.mkdtemp(prefix="blendloop_run_")
@@ -150,9 +178,14 @@ def run_loop_in_scene(
         object_names=[obj.name for obj in snapshot.objects],
         light_names=[light.name for light in snapshot.lights],
     )
-    reference_path = str(getattr(settings, "reference_image", "") or "")
-    if not reference_path or not os.path.exists(reference_path):
-        raise ValueError("reference image not found: %r" % reference_path)
+    confirmed = (
+        SESSION_CONFIRMED_REFERENCE_PATHS
+        if confirmed_reference_paths is None
+        else set(confirmed_reference_paths)
+    )
+    reference_path = reference_guard.validate_reference_path(
+        str(getattr(settings, "reference_image", "") or ""), confirmed
+    )
     reference_rgb = load_reference_rgb(reference_path)
     reference_frame = verifier.Frame(rgb=reference_rgb)
     system_text, system_hash = prompt_builder.load_system_prompt()

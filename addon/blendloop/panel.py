@@ -89,8 +89,33 @@ class BLENDLOOP_OT_capture_reference(Operator):
         except Exception as exc:
             self.report({"ERROR"}, "Capture failed: %s" % exc)
             return {"CANCELLED"}
+        try:
+            runner.confirm_reference_path(path)
+        except ValueError as exc:
+            self.report({"ERROR"}, str(exc))
+            return {"CANCELLED"}
         context.scene.blendloop_settings.reference_image = path
         _STATE["status"] = "Captured reference render"
+        return {"FINISHED"}
+
+
+class BLENDLOOP_OT_confirm_reference(Operator):
+    bl_idname = "blendloop.confirm_reference"
+    bl_label = "Confirm Reference"
+    bl_description = "Confirm the selected reference image for this session (image files only, max 10 MB)"
+    bl_options = {"REGISTER"}
+
+    def execute(self, context):
+        path = context.scene.blendloop_settings.reference_image
+        try:
+            runner.confirm_reference_path(path)
+        except ValueError as exc:
+            _STATE["error"] = str(exc)
+            _STATE["status"] = "Reference not confirmed"
+            self.report({"ERROR"}, str(exc))
+            return {"CANCELLED"}
+        _STATE["error"] = ""
+        _STATE["status"] = "Reference confirmed"
         return {"FINISHED"}
 
 
@@ -251,6 +276,7 @@ class BLENDLOOP_PT_main(Panel):
         col = layout.column(align=True)
         col.prop(settings, "reference_image", text="Reference")
         col.operator("blendloop.capture_reference", text="Capture Current Render", icon="RENDER_STILL")
+        col.operator("blendloop.confirm_reference", text="Confirm Reference", icon="CHECKMARK")
         col.separator()
         col.label(text="Scope")
         row = col.row(align=True)

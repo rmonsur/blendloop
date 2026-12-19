@@ -23,6 +23,7 @@ def _classes():
         prefs.BlendLoopPreferences,
         panel.BlendLoopSettings,
         panel.BLENDLOOP_OT_capture_reference,
+        panel.BLENDLOOP_OT_confirm_reference,
         panel.BLENDLOOP_OT_run,
         panel.BLENDLOOP_OT_apply_winner,
         panel.BLENDLOOP_OT_apply_candidate,

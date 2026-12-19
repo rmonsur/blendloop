@@ -18,6 +18,10 @@ FILTER_SUB = 1
 FILTER_UP = 2
 FILTER_AVERAGE = 3
 FILTER_PAETH = 4
+CHUNK_OVERHEAD = 12
+IHDR_LENGTH = 13
+MAX_DIMENSION = 8192
+MAX_PIXELS = 16 * 1024 * 1024
 
 
 def _chunk(tag: bytes, data: bytes) -> bytes:
@@ -69,34 +73,77 @@ def _unfilter_row(filter_type: int, line: bytearray, prev: bytearray, channels: 
 
 
 def read_png_rgb(path: str) -> Any:
-    """Read an 8-bit RGB/RGBA non-interlaced PNG -> (H, W, 3) uint8 numpy array."""
+    """Read an 8-bit RGB/RGBA non-interlaced PNG -> (H, W, 3) uint8 numpy array.
+
+    Bounds-checked against malformed or hostile files: chunk lengths and CRCs,
+    IHDR first/unique, dimensions <= MAX_DIMENSION, pixels <= MAX_PIXELS, and
+    bounded zlib decompression that must match the expected raw byte count.
+    """
     with open(path, "rb") as handle:
         data = handle.read()
     if data[:8] != PNG_SIGNATURE:
         raise ValueError("not a PNG file")
     pos = 8
     width = height = bit_depth = color_type = interlace = None
+    seen_ihdr = False
+    seen_idat = False
     idat = bytearray()
-    while pos + 8 <= len(data):
+    first_chunk = True
+    while pos < len(data):
+        if pos + 8 > len(data):
+            raise ValueError("truncated PNG chunk header")
         length = struct.unpack(">I", data[pos:pos + 4])[0]
         tag = data[pos + 4:pos + 8]
+        chunk_end = pos + CHUNK_OVERHEAD + length
+        if chunk_end > len(data):
+            raise ValueError("truncated PNG chunk %r" % (tag,))
         chunk_data = data[pos + 8:pos + 8 + length]
-        pos += 12 + length
+        expected_crc = struct.unpack(">I", data[pos + 8 + length:chunk_end])[0]
+        if (zlib.crc32(tag + chunk_data) & 0xFFFFFFFF) != expected_crc:
+            raise ValueError("bad CRC in PNG chunk %r" % (tag,))
+        pos = chunk_end
+        if first_chunk and tag != b"IHDR":
+            raise ValueError("first PNG chunk must be IHDR")
+        first_chunk = False
         if tag == b"IHDR":
+            if seen_ihdr:
+                raise ValueError("duplicate IHDR chunk")
+            if length != IHDR_LENGTH:
+                raise ValueError("invalid IHDR length")
             width, height, bit_depth, color_type, _c, _f, interlace = struct.unpack(
                 ">IIBBBBB", chunk_data
             )
+            seen_ihdr = True
+            if not (0 < width <= MAX_DIMENSION) or not (0 < height <= MAX_DIMENSION):
+                raise ValueError("PNG dimensions out of bounds")
+            if width * height > MAX_PIXELS:
+                raise ValueError("PNG pixel count out of bounds")
         elif tag == b"IDAT":
+            if not seen_ihdr:
+                raise ValueError("IDAT before IHDR")
+            seen_idat = True
             idat += chunk_data
         elif tag == b"IEND":
             break
+    if not seen_ihdr:
+        raise ValueError("PNG has no IHDR")
+    if not seen_idat:
+        raise ValueError("PNG has no IDAT")
     if bit_depth != BIT_DEPTH_8 or color_type not in (COLOR_TYPE_RGB, COLOR_TYPE_RGBA) or interlace != 0:
         raise ValueError("unsupported PNG format (need 8-bit RGB/RGBA non-interlaced)")
-    if not width or not height:
-        raise ValueError("PNG has no IHDR")
     channels = 3 if color_type == COLOR_TYPE_RGB else 4
     stride = width * channels
-    raw = zlib.decompress(bytes(idat))
+    expected = height * (stride + 1)
+    decompressor = zlib.decompressobj()
+    try:
+        raw = decompressor.decompress(bytes(idat), expected + 1)
+        if len(raw) > expected or decompressor.unconsumed_tail:
+            raise ValueError("PNG image data exceeds expected size")
+        raw += decompressor.flush()
+    except zlib.error as exc:
+        raise ValueError("invalid PNG image data: %s" % exc)
+    if len(raw) != expected:
+        raise ValueError("PNG image data size mismatch")
     out = bytearray(height * stride)
     prev = bytearray(stride)
     offset = 0

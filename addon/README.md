@@ -242,3 +242,22 @@ Total ~7.5 s including ~5 s worker spawn. The VLM was a fake transport returning
 recorded-shape responses because `BLENDLOOP_FW_KEY` is not set in this environment
 (reading `.claude/settings.local.json` was blocked by the auto-mode permission
 classifier); run with `BLENDLOOP_FW_KEY` exported for the real Fireworks call.
+
+
+### Reference image safety and PNG bounds (security review)
+
+- `reference_guard.py` validates the reference image before a Run: session-confirmed
+  realpath (a path merely loaded from a saved `.blend` is refused with a message
+  asking the user to re-select/confirm), extension whitelist (`.png .jpg .jpeg .webp`),
+  real file, non-empty, <= 10 MB. Session confirmation is a module-level set in
+  `runner.py` (`SESSION_CONFIRMED_REFERENCE_PATHS`), set only by the Capture Current
+  Render operator or the Confirm Reference operator (panel button), and is never
+  saved in the `.blend`. Headless callers (bench/smoke) pass
+  `confirmed_reference_paths={realpath}` or call `runner.confirm_reference_path()`.
+- `png_io.read_png_rgb` bounds-checks malformed PNGs: chunk length/CRC, IHDR first
+  and unique, width/height <= 8192, pixels <= 16M, bounded zlib decompression that
+  must equal the expected raw byte count. `runner` wraps PNG/depth/reference read
+  errors (`OSError, ValueError, zlib.error, IndexError, OverflowError, MemoryError`)
+  into a clear `ValueError` so a bad image fails the Run cleanly.
+- Tests: `tests/test_reference_guard.py` (6) and malformed-PNG cases in
+  `tests/test_png_io.py`.
