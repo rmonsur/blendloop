@@ -205,14 +205,34 @@ PATH="$PWD/../.venv/bin:$PATH" ../.venv/bin/python evaluation.py \
 Tests, against `POST https://api.fireworks.ai/inference/v1/chat/completions` with
 `model: "auto"` and key from env `BLENDLOOP_FW_KEY`:
 (a) `response_format` JSON schema, (b) `usage.prompt_tokens_details.cached_tokens`,
-(c) two-image input together with `response_format`. Raw findings are written to
-`bench/spike_fireworks_api_results.json` (not committed; results summarized here).
+(c) two-image input together with `response_format`. Raw responses are committed
+in `bench/spike_fireworks_api_results.json` (run via gitignored `.env.local`).
 
-STATUS: PENDING_RUN — `BLENDLOOP_FW_KEY` was not set in the agent shell, so the live
-probe could not be executed. Run:
-`BLENDLOOP_FW_KEY=... .venv/bin/python bench/spike_fireworks_api.py`
-Note: the Nexus CLI stores the key in the macOS Keychain
-(`{keychain:fireworks-api-key}`); exporting it as `BLENDLOOP_FW_KEY` is required.
+STATUS: RAN (6/6 HTTP 200). Served model on every call:
+`deepseek-v4p1-flash-1214-ultrafast`. Findings:
+
+- **(a) `response_format` with a JSON schema: works.** `{"type": "json_schema",
+  "json_schema": {...strict...}}` is accepted and the completed response is valid
+  schema JSON. `{"type": "json_object"}` is also accepted.
+- **(b) `usage.prompt_tokens_details.cached_tokens` is reported on every call.**
+  Repeating the identical two-image prompt returned `cached_tokens = 344` of
+  `prompt_tokens = 530` (64.9% hit); the single-image request reported 160;
+  non-repeated prompts reported 0. Usage also carries `cost` and
+  `completion_tokens_details.reasoning_tokens`.
+- **(c) Two-image input works together with `response_format`.** The repeat of
+  the identical two-image schema request returned valid JSON describing both
+  images.
+- **Reasoning-model caveat (important for the client):** the served model spends
+  `max_tokens` on reasoning first (`completion_tokens_details.reasoning_tokens`).
+  With `max_tokens=256` or `2048`, the first schema call and the `json_object`
+  call returned **empty content with `finish_reason="length"`** (all 2048 tokens
+  were reasoning); an identical retry succeeded with 185 completion tokens (126
+  reasoning). The client must use `max_tokens >= 4096` and retry when
+  `finish_reason == "length"` / content is empty. Prompt-enforced JSON without
+  `response_format` also works (`two_images_no_response_format`).
+- The Nexus CLI stores its key in the macOS Keychain
+  (`{keychain:fireworks-api-key}`); for bench it is exported as `BLENDLOOP_FW_KEY`
+  (staged in gitignored `.env.local`, never printed or committed).
 
 ## Live inference / evaluation status
 
