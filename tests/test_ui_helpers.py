@@ -69,3 +69,69 @@ def test_audit_log_entry_and_line_are_json_serializable():
     assert parsed["event"] == "apply_winner"
     assert parsed["edits"][0]["object"] == "Chair"
     assert parsed["constraint"] == "keep it centered"
+
+
+def test_build_selection_scope_maps_selection_to_allowed_targets():
+    scope = ui_helpers.build_selection_scope(
+        selected_names=["Chair", "KeyLight"],
+        active_name="Chair",
+        object_names=["Chair", "Table", "Vase"],
+        light_names=["KeyLight", "FillLight"],
+        placement=True,
+        lighting=True,
+        shape_keys=True,
+        materials=True,
+        constraint_text="keep Table fixed",
+    )
+    assert scope["allowed_objects"] == ["Chair"]
+    assert scope["allowed_lights"] == ["KeyLight"]
+    assert scope["locked_objects"] == ["Table"]
+    assert scope["placement"] is True and scope["lighting"] is True
+
+
+def test_build_selection_scope_lighting_falls_back_to_all_lights():
+    scope = ui_helpers.build_selection_scope(
+        selected_names=["Chair"],
+        active_name="Chair",
+        object_names=["Chair", "Table"],
+        light_names=["KeyLight", "FillLight"],
+        placement=True,
+        lighting=True,
+        shape_keys=False,
+        materials=False,
+    )
+    assert scope["allowed_lights"] == ["KeyLight", "FillLight"]
+    assert scope["allowed_objects"] == ["Chair"]
+
+
+def test_build_selection_scope_shape_keys_uses_active_object():
+    scope = ui_helpers.build_selection_scope(
+        selected_names=["Chair"],
+        active_name="Vase",
+        object_names=["Chair", "Table", "Vase"],
+        light_names=["KeyLight"],
+        placement=True,
+        lighting=False,
+        shape_keys=True,
+        materials=False,
+    )
+    assert set(scope["allowed_objects"]) == {"Chair", "Vase"}
+    assert scope["allowed_lights"] == []
+
+
+def test_build_selection_scope_materials_selected_or_all():
+    selected = ui_helpers.build_selection_scope(
+        selected_names=["Vase"], active_name=None,
+        object_names=["Chair", "Vase"], light_names=[], placement=False, lighting=False, shape_keys=False, materials=True,
+    )
+    assert selected["allowed_objects"] == ["Vase"]
+    everything = ui_helpers.build_selection_scope(
+        selected_names=[], active_name=None,
+        object_names=["Chair", "Vase"], light_names=[], placement=False, lighting=False, shape_keys=False, materials=True,
+    )
+    assert everything["allowed_objects"] == ["Chair", "Vase"]
+    placement_none = ui_helpers.build_selection_scope(
+        selected_names=[], active_name=None,
+        object_names=["Chair", "Vase"], light_names=[], placement=True, lighting=False, shape_keys=False, materials=False,
+    )
+    assert placement_none["allowed_objects"] == []

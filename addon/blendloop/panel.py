@@ -7,15 +7,13 @@ import bpy
 from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
 from bpy.types import Operator, Panel, PropertyGroup
 
-from . import runner, ui_helpers
+from . import panel_draw, runner, ui_helpers
 from .daemon_baseline import capture_baseline, restore_baseline
+from .loop_types import K_CANDIDATES
 from .preview_strip import PreviewStrip
 from .ui_helpers import BUDGET_OPTIONS, DEFAULT_BUDGET_SECONDS
 
-ADDON_ID = __package__ or "blendloop"
 AUDIT_TEXT_NAME = "BlendLoop_log"
-FILMSTRIP_ICON_SCALE = 6.0
-STATUS_TRIM_CHARS = 90
 
 _STATE = {
     "run": None,
@@ -23,9 +21,21 @@ _STATE = {
     "diff_lens": False,
     "showing_before": False,
     "baseline": None,
+    "last_applied_edits": None,
     "status": "BlendLoop idle",
     "error": "",
 }
+
+
+def reset_state():
+    _STATE["run"] = None
+    _STATE["baseline"] = None
+    _STATE["last_applied_edits"] = None
+    _STATE["showing_before"] = False
+    _STATE["diff_lens"] = False
+    _STATE["error"] = ""
+    _STATE["status"] = "BlendLoop idle"
+    _STATE["strip"].clear()
 
 
 def _prefs(context):
@@ -48,12 +58,22 @@ def append_audit_line(line):
     return text_block
 
 
-def _clear_run_state():
-    _STATE["run"] = None
-    _STATE["baseline"] = None
+def _apply_with_audit(context, edits, event, status):
+    state = _STATE["run"]
+    applied = runner.apply_edits_to_scene(edits, state["scope"])
+    if not applied.ok:
+        raise ValueError("; ".join(applied.errors))
+    entry = ui_helpers.audit_log_entry(
+        state["result"].to_dict(),
+        edits,
+        state["scope"],
+        str(context.scene.blendloop_settings.constraint),
+        event=event,
+    )
+    append_audit_line(ui_helpers.audit_log_line(entry))
+    _STATE["last_applied_edits"] = [dict(edit) for edit in edits]
     _STATE["showing_before"] = False
-    _STATE["error"] = ""
-    _STATE["strip"].clear()
+    _STATE["status"] = status
 
 
 class BlendLoopSettings(PropertyGroup):
@@ -86,36 +106,43 @@ class BLENDLOOP_OT_capture_reference(Operator):
         path = os.path.join(tempfile.mkdtemp(prefix="blendloop_ref_"), "reference.png")
         try:
             runner.capture_current_render(context.scene, path)
+            real = runner.confirm_reference_path(path)
         except Exception as exc:
             self.report({"ERROR"}, "Capture failed: %s" % exc)
             return {"CANCELLED"}
-        try:
-            runner.confirm_reference_path(path)
-        except ValueError as exc:
-            self.report({"ERROR"}, str(exc))
-            return {"CANCELLED"}
-        context.scene.blendloop_settings.reference_image = path
+        context.scene.blendloop_settings.reference_image = real
         _STATE["status"] = "Captured reference render"
         return {"FINISHED"}
 
 
 class BLENDLOOP_OT_confirm_reference(Operator):
     bl_idname = "blendloop.confirm_reference"
-    bl_label = "Confirm Reference"
-    bl_description = "Confirm the selected reference image for this session (image files only, max 10 MB)"
+    bl_label = "Select Reference Image"
+    bl_description = "Pick a reference image file (PNG/JPEG/WebP, max 10 MB); only the picked file is used"
     bl_options = {"REGISTER"}
 
+    filepath: StringProperty(subtype="FILE_PATH")
+    filter_glob: StringProperty(default="*.png;*.jpg;*.jpeg;*.webp", options={"HIDDEN"})
+
+    def invoke(self, context, event):
+        context.window_manager.fileselect_add(self)
+        return {"RUNNING_MODAL"}
+
     def execute(self, context):
-        path = context.scene.blendloop_settings.reference_image
+        if not self.filepath:
+            _STATE["error"] = "Select a reference image through the file browser"
+            self.report({"ERROR"}, _STATE["error"])
+            return {"CANCELLED"}
         try:
-            runner.confirm_reference_path(path)
+            real = runner.confirm_reference_path(self.filepath)
         except ValueError as exc:
             _STATE["error"] = str(exc)
-            _STATE["status"] = "Reference not confirmed"
             self.report({"ERROR"}, str(exc))
             return {"CANCELLED"}
+        context.scene.blendloop_settings.reference_image = real
         _STATE["error"] = ""
-        _STATE["status"] = "Reference confirmed"
+        _STATE["status"] = "Reference confirmed: %s" % real
+        self.report({"INFO"}, "Reference image confirmed: %s" % real)
         return {"FINISHED"}
 
 
@@ -139,6 +166,7 @@ class BLENDLOOP_OT_run(Operator):
         _STATE["run"] = state
         _STATE["baseline"] = capture_baseline(bpy)
         _STATE["showing_before"] = False
+        _STATE["last_applied_edits"] = None
         result = state["result"]
         if result.filmstrip:
             _STATE["strip"].load_round(
@@ -160,20 +188,16 @@ class BLENDLOOP_OT_apply_winner(Operator):
             self.report({"ERROR"}, "Run BlendLoop first")
             return {"CANCELLED"}
         result = state["result"]
-        bpy.ops.ed.undo_push(message="BlendLoop: apply winner")
-        applied = runner.apply_edits_to_scene(result.best_edits, state["scope"])
-        if not applied.ok:
-            self.report({"ERROR"}, "; ".join(applied.errors))
+        try:
+            _apply_with_audit(
+                context,
+                result.best_edits,
+                "apply_winner",
+                "Applied winner (V=%.3f)" % result.best_v,
+            )
+        except ValueError as exc:
+            self.report({"ERROR"}, str(exc))
             return {"CANCELLED"}
-        entry = ui_helpers.audit_log_entry(
-            result.to_dict(),
-            result.best_edits,
-            state["scope"],
-            str(context.scene.blendloop_settings.constraint),
-        )
-        append_audit_line(ui_helpers.audit_log_line(entry))
-        _STATE["showing_before"] = False
-        _STATE["status"] = "Applied winner (V=%.3f)" % result.best_v
         return {"FINISHED"}
 
 
@@ -181,7 +205,7 @@ class BLENDLOOP_OT_apply_candidate(Operator):
     bl_idname = "blendloop.apply_candidate"
     bl_label = "Apply Candidate"
     bl_options = {"REGISTER", "UNDO"}
-    index: IntProperty(default=1, min=1, max=4)
+    index: IntProperty(default=1, min=1, max=K_CANDIDATES)
 
     def execute(self, context):
         state = _STATE["run"]
@@ -193,20 +217,11 @@ class BLENDLOOP_OT_apply_candidate(Operator):
             self.report({"ERROR"}, "No candidate %d" % self.index)
             return {"CANCELLED"}
         edits = candidates[self.index - 1]["edits"]
-        bpy.ops.ed.undo_push(message="BlendLoop: apply candidate %d" % self.index)
-        applied = runner.apply_edits_to_scene(edits, state["scope"])
-        if not applied.ok:
-            self.report({"ERROR"}, "; ".join(applied.errors))
+        try:
+            _apply_with_audit(context, edits, "apply_candidate", "Applied candidate %d" % self.index)
+        except ValueError as exc:
+            self.report({"ERROR"}, str(exc))
             return {"CANCELLED"}
-        entry = ui_helpers.audit_log_entry(
-            state["result"].to_dict(),
-            edits,
-            state["scope"],
-            str(context.scene.blendloop_settings.constraint),
-        )
-        append_audit_line(ui_helpers.audit_log_line(entry))
-        _STATE["showing_before"] = False
-        _STATE["status"] = "Applied candidate %d" % self.index
         return {"FINISHED"}
 
 
@@ -237,14 +252,14 @@ class BLENDLOOP_OT_before_after(Operator):
         if not state or _STATE["baseline"] is None:
             self.report({"ERROR"}, "Run BlendLoop first")
             return {"CANCELLED"}
-        bpy.ops.ed.undo_push(message="BlendLoop: before/after toggle")
         if _STATE["showing_before"]:
-            applied = runner.apply_edits_to_scene(state["result"].best_edits, state["scope"])
+            edits = _STATE["last_applied_edits"] or [dict(e) for e in state["result"].best_edits]
+            applied = runner.apply_edits_to_scene(edits, state["scope"])
             if not applied.ok:
                 self.report({"ERROR"}, "; ".join(applied.errors))
                 return {"CANCELLED"}
             _STATE["showing_before"] = False
-            _STATE["status"] = "Showing after (winner)"
+            _STATE["status"] = "Showing after (applied edits)"
         else:
             restore_baseline(_STATE["baseline"], bpy)
             _STATE["showing_before"] = True
@@ -258,8 +273,8 @@ class BLENDLOOP_OT_discard(Operator):
     bl_options = {"REGISTER"}
 
     def execute(self, context):
-        _clear_run_state()
-        _STATE["status"] = "BlendLoop idle"
+        reset_state()
+        runner.clear_reference_confirmations()
         return {"FINISHED"}
 
 
@@ -271,55 +286,10 @@ class BLENDLOOP_PT_main(Panel):
     bl_category = "BlendLoop"
 
     def draw(self, context):
-        layout = self.layout
-        settings = context.scene.blendloop_settings
-        col = layout.column(align=True)
-        col.prop(settings, "reference_image", text="Reference")
-        col.operator("blendloop.capture_reference", text="Capture Current Render", icon="RENDER_STILL")
-        col.operator("blendloop.confirm_reference", text="Confirm Reference", icon="CHECKMARK")
-        col.separator()
-        col.label(text="Scope")
-        row = col.row(align=True)
-        row.prop(settings, "scope_placement", toggle=True)
-        row.prop(settings, "scope_lighting", toggle=True)
-        row = col.row(align=True)
-        row.prop(settings, "scope_shape_keys", toggle=True)
-        row.prop(settings, "scope_materials", toggle=True)
-        col.prop(settings, "constraint", text="Constraint")
-        row = col.row(align=True)
-        row.prop(settings, "budget_seconds", text="Budget")
-        row.prop(settings, "micro_polish", text="Polish")
-        col.operator("blendloop.run", text="Run", icon="PLAY")
-        if _STATE["error"]:
-            col.label(text=_STATE["error"][:STATUS_TRIM_CHARS], icon="ERROR")
-        state = _STATE["run"]
-        if state is not None:
-            result = state["result"]
-            if result.rounds:
-                col.label(text=ui_helpers.format_telemetry_pill(result.rounds[-1]))
-            col.separator()
-            strip = _STATE["strip"]
-            candidates = strip.candidates()
-            grid = col.grid_flow(row_major=True, columns=2, even_columns=True, align=True)
-            for index in range(len(candidates)):
-                box = grid.box()
-                icon_id = strip.icon_id(index)
-                if icon_id:
-                    box.template_icon(icon_value=icon_id, scale=FILMSTRIP_ICON_SCALE)
-                box.label(text=strip.label(index))
-            row = col.row(align=True)
-            row.operator(
-                "blendloop.toggle_diff_lens",
-                text="Diff Lens: ON" if _STATE["diff_lens"] else "Diff Lens: OFF",
-                icon="IMAGE_ZOOM",
-            )
-            row.operator("blendloop.before_after", text="Before" if not _STATE["showing_before"] else "After")
-            col.operator("blendloop.apply_winner", text="Apply Winner", icon="CHECKMARK")
-            if candidates:
-                row = col.row(align=True)
-                for index in range(1, len(candidates) + 1):
-                    op = row.operator("blendloop.apply_candidate", text=str(index))
-                    op.index = index
-            col.operator("blendloop.discard", text="Discard", icon="TRASH")
-        col.separator()
-        col.label(text=_STATE["status"][:STATUS_TRIM_CHARS])
+        panel_draw.draw_panel(
+            self.layout,
+            context.scene.blendloop_settings,
+            _STATE,
+            _STATE["strip"],
+            api_k_candidates=K_CANDIDATES,
+        )

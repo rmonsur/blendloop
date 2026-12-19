@@ -79,9 +79,10 @@ def audit_log_entry(
     applied_edits: Iterable[Dict[str, Any]],
     scope: Dict[str, Any],
     constraint_text: str,
+    event: str = "apply_winner",
 ) -> Dict[str, Any]:
     return {
-        "event": "apply_winner",
+        "event": str(event),
         "edits": [dict(edit) for edit in applied_edits],
         "scope": dict(scope),
         "constraint": constraint_text,
@@ -95,3 +96,42 @@ def audit_log_entry(
 
 def audit_log_line(entry: Dict[str, Any]) -> str:
     return json.dumps(entry, sort_keys=True, separators=(",", ":"))
+
+
+def build_selection_scope(
+    selected_names: Iterable[str],
+    active_name: Optional[str],
+    object_names: Iterable[str],
+    light_names: Iterable[str],
+    placement: bool,
+    lighting: bool,
+    shape_keys: bool,
+    materials: bool,
+    constraint_text: str = "",
+) -> Dict[str, Any]:
+    """Scope from Blender selection: Placement=selected objects, Lighting=selected
+    lights or all lights, Shape Keys=active object, Materials=selected or all."""
+    objects = list(object_names)
+    lights = list(light_names)
+    selected = list(selected_names)
+    selected_objects = [name for name in selected if name in objects]
+    selected_lights = [name for name in selected if name in lights]
+    allowed_objects = set()
+    if placement:
+        allowed_objects.update(selected_objects)
+    if shape_keys and active_name in objects:
+        allowed_objects.add(active_name)
+    if materials:
+        allowed_objects.update(selected_objects if selected_objects else objects)
+    allowed_lights = (selected_lights if selected_lights else lights) if lighting else []
+    locked_objects, locked_lights = parse_constraint_locks(constraint_text, objects, lights)
+    return {
+        "placement": bool(placement),
+        "lighting": bool(lighting),
+        "shape_keys": bool(shape_keys),
+        "materials": bool(materials),
+        "allowed_objects": sorted(allowed_objects),
+        "allowed_lights": list(allowed_lights),
+        "locked_objects": list(locked_objects),
+        "locked_lights": list(locked_lights),
+    }

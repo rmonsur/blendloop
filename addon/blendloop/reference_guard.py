@@ -13,6 +13,8 @@ from typing import Iterable, Optional
 ALLOWED_IMAGE_EXTENSIONS = frozenset((".png", ".jpg", ".jpeg", ".webp"))
 MAX_REFERENCE_BYTES = 10 * 1024 * 1024  # 10 MB security limit
 BYTES_PER_MB = 1024 * 1024
+MAX_CONFIRMED_ENTRIES = 32
+UNSAVED_DOCUMENT_KEY = "<unsaved>"
 
 
 class ReferenceError(ValueError):
@@ -52,3 +54,43 @@ def validate_reference_path(
             "reference image exceeds the %d MB limit" % (max_bytes // BYTES_PER_MB)
         )
     return real
+
+
+class SessionReferenceStore:
+    """Session-only, per-document reference confirmations (never saved in .blend).
+
+    A path is confirmed only through an explicit user action (file picker or
+    Capture Current Render) and only for the active document, so a saved path
+    loaded from another .blend cannot be reused without re-selection.
+    """
+
+    def __init__(self, max_entries: int = MAX_CONFIRMED_ENTRIES):
+        self.max_entries = int(max_entries)
+        self._entries = []
+
+    @staticmethod
+    def _document_key(document_key):
+        if not document_key:
+            return UNSAVED_DOCUMENT_KEY
+        return os.path.realpath(str(document_key))
+
+    def confirm(self, document_key, path) -> str:
+        real = validate_reference_path(path, {os.path.realpath(str(path))})
+        key = self._document_key(document_key)
+        if (key, real) not in self._entries:
+            self._entries.append((key, real))
+            while len(self._entries) > self.max_entries:
+                self._entries.pop(0)
+        return real
+
+    def is_confirmed(self, document_key, path) -> bool:
+        if not isinstance(path, str) or not path:
+            return False
+        return (self._document_key(document_key), os.path.realpath(path)) in self._entries
+
+    def confirmed_for(self, document_key):
+        key = self._document_key(document_key)
+        return {real for doc, real in self._entries if doc == key}
+
+    def clear(self) -> None:
+        self._entries = []

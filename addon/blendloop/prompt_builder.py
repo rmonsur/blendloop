@@ -58,17 +58,47 @@ def load_system_prompt(prompts_dir: Optional[str] = None) -> Tuple[str, str]:
     return text, digest
 
 
+def _box_to_dict(box: Any) -> Optional[Dict[str, Any]]:
+    if isinstance(box, dict):
+        data = box
+    else:
+        data = {
+            "object": getattr(box, "object", None),
+            "u0": getattr(box, "u0", None),
+            "v0": getattr(box, "v0", None),
+            "u1": getattr(box, "u1", None),
+            "v1": getattr(box, "v1", None),
+            "quadrant": getattr(box, "quadrant", None),
+        }
+    if data.get("u0") is None or data.get("object") is None:
+        return None
+    return {
+        "object": data["object"],
+        "u0": round(float(data["u0"]), 4),
+        "v0": round(float(data["v0"]), 4),
+        "u1": round(float(data["u1"]), 4),
+        "v1": round(float(data["v1"]), 4),
+        "quadrant": data.get("quadrant"),
+    }
+
+
 def build_prefix(
     system_text: str,
     scene_dict: Dict[str, Any],
     reference_image_uri: str,
     task_text: Optional[str] = None,
+    boxes: Optional[List[Any]] = None,
 ) -> Dict[str, Any]:
     """Static prefix shared by every round of a run (kept byte-identical)."""
     static_parts: List[Dict[str, Any]] = []
     if task_text:
         static_parts.append(text_part("TASK: %s" % task_text))
-    scene_json = json.dumps(scene_dict, separators=(",", ":"), sort_keys=True)
+    scene = dict(scene_dict)
+    if boxes is not None:
+        scene["projected_boxes"] = [
+            item for item in (_box_to_dict(box) for box in boxes) if item is not None
+        ]
+    scene_json = json.dumps(scene, separators=(",", ":"), sort_keys=True)
     static_parts.append(text_part("SCENE STATE (JSON):\n%s" % scene_json))
     static_parts.append(image_part(reference_image_uri))
     return {

@@ -16,6 +16,7 @@ class PreviewStrip:
         self._names = []
         self._candidates = []
         self._diff_lens = False
+        self._errors = []
 
     def _collection(self):
         if self._pcoll is None:
@@ -32,13 +33,10 @@ class PreviewStrip:
             self._pcoll = None
         self._names = []
         self._candidates = []
+        self._errors = []
 
-    def set_diff_lens(self, enabled):
-        self._diff_lens = bool(enabled)
-
-    @property
-    def diff_lens(self):
-        return self._diff_lens
+    def errors(self):
+        return list(self._errors)
 
     def load_round(self, candidates, diff_lens=False, work_dir=None):
         """candidates: list of dicts with rgb_path, v_score, is_best, optional heatmap_rgb."""
@@ -55,16 +53,16 @@ class PreviewStrip:
                     try:
                         png_io.write_png_rgb(diff_path, heatmap)
                         path = diff_path
-                    except (OSError, ValueError):
-                        pass
+                    except (OSError, ValueError) as exc:
+                        self._errors.append("candidate %d diff PNG: %s" % (index, exc))
             if not path or not os.path.exists(path):
                 continue
             name = "candidate_%d" % index
             try:
                 pcoll.load(name, path, "IMAGE")
                 self._names.append(name)
-            except Exception:
-                continue
+            except (KeyError, RuntimeError, OSError) as exc:
+                self._errors.append("candidate %d preview: %s" % (index, exc))
 
     def icon_id(self, index):
         name = "candidate_%d" % index

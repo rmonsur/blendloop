@@ -34,11 +34,20 @@ def _classes():
     ]
 
 
+def _on_load_post(*args):
+    from . import runner
+
+    runner.clear_reference_confirmations()
+
+
 def register():
     import bpy
     from bpy.props import PointerProperty
-    from . import panel
+    from . import panel, runner
 
+    runner.clear_reference_confirmations()
+    if _on_load_post not in bpy.app.handlers.load_post:
+        bpy.app.handlers.load_post.append(_on_load_post)
     for cls in _classes():
         bpy.utils.register_class(cls)
     bpy.types.Scene.blendloop_settings = PointerProperty(type=panel.BlendLoopSettings)
@@ -46,9 +55,12 @@ def register():
 
 def unregister():
     import bpy
-    from . import panel
+    from . import panel, runner
 
-    panel._STATE["strip"].clear()
+    if _on_load_post in bpy.app.handlers.load_post:
+        bpy.app.handlers.load_post.remove(_on_load_post)
+    panel.reset_state()
+    runner.clear_reference_confirmations()
     if hasattr(bpy.types.Scene, "blendloop_settings"):
         del bpy.types.Scene.blendloop_settings
     for cls in reversed(_classes()):

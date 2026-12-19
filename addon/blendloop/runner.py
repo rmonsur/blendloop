@@ -1,4 +1,4 @@
-"""Glue between the live Blender scene and the engine modules (bpy allowed).
+"""Glue between the live Blender scene and the engine modules (lazy bpy).
 
 Used by panel.py's Run operator and by the headless smoke test:
     run_loop_in_scene(scene, settings, api_key=..., ...) -> state dict
@@ -9,32 +9,33 @@ Used by panel.py's Run operator and by the headless smoke test:
 import os
 import tempfile
 import time
-import zlib
-
-import numpy as np
 
 from . import (
     dsl,
     fireworks_client,
     loop,
-    png_io,
     prompt_builder,
-    reference_guard,
+    reference_io,
     scene_state,
+    ui_helpers,
     verifier,
     worker_pool,
 )
-from .ui_helpers import build_scope
+from .loop_types import DEFAULT_WALL_CLOCK_BUDGET_S
+from .reference_io import (
+    RENDER_SIZE,
+    capture_current_render,
+    clear_reference_confirmations,
+    confirm_reference_path,
+    load_reference_rgb,
+    read_frame,
+    reference_image_data_uri,
+    save_heatmap_png,
+)
 
-RENDER_SIZE = 256
 DEFAULT_EEVEE_SAMPLES = 8
 RENDER_DIR_NAME = "renders"
 SCENE_COPY_NAME = "scene_copy.blend"
-PNG_READ_ERRORS = (OSError, ValueError, zlib.error, IndexError, OverflowError, MemoryError)
-
-# Session-only confirmation (never persisted in the .blend): realpaths the user
-# explicitly picked/captured/confirmed this session.
-SESSION_CONFIRMED_REFERENCE_PATHS = set()
 
 
 class _LiveContext:
@@ -60,74 +61,6 @@ def apply_edits_to_scene(edits, scope):
     return dsl.apply_edits(list(edits), _LiveContext(), scope)
 
 
-def confirm_reference_path(path):
-    """Mark a user-chosen/captured image as the session's confirmed reference."""
-    real = reference_guard.validate_reference_path(path, {os.path.realpath(str(path))})
-    SESSION_CONFIRMED_REFERENCE_PATHS.add(real)
-    return real
-
-
-def _read_png_safe(path):
-    try:
-        return png_io.read_png_rgb(path)
-    except PNG_READ_ERRORS as exc:
-        raise ValueError("cannot read PNG %s: %s" % (path, exc))
-
-
-def load_reference_rgb(path):
-    """Load a reference image -> float RGB in [0, 1] (PNG via png_io, else bpy)."""
-    if path.lower().endswith(".png"):
-        try:
-            return _read_png_safe(path).astype(np.float64) / 255.0
-        except ValueError:
-            pass
-    import bpy
-
-    try:
-        image = bpy.data.images.load(path, check_existing=False)
-    except RuntimeError as exc:
-        raise ValueError("cannot read reference image %s: %s" % (path, exc))
-    try:
-        width, height = int(image.size[0]), int(image.size[1])
-        channels = image.channels
-        flat = np.empty(width * height * channels, dtype=np.float32)
-        image.pixels.foreach_get(flat)
-        rgb = flat.reshape(height, width, channels)[::-1, :, :3].astype(np.float64)
-        return np.clip(rgb, 0.0, 1.0)
-    finally:
-        bpy.data.images.remove(image)
-
-
-def read_frame(rgb_path, depth_path):
-    rgb = _read_png_safe(rgb_path).astype(np.float64) / 255.0
-    try:
-        depth = np.load(depth_path)
-    except (OSError, ValueError) as exc:
-        raise ValueError("cannot read depth buffer %s: %s" % (depth_path, exc))
-    return verifier.Frame(rgb=rgb, depth=depth)
-
-
-def save_heatmap_png(heatmap_rgb, path):
-    png_io.write_png_rgb(path, heatmap_rgb)
-    return path
-
-
-def capture_current_render(scene, path):
-    """Render the current scene to a PNG (used by 'Capture Current Render')."""
-    import bpy
-
-    render = scene.render
-    saved = (render.filepath, render.image_settings.file_format, render.image_settings.color_mode)
-    try:
-        render.image_settings.file_format = "PNG"
-        render.image_settings.color_mode = "RGB"
-        render.filepath = path
-        bpy.ops.render.render(write_still=True)
-    finally:
-        render.filepath, render.image_settings.file_format, render.image_settings.color_mode = saved
-    return path
-
-
 def _render_options(scope):
     use_eevee = bool(scope.get("lighting")) or bool(scope.get("materials"))
     return {
@@ -138,13 +71,40 @@ def _render_options(scope):
     }
 
 
+def _build_scope_from_selection(settings, snapshot):
+    import bpy
+
+    try:
+        selected_names = [obj.name for obj in bpy.context.selected_objects]
+    except AttributeError:
+        selected_names = []
+    active = getattr(getattr(bpy.context, "view_layer", None), "objects", None)
+    active_name = getattr(getattr(active, "active", None), "name", None)
+    return ui_helpers.build_selection_scope(
+        selected_names=selected_names,
+        active_name=active_name,
+        object_names=[obj.name for obj in snapshot.objects],
+        light_names=[light.name for light in snapshot.lights],
+        placement=bool(getattr(settings, "scope_placement", True)),
+        lighting=bool(getattr(settings, "scope_lighting", True)),
+        shape_keys=bool(getattr(settings, "scope_shape_keys", True)),
+        materials=bool(getattr(settings, "scope_materials", True)),
+        constraint_text=str(getattr(settings, "constraint", "") or ""),
+    )
+
+
 def _build_proposer(settings, api_key, transport=None):
     model = str(getattr(settings, "model", fireworks_client.MODEL_AUTO) or fireworks_client.MODEL_AUTO)
     active_transport = transport or fireworks_client.make_urllib_transport()
 
     def propose(prefix_arg, tail_arg):
         return fireworks_client.propose(
-            prefix_arg, tail_arg, active_transport, api_key=api_key, model=model
+            prefix_arg,
+            tail_arg,
+            active_transport,
+            api_key=api_key,
+            model=model,
+            retry_on_parse_error=False,
         )
 
     return propose
@@ -164,29 +124,28 @@ def run_loop_in_scene(
     confirmed_reference_paths=None,
 ):
     """Run the full BlendLoop loop against the live scene; returns a state dict."""
+    import bpy
+
     work_dir = work_dir or tempfile.mkdtemp(prefix="blendloop_run_")
     os.makedirs(work_dir, exist_ok=True)
     snapshot = scene_state.extract_scene(scene)
     scene_index = scene_state.scene_index_from_snapshot(snapshot)
-    bboxes = [box for box in scene_state.project_bboxes(snapshot, None) if box.visible]
-    scope = build_scope(
-        placement=bool(getattr(settings, "scope_placement", True)),
-        lighting=bool(getattr(settings, "scope_lighting", True)),
-        shape_keys=bool(getattr(settings, "scope_shape_keys", True)),
-        materials=bool(getattr(settings, "scope_materials", True)),
-        constraint_text=str(getattr(settings, "constraint", "") or ""),
-        object_names=[obj.name for obj in snapshot.objects],
-        light_names=[light.name for light in snapshot.lights],
-    )
+    scope = _build_scope_from_selection(settings, snapshot)
+    allowed = scope.get("allowed_objects")
+    in_scope_boxes = [
+        box
+        for box in scene_state.project_bboxes(snapshot, None)
+        if box.visible and (allowed is None or box.object in allowed)
+    ]
     confirmed = (
-        SESSION_CONFIRMED_REFERENCE_PATHS
+        reference_io.confirmed_reference_paths()
         if confirmed_reference_paths is None
         else set(confirmed_reference_paths)
     )
-    reference_path = reference_guard.validate_reference_path(
+    reference_path = reference_io.reference_guard.validate_reference_path(
         str(getattr(settings, "reference_image", "") or ""), confirmed
     )
-    reference_rgb = load_reference_rgb(reference_path)
+    reference_rgb = load_reference_rgb(reference_path, size=RENDER_SIZE)
     reference_frame = verifier.Frame(rgb=reference_rgb)
     system_text, system_hash = prompt_builder.load_system_prompt()
     constraint = str(getattr(settings, "constraint", "") or "").strip()
@@ -194,11 +153,10 @@ def run_loop_in_scene(
     prefix = prompt_builder.build_prefix(
         system_text,
         snapshot.to_dict(),
-        prompt_builder.image_file_data_uri(reference_path),
+        reference_image_data_uri(reference_rgb, work_dir, size=RENDER_SIZE),
         task_text=prompt_task,
+        boxes=in_scope_boxes,
     )
-    import bpy
-
     scene_copy = os.path.join(work_dir, SCENE_COPY_NAME)
     bpy.ops.wm.save_as_mainfile(filepath=scene_copy, copy=True)
     render_options = _render_options(scope)
@@ -220,7 +178,7 @@ def run_loop_in_scene(
 
         def verify(outcome, reference):
             frame = read_frame(outcome.rgb_path, outcome.depth_path)
-            return verifier.score(frame, reference, boxes=bboxes)
+            return verifier.score(frame, reference, boxes=in_scope_boxes)
 
         active_proposer = proposer or _build_proposer(settings, api_key, transport=transport)
         deps = loop.LoopDeps(
@@ -241,7 +199,7 @@ def run_loop_in_scene(
         budget = (
             float(wall_clock_budget_s)
             if wall_clock_budget_s is not None
-            else float(getattr(settings, "budget_seconds", 60) or 60)
+            else float(getattr(settings, "budget_seconds", DEFAULT_WALL_CLOCK_BUDGET_S) or DEFAULT_WALL_CLOCK_BUDGET_S)
         )
         polish = (
             bool(getattr(settings, "micro_polish", True))
@@ -262,7 +220,7 @@ def run_loop_in_scene(
         "snapshot": snapshot,
         "scene_index": scene_index,
         "scope": scope,
-        "bboxes": bboxes,
+        "bboxes": in_scope_boxes,
         "reference_rgb": reference_rgb,
         "work_dir": work_dir,
         "system_hash": system_hash,

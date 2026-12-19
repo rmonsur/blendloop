@@ -283,3 +283,19 @@ def test_correction_message_contains_error_text():
     message = prompt_builder.correction_message("edits[0]: unknown_object: Ghost")
     assert message["role"] == "user"
     assert "unknown_object: Ghost" in json.dumps(message)
+
+
+def test_build_prefix_includes_projected_boxes_in_scene_metadata():
+    from types import SimpleNamespace
+
+    scene = {"objects": [{"name": "Chair"}], "lights": [], "camera": None}
+    boxes = [
+        SimpleNamespace(object="Chair", u0=0.1, v0=0.2, u1=0.4, v1=0.6, quadrant="Q5", visible=True),
+        SimpleNamespace(object="Hidden", u0=None, v0=None, u1=None, v1=None, quadrant=None, visible=False),
+    ]
+    prefix = prompt_builder.build_prefix("SYS", scene, "data:image/png;base64,AAAA", boxes=boxes)
+    scene_text = prefix["static_user"][-2]["text"]
+    assert "projected_boxes" in scene_text
+    assert '"Chair"' in scene_text and '"quadrant":"Q5"' in scene_text
+    assert "Hidden" not in scene_text
+    assert "projected_boxes" not in json.dumps(scene), "caller scene dict must not be mutated"

@@ -65,3 +65,45 @@ def test_rejects_empty_or_non_string_path():
     for value in ("", None, 123):
         with pytest.raises(reference_guard.ReferenceError):
             reference_guard.validate_reference_path(value, set())
+
+
+def test_session_store_scopes_confirmations_to_active_document(tmp_path):
+    store = reference_guard.SessionReferenceStore()
+    path = _png(tmp_path / "ref.png")
+    real = os.path.realpath(path)
+    store.confirm("/tmp/doc_a.blend", path)
+    assert store.is_confirmed("/tmp/doc_a.blend", path) is True
+    assert store.is_confirmed("/tmp/doc_b.blend", path) is False
+    assert store.confirmed_for("/tmp/doc_a.blend") == {real}
+    assert store.confirmed_for("/tmp/doc_b.blend") == set()
+    with pytest.raises(reference_guard.ReferenceError):
+        reference_guard.validate_reference_path(path, store.confirmed_for("/tmp/doc_b.blend"))
+    assert reference_guard.validate_reference_path(path, store.confirmed_for("/tmp/doc_a.blend")) == real
+
+
+def test_session_store_clear_and_unsaved_document_key():
+    store = reference_guard.SessionReferenceStore()
+    assert store.confirmed_for("") == set()
+    assert store.confirmed_for(None) == set()
+
+
+def test_session_store_clear_forgets_all_confirmations(tmp_path):
+    store = reference_guard.SessionReferenceStore(max_entries=2)
+    paths = [_png(tmp_path / ("r%d.png" % i)) for i in range(3)]
+    for item in paths:
+        store.confirm("/tmp/doc.blend", item)
+    # capped at max_entries: oldest dropped
+    assert len(store.confirmed_for("/tmp/doc.blend")) == 2
+    assert store.is_confirmed("/tmp/doc.blend", paths[0]) is False
+    assert store.is_confirmed("/tmp/doc.blend", paths[2]) is True
+    store.clear()
+    assert store.confirmed_for("/tmp/doc.blend") == set()
+
+
+def test_session_store_rejects_invalid_path_on_confirm(tmp_path):
+    store = reference_guard.SessionReferenceStore()
+    bad = tmp_path / "secret.txt"
+    bad.write_bytes(b"data")
+    with pytest.raises(reference_guard.ReferenceError):
+        store.confirm("/tmp/doc.blend", str(bad))
+    assert store.confirmed_for("/tmp/doc.blend") == set()
