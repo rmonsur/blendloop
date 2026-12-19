@@ -127,7 +127,7 @@ def run_case(api_key: str, name: str, image_count: int, response_format: Optiona
     body: Dict[str, object] = {
         "model": MODEL,
         "messages": build_messages(image_count),
-        "max_tokens": 256,
+        "max_tokens": 2048,
     }
     if response_format is not None:
         body["response_format"] = response_format

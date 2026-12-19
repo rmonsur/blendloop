@@ -1,0 +1,157 @@
+[
+  {
+    "name": "two_images_json_schema",
+    "request_has_response_format": true,
+    "image_count": 2,
+    "result": {
+      "http_status": 200,
+      "response_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "finish_reason": "length",
+      "content": null,
+      "usage": {
+        "completion_tokens": 2048,
+        "prompt_tokens": 530,
+        "total_tokens": 2578,
+        "completion_tokens_details": {
+          "reasoning_tokens": 2048
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 344
+        },
+        "cost": 0.00314433,
+        "cost_details": {
+          "uncached_input": 6.975e-05,
+          "cache_read": 2.58e-06,
+          "cache_write": 0.0,
+          "output": 0.003072
+        }
+      },
+      "has_prompt_tokens_details": true,
+      "cached_tokens": 344
+    }
+  },
+  {
+    "name": "two_images_json_schema_repeat",
+    "request_has_response_format": true,
+    "image_count": 2,
+    "result": {
+      "http_status": 200,
+      "response_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "finish_reason": "stop",
+      "content": "{\"candidates\":[{\"dx\":0,\"dy\":0,\"reason\":\"Both images have identical geometry: a solid background with a small white square in the upper-left corner. The only difference is the background color (red vs. blue), so no positional shift is needed.\"}]}",
+      "usage": {
+        "completion_tokens": 185,
+        "prompt_tokens": 530,
+        "total_tokens": 715,
+        "completion_tokens_details": {
+          "reasoning_tokens": 126
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 344
+        },
+        "cost": 0.00034983,
+        "cost_details": {
+          "uncached_input": 6.975e-05,
+          "cache_read": 2.58e-06,
+          "cache_write": 0.0,
+          "output": 0.00027749999999999997
+        }
+      },
+      "has_prompt_tokens_details": true,
+      "cached_tokens": 344
+    }
+  },
+  {
+    "name": "one_image_json_schema",
+    "request_has_response_format": true,
+    "image_count": 1,
+    "result": {
+      "http_status": 200,
+      "response_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "finish_reason": "stop",
+      "content": "{\"candidates\":[{\"dx\":0,\"dy\":0,\"reason\":\"Only a uniform red field is visible in the provided image; no separate candidate render or distinguishing features are present to measure an offset, so no shift is indicated.\"}]}",
+      "usage": {
+        "completion_tokens": 380,
+        "prompt_tokens": 345,
+        "total_tokens": 725,
+        "completion_tokens_details": {
+          "reasoning_tokens": 329
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 160
+        },
+        "cost": 0.000640575,
+        "cost_details": {
+          "uncached_input": 6.937499999999999e-05,
+          "cache_read": 1.2e-06,
+          "cache_write": 0.0,
+          "output": 0.00057
+        }
+      },
+      "has_prompt_tokens_details": true,
+      "cached_tokens": 160
+    }
+  },
+  {
+    "name": "two_images_json_object",
+    "request_has_response_format": true,
+    "image_count": 2,
+    "result": {
+      "http_status": 200,
+      "response_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "finish_reason": "length",
+      "content": null,
+      "usage": {
+        "completion_tokens": 2048,
+        "prompt_tokens": 445,
+        "total_tokens": 2493,
+        "completion_tokens_details": {
+          "reasoning_tokens": 2048
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.003238875,
+        "cost_details": {
+          "uncached_input": 0.000166875,
+          "cache_read": 0.0,
+          "cache_write": 0.0,
+          "output": 0.003072
+        }
+      },
+      "has_prompt_tokens_details": true,
+      "cached_tokens": 0
+    }
+  },
+  {
+    "name": "two_images_no_response_format",
+    "request_has_response_format": false,
+    "image_count": 2,
+    "result": {
+      "http_status": 200,
+      "response_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "finish_reason": "stop",
+      "content": "```json\n{\n  \"dx\": 0,\n  \"dy\": 0,\n  \"reason\": \"The white dot in the candidate is already aligned with the same top-left position as the reference; no spatial shift is needed (only the background color differs).\"\n}\n```",
+      "usage": {
+        "completion_tokens": 714,
+        "prompt_tokens": 424,
+        "total_tokens": 1138,
+        "completion_tokens_details": {
+          "reasoning_tokens": 655
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.00123,
+        "cost_details": {
+          "uncached_input": 0.000159,
+          "cache_read": 0.0,
+          "cache_write": 0.0,
+          "output": 0.001071
+        }
+      },
+      "has_prompt_tokens_details": true,
+      "cached_tokens": 0
+    }
+  }
+]
