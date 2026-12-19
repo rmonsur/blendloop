@@ -1,7 +1,7 @@
 {
   "results_schema_version": 1,
   "run_id": "blendloop-results",
-  "generated_utc": "2026-12-19T19:55:02Z",
+  "generated_utc": "2026-12-19T20:15:11Z",
   "n_instances": 30,
   "families": {
     "lighting": 15,
@@ -36,14 +36,14 @@
         "B1_clip": null,
         "B1_chamfer": null,
         "B2_median_improvement_ratio": 1.0,
-        "B3_success_rate": 0.366667,
-        "B7_usd_total": 0.76586,
-        "B7_usd_per_solved_scene": 0.069624,
+        "B3_success_rate": 0.4,
+        "B7_usd_total": 0.938207,
+        "B7_usd_per_solved_scene": 0.078184,
         "B7_cache_hit_pct": null,
         "B7_invalid_json_rate": null,
         "B7_rounds_median": null,
         "B7_model_mix": {},
-        "B2_median_final_param_error": 10.70331
+        "B2_median_final_param_error": 10.361293
       }
     },
     "S2b": {
@@ -94,17 +94,17 @@
     "H1": {
       "statement": "Deterministic verifier beats the AI verifier on median B2 ratio at equal budget",
       "verdict": "inconclusive",
-      "detail": "S2a 1.0 vs S1 None median improvement ratio."
+      "detail": "S1 (official AI verifier) has no scored instances yet; H1 inconclusive (S2a median ratio 1.0)."
     },
     "H2": {
       "statement": "Ultra-fast beats standard speed on B2 and rounds at equal 60 s budget",
       "verdict": "inconclusive",
-      "detail": "S4 None rounds / None error vs S3 None rounds / None error."
+      "detail": "S3/S4 speed race not run yet; H2 inconclusive."
     },
     "H3": {
       "statement": "Zero-token micro-polish beats VLM-only on median B2 error",
       "verdict": "fail",
-      "detail": "S2b 13.250663 vs S2a 10.70331 median final B2 error."
+      "detail": "S2b 13.250663 vs S2a 10.361293 median final B2 parameter error."
     },
     "H4": {
       "statement": "S2b improves over the start scene on at least 65% of instances",
@@ -161,7 +161,7 @@
     },
     {
       "system": "S2a",
-      "usd_per_solved_scene": 0.069624
+      "usd_per_solved_scene": 0.078184
     },
     {
       "system": "S2b",

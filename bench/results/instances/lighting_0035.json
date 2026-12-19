@@ -245,11 +245,38 @@
     "S2a": {
       "b1_photometric": null,
       "b1_clip": null,
-      "improvement_ratio": 0.6876696148895773,
-      "success": true,
-      "est_usd_total": 0.0075283369999999995,
-      "final_param_error": 85.67331343103805,
-      "metric_formula": "pre-amendment"
+      "improvement_ratio": 1.0937748426727207,
+      "success": false,
+      "est_usd_total": 0.022300089000000002,
+      "final_param_error": 70.64143934730956,
+      "best_edits": [
+        {
+          "op": "set_light",
+          "color": [
+            1.0,
+            0.8,
+            0.5
+          ],
+          "light": "wall light",
+          "location": [
+            -1.5,
+            -0.55,
+            2.0
+          ],
+          "energy": 55
+        },
+        {
+          "op": "set_light",
+          "color": [
+            1.0,
+            0.9,
+            0.75
+          ],
+          "light": "top light",
+          "energy": 50
+        }
+      ],
+      "metric_formula": "amendment-1"
     }
   },
   "race": null,
@@ -312,5 +339,6 @@
       }
     },
     "shape_keys": {}
-  }
+  },
+  "start_state_sha256": "f0adcbc82971e7304e86f38193b1b0f1c7d70640ada8195334468655fb603d26"
 }

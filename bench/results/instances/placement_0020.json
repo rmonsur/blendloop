@@ -137,11 +137,22 @@
     "S2a": {
       "b1_photometric": null,
       "b1_clip": null,
-      "improvement_ratio": 0.31433291727788004,
+      "improvement_ratio": 0.20917049622452516,
       "success": true,
-      "est_usd_total": 0.021030263,
-      "final_param_error": 0.24211798675026192,
-      "metric_formula": "pre-amendment"
+      "est_usd_total": 0.027529632,
+      "final_param_error": 0.1611156029315597,
+      "best_edits": [
+        {
+          "location": [
+            0.5,
+            -0.0645,
+            0.12
+          ],
+          "object": "Book",
+          "op": "set_transform"
+        }
+      ],
+      "metric_formula": "amendment-1"
     }
   },
   "race": null,
@@ -176,5 +187,6 @@
     },
     "lights": {},
     "shape_keys": {}
-  }
+  },
+  "start_state_sha256": "434295f9954b0b07fd8cd37b77cf714a231f39f3704684a82eb350d0e9684aee"
 }

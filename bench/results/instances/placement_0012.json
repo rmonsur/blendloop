@@ -215,11 +215,31 @@
     "S2a": {
       "b1_photometric": null,
       "b1_clip": null,
-      "improvement_ratio": 0.06910864974073745,
+      "improvement_ratio": 0.26543213262068976,
       "success": true,
-      "est_usd_total": 0.037972403999999994,
-      "final_param_error": 0.07071067811865475,
-      "metric_formula": "pre-amendment"
+      "est_usd_total": 0.025714059,
+      "final_param_error": 0.27158519806160336,
+      "best_edits": [
+        {
+          "location": [
+            -0.05,
+            0.05,
+            0.21
+          ],
+          "object": "Soccer Ball",
+          "op": "set_transform"
+        },
+        {
+          "location": [
+            0.0,
+            0.0,
+            -0.05
+          ],
+          "object": "Basket",
+          "op": "set_transform"
+        }
+      ],
+      "metric_formula": "amendment-1"
     }
   },
   "race": null,
@@ -264,5 +284,6 @@
     },
     "lights": {},
     "shape_keys": {}
-  }
+  },
+  "start_state_sha256": "3533a113698199fffdb901cb0e23f3b2245f54c50880cfbe2b7e054b81225a7b"
 }

@@ -137,11 +137,22 @@
     "S2a": {
       "b1_photometric": null,
       "b1_clip": null,
-      "improvement_ratio": 0.8804421338213565,
+      "improvement_ratio": 0.9031231467986862,
       "success": true,
-      "est_usd_total": 0.031480437,
-      "final_param_error": 5.090100925178881,
-      "metric_formula": "pre-amendment"
+      "est_usd_total": 0.031868907,
+      "final_param_error": 5.221226581698276,
+      "best_edits": [
+        {
+          "location": [
+            0.7,
+            -1.5,
+            1.2
+          ],
+          "object": "sofa",
+          "op": "set_transform"
+        }
+      ],
+      "metric_formula": "amendment-1"
     }
   },
   "race": null,
@@ -197,5 +208,6 @@
     },
     "lights": {},
     "shape_keys": {}
-  }
+  },
+  "start_state_sha256": "a94924671d69c715313d3acfa40a316366db22e513fc39b2011170b4594cde31"
 }

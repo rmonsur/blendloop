@@ -254,11 +254,23 @@
     "S2a": {
       "b1_photometric": null,
       "b1_clip": null,
-      "improvement_ratio": 45.062923398347905,
+      "improvement_ratio": 224.0414112436591,
       "success": false,
-      "est_usd_total": 0.011434532,
-      "final_param_error": 30.229128805395447,
-      "metric_formula": "pre-amendment"
+      "est_usd_total": 0.039439078,
+      "final_param_error": 150.29154759474227,
+      "best_edits": [
+        {
+          "op": "set_light",
+          "color": [
+            1.0,
+            0.85,
+            0.6
+          ],
+          "light": "corner lamp",
+          "energy": 250
+        }
+      ],
+      "metric_formula": "amendment-1"
     }
   },
   "race": null,
@@ -311,5 +323,6 @@
       }
     },
     "shape_keys": {}
-  }
+  },
+  "start_state_sha256": "b43389ffb9efd1335561b90f3d95606fa24a29782d98641c76261413e37b907f"
 }

@@ -258,11 +258,33 @@
     "S2a": {
       "b1_photometric": null,
       "b1_clip": null,
-      "improvement_ratio": 0.24037828757626536,
+      "improvement_ratio": 0.32677905875790986,
       "success": true,
-      "est_usd_total": 0.024363144,
-      "final_param_error": 242.62722678214283,
-      "metric_formula": "pre-amendment"
+      "est_usd_total": 0.013906936999999998,
+      "final_param_error": 163.28852488522242,
+      "best_edits": [
+        {
+          "energy": 13.0,
+          "color": [
+            1.0,
+            0.42,
+            0.6
+          ],
+          "light": "front_area",
+          "op": "set_light"
+        },
+        {
+          "energy": 3.0,
+          "light": "top_area",
+          "op": "set_light"
+        },
+        {
+          "energy": 5.0,
+          "light": "top_point",
+          "op": "set_light"
+        }
+      ],
+      "metric_formula": "amendment-1"
     }
   },
   "race": null,
@@ -359,5 +381,6 @@
       }
     },
     "shape_keys": {}
-  }
+  },
+  "start_state_sha256": "1a4b1f0369a6f7b181966adab742af1fe1c12c12f33ade45aab3e2e03ccdc2aa"
 }

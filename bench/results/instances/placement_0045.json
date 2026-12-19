@@ -139,9 +139,20 @@
       "b1_clip": null,
       "improvement_ratio": 1.0,
       "success": false,
-      "est_usd_total": 0.038894793,
-      "final_param_error": 5.169229347805759,
-      "metric_formula": "pre-amendment"
+      "est_usd_total": 0.038655085000000006,
+      "final_param_error": 5.169229330608512,
+      "best_edits": [
+        {
+          "object": "blue_pillow",
+          "op": "set_transform",
+          "scale": [
+            0.35,
+            0.35,
+            0.35
+          ]
+        }
+      ],
+      "metric_formula": "amendment-1"
     }
   },
   "race": null,
@@ -197,5 +208,6 @@
     },
     "lights": {},
     "shape_keys": {}
-  }
+  },
+  "start_state_sha256": "8bdd4448a72433888623abe8f9660a81209c1cda7271db1e10c04b0cee5a0ba3"
 }
