@@ -241,8 +241,9 @@ B1-B8 summary tables with H1-H4 verdicts, an honest misses gallery, a
 Photo-to-Scene showcase tab, and a one-click `blendloop-addon.zip` download
 with 30-second install steps.
 
-- Published URL: **TBD after deploy to GitHub Pages**
-  (`https://<owner>.github.io/blendloop/` once Pages is enabled)
+- Published URL: **https://rmonsur.github.io/blendloop/** (live; currently
+  renders the mock dataset and switches to `bench/results` automatically on
+  the next push to `main` once real results are committed)
 - Build locally: `.venv/bin/python site/build_site.py bench/results site/dist`
   (or `site/mock_results` for the mock dataset; add `--addon-zip dist/blendloop-addon.zip`
   or `--no-addon` to control the download). Schema in `site/README.md`.
