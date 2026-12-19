@@ -9,6 +9,7 @@ NAV_TABS = (
     ("race", "Speed Race"),
     ("results", "Results &amp; Ablations"),
     ("misses", "Honest Misses"),
+    ("photo", "Photo-to-Scene"),
 )
 SCRIPTS = ("assets/tabs.js", "assets/wipe.js", "assets/scrub.js", "assets/race.js")
 LOGO_SVG = (
@@ -26,7 +27,7 @@ FAVICON = (
 )
 
 
-def render_page(summary, body):
+def render_page(summary, body, addon_meta=None):
     tabs = []
     for index, (target, label) in enumerate(NAV_TABS):
         selected = "true" if index == 0 else "false"
@@ -34,6 +35,12 @@ def render_page(summary, body):
         tabs.append(
             f'<button class="tab{active}" type="button" role="tab" data-target="{target}" '
             f'aria-controls="{target}" aria-selected="{selected}">{label}</button>'
+        )
+    download = ""
+    if addon_meta:
+        download = (
+            f'<a class="download-btn nav-download" href="{util.esc(addon_meta["name"])}" download>'
+            "Download add-on</a>"
         )
     scripts = "".join(f'<script src="{src}" defer></script>' for src in SCRIPTS)
     run_id = util.esc(summary.get("run_id", ""))
@@ -61,6 +68,7 @@ def render_page(summary, body):
   </div>
   <nav class="tabs" role="tablist" aria-label="Explorer sections">
     {"".join(tabs)}
+    {download}
   </nav>
 </header>
 <main id="main">

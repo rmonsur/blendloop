@@ -1,5 +1,5 @@
 """Hero section: curtain-wipe slider across Start -> BlendLoop Final -> Ground Truth."""
-from . import util
+from . import install, util
 
 
 def _scene_block(instance):
@@ -35,12 +35,13 @@ def _scene_block(instance):
     </article>"""
 
 
-def render_hero(instances):
+def render_hero(instances, addon_meta=None):
     options = "".join(
         f'<option value="{util.esc(i["instance_id"])}">{util.esc(i["instance_id"])} &middot; {util.esc(i.get("task_family", ""))}</option>'
         for i in instances
     )
     blocks = "\n".join(_scene_block(instance) for instance in instances)
+    install_html = install.render_install(addon_meta)
     return f"""<section id="hero" class="panel active" role="tabpanel" aria-label="Curtain wipe slider">
   <div class="section-head">
     <h2>Start &rarr; BlendLoop Final &rarr; Hidden Ground Truth</h2>
@@ -53,4 +54,5 @@ def render_hero(instances):
   <div class="wipe-list">
 {blocks}
   </div>
+{install_html}
 </section>"""

@@ -236,3 +236,36 @@ figcaption { font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Download and 30-second install */
+.download-btn {
+  display: inline-block; font-size: 0.86rem; font-weight: 600; color: #06211d;
+  background: var(--accent); border: 1px solid var(--accent); border-radius: 999px;
+  padding: 7px 14px; text-decoration: none; white-space: nowrap;
+}
+.download-btn:hover { filter: brightness(1.08); }
+.nav-download { align-self: center; }
+.install-block {
+  margin-top: 26px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px; max-width: 760px;
+}
+.install-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.install-head h3 { margin: 0; }
+.install-steps { margin: 12px 0 8px; padding-left: 20px; display: grid; gap: 6px; font-size: 0.9rem; }
+.install-meta { margin: 0; color: var(--muted); font-size: 0.78rem; }
+.install-empty p { margin: 8px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+/* Photo-to-Scene gallery */
+.photo-list { display: grid; gap: 22px; }
+.photo-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.photo-card h3 { margin: 0 0 12px; font-size: 1rem; }
+.photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.photo-pair figure { margin: 0; }
+.photo-pair img {
+  width: 100%; height: auto; display: block; border-radius: 10px;
+  border: 1px solid var(--line); background: #0a0d14;
+}
+.photo-note { margin: 12px 0 10px; font-size: 0.9rem; }
+@media (max-width: 760px) {
+  .photo-pair { grid-template-columns: 1fr; }
+}
