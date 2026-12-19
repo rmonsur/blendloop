@@ -98,6 +98,7 @@ Skill references: `.claude/skills/tdd/SKILL.md`, `.claude/skills/codebase-design
   - Notes: `run_loop(deps, config) -> LoopResult`; round telemetry uses the exact `site/README.md` field names (19 keys incl. `v_score`, `dsl`, `candidate_render`, `heatmap`); `LoopResult.to_instance_fields()` -> `{rounds, final}` ready for bench JSON; `filmstrip` holds per-round candidate thumbs/scores for the panel; optional `config.state_path` writes atomic per-round state; candidates truncated to K=4 before validation; budget re-checked per candidate render; retry error text bounded. Tests: `tests/test_loop.py` (14).
 - [x] `panel.py` + `preview_strip.py` + `prefs.py` (Agent 1): sidebar tab, scope checkboxes, constraint field, budget selector, 4-up filmstrip via `bpy.utils.previews`, Diff Lens toggle, telemetry pill, Apply Winner as single undo step, `BlendLoop_log` text block
   - Notes: plus `runner.py` (live-scene glue), `ui_helpers.py` (pure pill/lock/audit formatting), `png_io.py` (stdlib+numpy PNG read/write), `__init__.py` register/unregister. Verified in headless Blender 5.3.1: register/unregister, settings, Capture Current Render, toggle/discard operators, and full end-to-end loop smoke test (synthetic 2-object placement scene, real warm worker daemons, real verifier + loop + micro-polish, fake VLM transport because no `BLENDLOOP_FW_KEY` env key is available; 3 rounds, V 1.258 -> 0.948, winner moved Chair to x=0.400 = target, apply winner + audit log + filmstrip previews + Diff Lens PNGs OK, ~7.5 s total incl. ~5 s worker spawn). Preview `icon_id` is 0 in headless Blender (no UI context) but images load at 256x256; icons render in the live UI. Live UI click-through on a real Fireworks key still pending (human). Tests: `tests/test_ui_helpers.py` (5), `tests/test_png_io.py` (3).
+- [x] Root `README.md` + add-on packaging (Agent 1): rubric-shaped README (pitch, architecture, install, benchmark design S0-S4/H1-H4/B1-B8 with TBD numbers, limits, reproduce, credits/license); `scripts/package_addon.sh` + `scripts/package_addon.py` build `dist/blendloop-addon.zip` (layout `blendloop/__init__.py`, all modules, bundled `blendloop/prompts/`; `dist/` and `*.zip` gitignored) with `tests/test_package_addon.py` verifying layout + importability from the extracted zip
 - [ ] `bench/run_loop.py` (Agent 2): headless S2a/S2b runner driving the same loop modules in Blender 3.6; resumable (per-instance JSON, stop-on-429, record last finished)
 - [ ] `bench/param_error.py` (Agent 2, TDD): hand-worked placement/lighting/shape-key error examples; improvement ratio < 1.0 = success
 - [ ] `bench/export_metadata.py` (Agent 2): BlendLoop outputs -> official `evaluation.py` metadata format; verified by running evaluation on a dev instance
@@ -105,6 +106,38 @@ Skill references: `.claude/skills/tdd/SKILL.md`, `.claude/skills/codebase-design
 - [ ] Freeze `bench/PROTOCOL.md`: 30 stratified P0 instances (SEED=20261219, ordered, truncatable), verifier weights, hypotheses H1-H4; commit + push
 - [ ] End-to-end in live Blender UI on 1 Placement + 1 Lighting scene (exit criterion)
 - [ ] Run `/code-review` (or `.claude/skills/code-review/SKILL.md` process) on the diff since Phase 1 tag; fix CRITICAL/HIGH
+
+## Review fixes (Agent 1, Phase 1+2)
+
+All findings from the security and code reviews were fixed TDD-style and pushed.
+
+### Security review - daemon IPC (Phase 1)
+- [x] Token authentication on every connection; bind `127.0.0.1` only; `out_prefix` confined to `realpath` inside `--out-dir` (rejects traversal, globs, overlong/non-string, missing parent, symlink escape); width/height clamped 16..2048, samples 1..1024; 1 MiB request cap; malformed JSON / non-object requests answered without killing the daemon; per-connection exception isolation.
+- [x] Per-worker random token + nonce written to a 0600 secret file in a 0700 pool-owned directory (read and deleted by the daemon at startup; never in env); fresh token/nonce per worker and respawn.
+- [x] Handshake: daemon sends `{event: challenge, challenge, proof: HMAC(token, "server|"+challenge)}` (no pid/nonce pre-auth); client verifies the server proof, answers the first request with `proof: HMAC(token, "client|"+challenge)` (domain-separated; reflecting the server proof is rejected); post-auth `ping` returns `pid` + `nonce` checked against the spawned child.
+- [x] Slowloris: absolute deadline while unauthenticated (`CONN_MAX_LIFETIME_S`); authenticated connections use a long idle timeout and `WorkerSlot.request()` transparently reconnects + resends on a closed idle socket (no respawn).
+- [x] Respawn failures surfaced explicitly (`respawn failed`, `no live workers`) instead of re-queueing dead slots; rollback failures surfaced as `rollback_failed` in `ApplyResult.errors`; skipped baseline sockets recorded.
+
+### Security review - loop, reference guard, PNG parser (Phase 2)
+- [x] Loop: candidates truncated to `k_candidates` before validation/rendering; wall-clock budget re-checked before each candidate render; retry error text bounded (8 errors / 1200 chars).
+- [x] Reference image: extension whitelist (`.png .jpg .jpeg .webp`), 10 MB cap, realpath, and session confirmation only via a genuine user selection (file-browser operator or Capture Current Render); a path merely loaded from a saved `.blend` is refused; direct confirm calls without a picked file are rejected; the panel shows the exact path.
+- [x] Confirmations are scoped per active document (`SessionReferenceStore` keyed by `bpy.data.filepath`), cleared on `load_post`, register/unregister and Discard (no cross-document reuse).
+- [x] PNG parser bounds: width/height <= 8192, pixels <= 16M, chunk length + CRC checks, IHDR first/unique, bounded zlib decompression matching the expected raw byte count; runner wraps PNG/depth/reference read errors so malformed images fail the Run cleanly.
+
+### Code review - spec findings (Phase 1+2)
+- [x] **C1** Reference center-cropped + resized to 256x256 (`image_ops.py`) before `verifier.Frame` and before the VLM upload (256x256 JPEG data URI via bpy, PNG fallback).
+- [x] **H2** Scope from selection: Placement = selected objects, Lighting = selected lights or all lights, Shape Keys = active object, Materials = selected or all.
+- [x] **H3** Visible in-scope projected boxes `[u0,v0,u1,v1]` + quadrant injected into static scene metadata; same boxes used as heatmap wireframes.
+- [x] **H4** Modal Run operator: main-thread prepare, background `execute_run` (no bpy in thread), 0.2 s timer polling a queue to refresh filmstrip + telemetry pill + status each round; ESC cancels via `should_stop`.
+- [x] **H5** Per-candidate render/verify failures become failed filmstrip entries (`v_score=None`) and never enter the beam; batch failure falls back to sequential; polish failures are guarded.
+- [x] **H6** Client `invalid_json_count` summed into the round record (no more 0 on unparseable JSON).
+- [x] **M7** Single undo mechanism (`bl_options={'REGISTER','UNDO'}` only, manual `undo_push` removed).
+- [x] **M10** Exactly one retry per round (client `retry_on_parse_error=False` in runner; loop retries parse or validation errors once; client `attempts > 1` suppresses a second retry); both attempts billed.
+- [x] **M11** Pricing table (`KNOWN_PRICING`) keyed by served model with fallback rates and a `pricing_known` flag.
+- [x] **L15** Audit `event` parameter (`apply_winner` / `apply_candidate`); **L16** dead prefs removed; **L17** Before/After re-applies the last applied edits; **L18** in-scope wireframes.
+- [x] **S1** Daemon/slot docstrings match the final handshake; **S3** no silent swallowing (rollback, respawn, baseline sockets, preview errors all surfaced/recorded).
+- [x] Standards cleanups: dead constants/imports/functions removed; magic numbers named (`MIN_DELTA`, `RECV_CHUNK_BYTES`, `DEFAULT_WALL_CLOCK_BUDGET_S`, `K_CANDIDATES`); shared `socket_arity`/`world_corners`, quadrant constants, `cache_hit_pct`; `panel_state.py` + `panel_draw.py` extracted (panel.py 298 lines); `reset_state()` encapsulation; loop no longer mutates beam entries; micro_polish uses `OP_*`/`KIND_*` constants and raises on unknown kind; `run_loop` and `run_loop_in_scene` split.
+- [ ] Consciously deferred: heatmap text labels not rasterized (accepted; labels in `quadrant_errors`); live Fireworks API smoke pending `BLENDLOOP_FW_KEY`; live Blender UI modal click-through pending a human session.
 
 ## Phase 3 - Overnight eval (unattended, Dec 20 01:00-08:00 UTC)
 
