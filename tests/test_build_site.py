@@ -340,3 +340,64 @@ def test_real_results_build_renders_cleanly(tmp_path):
     # telemetry pills are human formatted, not raw float repr
     assert "23.451661631419938" not in text
     assert "3082.033830231607" not in text
+
+
+def _tamper_demo(demo_dir, key, value):
+    path = demo_dir / "voxel_diorama.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if key in ("start", "reference", "final"):
+        record["images"][key] = value
+    else:
+        record["rounds"][0][key] = value
+    path.write_text(json.dumps(record), encoding="utf-8")
+
+
+def _copy_demo(tmp_path):
+    if not (VOXEL_DEMO_DIR / "voxel_diorama.json").is_file():
+        pytest.skip("voxel diorama output not present")
+    demo = tmp_path / "demo"
+    shutil.copytree(VOXEL_DEMO_DIR, demo)
+    return demo
+
+
+def test_voxel_demo_rejects_parent_traversal(tmp_path):
+    demo = _copy_demo(tmp_path)
+    (tmp_path / "escape.png").write_bytes(b"not a png")
+    _tamper_demo(demo, "start", "../escape.png")
+    with pytest.raises(ValueError):
+        build(MOCK_RESULTS, tmp_path / "dist", addon_zip=False, demo_dir=demo)
+
+
+def test_voxel_demo_rejects_absolute_path(tmp_path):
+    demo = _copy_demo(tmp_path)
+    _tamper_demo(demo, "candidate_render", "/etc/hosts")
+    with pytest.raises(ValueError):
+        build(MOCK_RESULTS, tmp_path / "dist", addon_zip=False, demo_dir=demo)
+
+
+def test_voxel_demo_rejects_symlink_escape(tmp_path):
+    demo = _copy_demo(tmp_path)
+    outside = tmp_path / "outside.png"
+    outside.write_bytes(b"outside")
+    try:
+        (demo / "evil.png").symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks unavailable")
+    _tamper_demo(demo, "final", "evil.png")
+    with pytest.raises(ValueError):
+        build(MOCK_RESULTS, tmp_path / "dist", addon_zip=False, demo_dir=demo)
+
+
+def test_round_idx_is_escaped_in_html(tmp_path):
+    copy = tmp_path / "results"
+    shutil.copytree(MOCK_RESULTS, copy)
+    inst_path = copy / "instances" / "placement_0001.json"
+    record = json.loads(inst_path.read_text(encoding="utf-8"))
+    hostile = '"><script>alert(1)</script>'
+    record["rounds"][0]["round_idx"] = hostile
+    inst_path.write_text(json.dumps(record), encoding="utf-8")
+    out = tmp_path / "dist"
+    index = build(copy, out, addon_zip=False, demo_dir=False)
+    text = index.read_text(encoding="utf-8")
+    assert "<script>alert(1)</script>" not in text
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in text

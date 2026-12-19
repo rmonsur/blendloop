@@ -71,14 +71,18 @@ def _side_card(sys_id, system, points):
         <div class="race-side-head"><span class="race-dot" style="background:{COLORS[sys_id]}"></span><strong>{TITLES[sys_id]}</strong></div>
         <p class="race-model">{util.esc(system.get("model", ""))}</p>
         <p class="race-live" data-live="{sys_id}" aria-live="polite">t = 0.0 s &middot; round 0 &middot; error {first[1]:.3f}</p>
-        <p class="race-total">{system.get("rounds", len(points) - 1)} rounds completed &middot; final error {last[1]:.2f}</p>
+        <p class="race-total">{util.esc(system.get("rounds", len(points) - 1))} rounds completed &middot; final error {last[1]:.2f}</p>
       </div>"""
 
 
 def _board(instance):
     iid = util.esc(instance["instance_id"])
     race = instance["race"]
-    budget = race.get("budget_s", 60)
+    try:
+        budget = float(race.get("budget_s", 60))
+    except (TypeError, ValueError):
+        budget = 60.0
+    budget_label = f"{budget:g}"
     systems = {sys_id: race[sys_id] for sys_id in SYSTEM_ORDER if sys_id in race}
     max_err_raw = max(err for system in systems.values() for _, err in system["series"])
     max_err = max(0.1, math.ceil(max_err_raw * 10) / 10.0)
@@ -91,7 +95,7 @@ def _board(instance):
         <p class="scene-desc">{util.esc(instance.get("edit_description", ""))}</p>
       </div>
       <div class="race-controls">
-        <button class="race-play" type="button">Play {budget} s race</button>
+        <button class="race-play" type="button">Play {budget_label} s race</button>
         <label class="race-label" for="race-range-{iid}">Timeline</label>
         <input id="race-range-{iid}" class="race-range" type="range" min="0" max="{int(budget * 10)}" step="1" value="0">
         <output class="race-clock" aria-live="polite">0.0 s</output>
@@ -105,7 +109,7 @@ def _board(instance):
           {_svg_grid(budget, max_err)}
           {_svg_curves(scaled)}
         </svg>
-        <figcaption>Synchronized playback: both systems share one {budget} s wall-clock budget and one timeline. 3D parameter error is measured against the hidden goal script.</figcaption>
+        <figcaption>Synchronized playback: both systems share one {budget_label} s wall-clock budget and one timeline. 3D parameter error is measured against the hidden goal script.</figcaption>
       </figure>
     </article>"""
 

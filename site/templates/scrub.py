@@ -38,7 +38,7 @@ def _pills(rnd):
 
 def _panel(instance_id, rnd, is_first):
     iid = util.esc(instance_id)
-    idx = rnd.get("round_idx", 0)
+    idx = util.esc(rnd.get("round_idx", 0))
     hidden = "" if is_first else " hidden"
     dsl_text = util.esc(json.dumps(rnd.get("dsl", {}), indent=2))
     return f"""      <div class="round-panel" data-round="{idx}"{hidden}>
@@ -66,8 +66,8 @@ def render_rounds(scene_id, rounds):
     """Round chips + panels markup shared by the explorer and the demo showcase."""
     chips = "".join(
         f'<button class="round-chip{" is-active" if i == 0 else ""}" type="button" role="tab" '
-        f'data-round="{rnd.get("round_idx", 0)}" aria-selected="{"true" if i == 0 else "false"}">'
-        f'R{rnd.get("round_idx", 0)}</button>'
+        f'data-round="{util.esc(rnd.get("round_idx", 0))}" aria-selected="{"true" if i == 0 else "false"}">'
+        f'R{util.esc(rnd.get("round_idx", 0))}</button>'
         for i, rnd in enumerate(rounds)
     )
     panels = "\n".join(_panel(scene_id, rnd, i == 0) for i, rnd in enumerate(rounds))

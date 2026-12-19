@@ -43,12 +43,19 @@ def _build_entry(path, record):
     demo_meta = record.get("demo") or {}
     served = [rnd.get("served_model") for rnd in rounds if rnd.get("served_model")]
     assets = []
+    base = path.resolve()
 
     def register(rel):
-        src = path / rel
+        """Resolve rel inside the demo dir; reject absolute, parent, and symlink escapes."""
+        if not isinstance(rel, str) or not rel.strip():
+            raise ValueError(f"invalid demo asset path: {rel!r}")
+        src = (base / rel).resolve()
+        if not src.is_relative_to(base):
+            raise ValueError(f"demo asset path escapes demo dir: {rel!r}")
         if not src.is_file():
             raise FileNotFoundError(f"demo asset missing: {src}")
-        dest = f"{ASSET_PREFIX}/{rel}"
+        safe_rel = src.relative_to(base).as_posix()
+        dest = f"{ASSET_PREFIX}/{safe_rel}"
         assets.append((src, dest))
         return dest
 
@@ -56,8 +63,12 @@ def _build_entry(path, record):
     reference_image = register(images.get("reference", "reference.png"))
     final_render = register(images.get("final", "final.png"))
     rounds_data = []
-    for rnd in rounds:
+    for position, rnd in enumerate(rounds):
         item = dict(rnd)
+        try:
+            item["round_idx"] = int(item.get("round_idx", position))
+        except (TypeError, ValueError):
+            item["round_idx"] = position
         if item.get("candidate_render"):
             item["candidate_render"] = register(item["candidate_render"])
         if item.get("heatmap"):

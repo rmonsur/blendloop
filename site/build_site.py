@@ -103,8 +103,11 @@ def _attach_addon_zip(zip_path, out_dir):
 
 def _merge_demo(summary, demo, out_dir):
     """Copy demo assets and prepend its entry to photo_to_scene at build time."""
+    assets_root = (out_dir / "assets").resolve()
     for src, rel in demo["assets"]:
-        dest = out_dir / "assets" / rel
+        dest = (out_dir / "assets" / rel).resolve()
+        if not dest.is_relative_to(assets_root):
+            raise ValueError(f"demo asset destination escapes assets dir: {rel!r}")
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dest)
     existing = list(summary.get("photo_to_scene") or [])
