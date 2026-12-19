@@ -1,9 +1,11 @@
 """Add-on preferences: Fireworks API key + defaults (key never in .blend or logs)."""
 
 import bpy
-from bpy.props import StringProperty
+from bpy.props import BoolProperty, EnumProperty, StringProperty
+from bpy.types import PropertyGroup
 
 from . import fireworks_client
+from .ui_helpers import BUDGET_OPTIONS, DEFAULT_BUDGET_SECONDS
 
 ADDON_ID = __package__ or "blendloop"
 
@@ -48,3 +50,34 @@ def resolve_api_key(prefs=None) -> str:
     if prefs is not None:
         return str(getattr(prefs, "api_key", "") or "").strip()
     return ""
+
+
+class BlendLoopSettings(PropertyGroup):
+    reference_image: StringProperty(name="Reference Image", subtype="FILE_PATH", default="")
+    scope_placement: BoolProperty(name="Placement", default=True)
+    scope_lighting: BoolProperty(name="Lighting", default=True)
+    scope_shape_keys: BoolProperty(name="Shape Keys", default=True)
+    scope_materials: BoolProperty(name="Materials", default=True)
+    constraint: StringProperty(
+        name="Constraint",
+        default="",
+        description="Optional 1-line constraint, e.g. 'keep the chair fixed'",
+    )
+    budget_seconds: EnumProperty(
+        name="Budget",
+        items=[(str(seconds), "%d s" % seconds, "") for seconds in BUDGET_OPTIONS],
+        default=str(DEFAULT_BUDGET_SECONDS),
+    )
+    micro_polish: BoolProperty(name="Micro-Polish", default=True)
+    model: StringProperty(name="Model", default="auto")
+    reasoning_effort: EnumProperty(
+        name="Reasoning",
+        items=[
+            ("", "Default (env)", ""),
+            ("low", "Low", ""),
+            ("minimal", "Minimal", ""),
+            ("medium", "Medium", ""),
+            ("high", "High", ""),
+        ],
+        default="",
+    )

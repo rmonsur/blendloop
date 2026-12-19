@@ -415,3 +415,61 @@ def test_length_finish_without_retry_reports_parse_error():
     assert candidates == []
     assert telemetry["invalid_json_count"] == 1
     assert telemetry["parse_error"]
+
+
+def test_reasoning_effort_param_passthrough(monkeypatch):
+    monkeypatch.delenv(fireworks_client.REASONING_EFFORT_ENV, raising=False)
+    transport = MockTransport([recorded_response()])
+    _candidates, telemetry = fireworks_client.propose(
+        make_prefix(), [], transport, api_key="k", reasoning_effort="low"
+    )
+    assert transport.calls[0][0]["reasoning_effort"] == "low"
+    assert telemetry["reasoning_effort"] == "low"
+
+
+def test_reasoning_effort_env_fallback(monkeypatch):
+    monkeypatch.setenv(fireworks_client.REASONING_EFFORT_ENV, "minimal")
+    transport = MockTransport([recorded_response()])
+    _candidates, telemetry = fireworks_client.propose(make_prefix(), [], transport, api_key="k")
+    assert transport.calls[0][0]["reasoning_effort"] == "minimal"
+    assert telemetry["reasoning_effort"] == "minimal"
+
+
+def test_reasoning_effort_omitted_when_absent_or_empty(monkeypatch):
+    monkeypatch.delenv(fireworks_client.REASONING_EFFORT_ENV, raising=False)
+    transport = MockTransport([recorded_response()])
+    _c, telemetry = fireworks_client.propose(make_prefix(), [], transport, api_key="k")
+    assert "reasoning_effort" not in transport.calls[0][0]
+    assert telemetry["reasoning_effort"] is None
+    monkeypatch.setenv(fireworks_client.REASONING_EFFORT_ENV, "")
+    transport2 = MockTransport([recorded_response()])
+    _c2, telemetry2 = fireworks_client.propose(make_prefix(), [], transport2, api_key="k")
+    assert "reasoning_effort" not in transport2.calls[0][0]
+    assert telemetry2["reasoning_effort"] is None
+
+
+def test_reasoning_effort_rejects_unknown_param_and_ignores_unknown_env(monkeypatch):
+    monkeypatch.delenv(fireworks_client.REASONING_EFFORT_ENV, raising=False)
+    with pytest.raises(ValueError):
+        fireworks_client.propose(
+            make_prefix(), [], MockTransport([recorded_response()]), api_key="k", reasoning_effort="turbo"
+        )
+    monkeypatch.setenv(fireworks_client.REASONING_EFFORT_ENV, "turbo")
+    transport = MockTransport([recorded_response()])
+    _c, telemetry = fireworks_client.propose(make_prefix(), [], transport, api_key="k")
+    assert "reasoning_effort" not in transport.calls[0][0]
+    assert telemetry["reasoning_effort"] is None
+
+
+def test_reasoning_effort_kept_on_retry_payload(monkeypatch):
+    monkeypatch.delenv(fireworks_client.REASONING_EFFORT_ENV, raising=False)
+    transport = MockTransport(
+        [recorded_response(content="nope"), recorded_response(content=VALID_CONTENT)]
+    )
+    candidates, telemetry = fireworks_client.propose(
+        make_prefix(), [], transport, api_key="k", reasoning_effort="low"
+    )
+    assert len(transport.calls) == 2
+    assert all(call[0].get("reasoning_effort") == "low" for call in transport.calls)
+    assert len(candidates) == 4
+    assert telemetry["reasoning_effort"] == "low"

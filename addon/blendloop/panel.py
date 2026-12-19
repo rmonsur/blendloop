@@ -6,38 +6,18 @@ import tempfile
 import threading
 
 import bpy
-from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
-from bpy.types import Operator, Panel, PropertyGroup
+from bpy.props import IntProperty, StringProperty
+from bpy.types import Operator, Panel
 
 from . import panel_draw, runner
 from .daemon_baseline import capture_baseline, restore_baseline
 from .loop_types import K_CANDIDATES
 from .panel_state import STATE as _STATE, api_key as _api_key, append_audit_line, apply_with_audit, reset_state
-from .ui_helpers import BUDGET_OPTIONS, DEFAULT_BUDGET_SECONDS
+from .prefs import BlendLoopSettings
 
 _RUN_QUEUE = queue.Queue()
 _RUN_CONTROL = {"cancel": False}
 TIMER_INTERVAL_S = 0.2
-
-
-class BlendLoopSettings(PropertyGroup):
-    reference_image: StringProperty(name="Reference Image", subtype="FILE_PATH", default="")
-    scope_placement: BoolProperty(name="Placement", default=True)
-    scope_lighting: BoolProperty(name="Lighting", default=True)
-    scope_shape_keys: BoolProperty(name="Shape Keys", default=True)
-    scope_materials: BoolProperty(name="Materials", default=True)
-    constraint: StringProperty(
-        name="Constraint",
-        default="",
-        description="Optional 1-line constraint, e.g. 'keep the chair fixed'",
-    )
-    budget_seconds: EnumProperty(
-        name="Budget",
-        items=[(str(seconds), "%d s" % seconds, "") for seconds in BUDGET_OPTIONS],
-        default=str(DEFAULT_BUDGET_SECONDS),
-    )
-    micro_polish: BoolProperty(name="Micro-Polish", default=True)
-    model: StringProperty(name="Model", default="auto")
 
 
 class BLENDLOOP_OT_capture_reference(Operator):

@@ -25,6 +25,7 @@ def draw_panel(layout, settings, state, strip, api_k_candidates=4):
     row = col.row(align=True)
     row.prop(settings, "budget_seconds", text="Budget")
     row.prop(settings, "micro_polish", text="Polish")
+    col.prop(settings, "reasoning_effort", text="Reasoning")
     col.operator("blendloop.run", text="Run", icon="PLAY")
     if state["error"]:
         col.label(text=state["error"][:STATUS_TRIM_CHARS], icon="ERROR")

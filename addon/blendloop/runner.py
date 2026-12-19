@@ -93,7 +93,7 @@ def _build_scope_from_selection(settings, snapshot):
     )
 
 
-def _build_proposer(model, api_key, transport=None):
+def _build_proposer(model, api_key, transport=None, reasoning_effort=None):
     active_transport = transport or fireworks_client.make_urllib_transport()
 
     def propose(prefix_arg, tail_arg):
@@ -104,6 +104,7 @@ def _build_proposer(model, api_key, transport=None):
             api_key=api_key,
             model=model,
             retry_on_parse_error=False,
+            reasoning_effort=reasoning_effort,
         )
 
     return propose
@@ -164,6 +165,7 @@ def prepare_run(scene, settings, task_text=None, work_dir=None, confirmed_refere
         "budget": budget,
         "polish": bool(getattr(settings, "micro_polish", True)),
         "model": str(getattr(settings, "model", fireworks_client.MODEL_AUTO) or fireworks_client.MODEL_AUTO),
+        "reasoning_effort": getattr(settings, "reasoning_effort", "") or None,
         "system": str(getattr(settings, "system", "S2b") or "S2b"),
         "render_options": _render_options(scope),
     }
@@ -204,7 +206,9 @@ def execute_run(
         def verify(outcome, reference):
             return verifier.score(read_frame(outcome.rgb_path, outcome.depth_path), reference, boxes=boxes)
 
-        active_proposer = proposer or _build_proposer(prepared["model"], api_key, transport=transport)
+        active_proposer = proposer or _build_proposer(
+            prepared["model"], api_key, transport=transport, reasoning_effort=prepared.get("reasoning_effort")
+        )
         deps = loop.LoopDeps(
             prefix=prepared["prefix"],
             reference=prepared["reference_frame"],

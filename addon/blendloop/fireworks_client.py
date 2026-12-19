@@ -16,6 +16,23 @@ import urllib.error
 import urllib.request
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from .fireworks_telemetry import (
+    ALLOWED_REASONING_EFFORTS,
+    KNOWN_PRICING,
+    PRICING_STANDARD,
+    PRICING_ULTRAFAST,
+    REASONING_EFFORT_ENV,
+    TEXT_ONLY_MODELS,
+    TOKENS_PER_MILLION,
+    _attempt_telemetry,
+    cache_hit_pct,
+    estimate_cost,
+    extract_content,
+    extract_finish_reason,
+    extract_usage,
+    pricing_for,
+    resolve_reasoning_effort,
+)
 from .prompt_builder import correction_message
 
 ENDPOINT = "https://api.fireworks.ai/inference/v1/chat/completions"
@@ -27,23 +44,10 @@ MAX_TOKENS = 4096
 ERROR_BODY_LIMIT = 300
 
 # USD per 1M tokens: (input, cached input, output).
-PRICING_STANDARD = (0.15, 0.003, 0.60)
-PRICING_ULTRAFAST = (0.375, 0.007, 1.50)
-TOKENS_PER_MILLION = 1e6
-# Models with published list prices; anything else falls back to the standard
-# deepseek rates and sets telemetry.pricing_known = False.
-KNOWN_PRICING = {
-    "deepseek-v4p1-flash-1214": PRICING_STANDARD,
-    "deepseek-v4p1-flash-1214-ultrafast": PRICING_ULTRAFAST,
-}
 
-TEXT_ONLY_MODELS = frozenset(
-    ("glm-5p3", "glm-latest", "glm-fast-latest", "minimax-m3", "minimax-latest")
-)
 FORBIDDEN_HEADERS = frozenset(("x-anthropic-api-key", "x-openai-api-key"))
 
 Transport = Callable[[Dict[str, Any], Dict[str, str]], Dict[str, Any]]
-
 
 class TransportError(RuntimeError):
     """Network or HTTP failure from the Fireworks endpoint."""
@@ -52,10 +56,8 @@ class TransportError(RuntimeError):
         super().__init__(message)
         self.status = status
 
-
 class RateLimitError(TransportError):
     """HTTP 429 from the API; callers should stop and resume later."""
-
 
 def resolve_api_key(explicit: Optional[str] = None) -> Optional[str]:
     """Explicit key, else BLENDLOOP_FW_KEY env var. Never logged."""
@@ -63,7 +65,6 @@ def resolve_api_key(explicit: Optional[str] = None) -> Optional[str]:
         return explicit
     key = os.environ.get(API_KEY_ENV, "").strip()
     return key or None
-
 
 def build_headers(api_key: Optional[str] = None) -> Dict[str, str]:
     headers = {"Content-Type": "application/json", "Accept": "application/json"}
@@ -74,7 +75,6 @@ def build_headers(api_key: Optional[str] = None) -> Dict[str, str]:
         if name.lower() in FORBIDDEN_HEADERS:
             raise ValueError("forbidden closed-provider header: %s" % name)
     return headers
-
 
 def urllib_transport(
     payload: Dict[str, Any], headers: Dict[str, str], timeout: float = DEFAULT_TIMEOUT_S
@@ -101,7 +101,6 @@ def urllib_transport(
     except ValueError as exc:
         raise TransportError("invalid JSON response: %s" % exc)
 
-
 def make_urllib_transport(timeout: float = DEFAULT_TIMEOUT_S) -> Transport:
     def transport(payload: Dict[str, Any], headers: Dict[str, str]) -> Dict[str, Any]:
         return urllib_transport(payload, headers, timeout=timeout)
@@ -109,73 +108,7 @@ def make_urllib_transport(timeout: float = DEFAULT_TIMEOUT_S) -> Transport:
     return transport
 
 
-def cache_hit_pct(cached_tokens: int, prompt_tokens: int) -> float:
-    """Percentage of prompt tokens served from the prompt cache (0 if no prompt)."""
-    if not prompt_tokens:
-        return 0.0
-    return 100.0 * float(cached_tokens) / float(prompt_tokens)
 
-
-def pricing_for(served_model: str) -> Tuple[Tuple[float, float, float], bool]:
-    """Return ((input, cached, output) USD per 1M, known_model_flag)."""
-    name = (served_model or "").lower()
-    if name in KNOWN_PRICING:
-        return KNOWN_PRICING[name], True
-    if "ultrafast" in name:
-        return PRICING_ULTRAFAST, False
-    return PRICING_STANDARD, False
-
-
-def estimate_cost(
-    served_model: str, prompt_tokens: int, cached_tokens: int, completion_tokens: int
-) -> float:
-    (input_rate, cached_rate, output_rate), _known = pricing_for(served_model)
-    uncached = max(int(prompt_tokens) - int(cached_tokens), 0)
-    cost = (
-        uncached * input_rate
-        + int(cached_tokens) * cached_rate
-        + int(completion_tokens) * output_rate
-    ) / TOKENS_PER_MILLION
-    return float(cost)
-
-
-def extract_content(response: Any) -> str:
-    choices = response.get("choices") if isinstance(response, dict) else None
-    if not isinstance(choices, list) or not choices:
-        return ""
-    message = choices[0].get("message") or {}
-    content = message.get("content", "")
-    if isinstance(content, list):
-        return "".join(part.get("text", "") for part in content if isinstance(part, dict))
-    return content if isinstance(content, str) else ""
-
-
-def extract_finish_reason(response: Any) -> str:
-    choices = response.get("choices") if isinstance(response, dict) else None
-    if not isinstance(choices, list) or not choices:
-        return ""
-    reason = choices[0].get("finish_reason") if isinstance(choices[0], dict) else None
-    return str(reason or "")
-
-
-def extract_usage(response: Any) -> Dict[str, int]:
-    usage = response.get("usage") if isinstance(response, dict) else None
-    if not isinstance(usage, dict):
-        usage = {}
-    details = usage.get("prompt_tokens_details")
-    cached = details.get("cached_tokens", 0) if isinstance(details, dict) else 0
-    completion_details = usage.get("completion_tokens_details")
-    reasoning = (
-        completion_details.get("reasoning_tokens", 0)
-        if isinstance(completion_details, dict)
-        else 0
-    )
-    return {
-        "prompt_tokens": int(usage.get("prompt_tokens", 0) or 0),
-        "completion_tokens": int(usage.get("completion_tokens", 0) or 0),
-        "cached_tokens": int(cached or 0),
-        "reasoning_tokens": int(reasoning or 0),
-    }
 
 
 def _strip_fences(text: str) -> str:
@@ -188,7 +121,6 @@ def _strip_fences(text: str) -> str:
             lines = lines[:-1]
         stripped = "\n".join(lines).strip()
     return stripped
-
 
 def parse_candidates_from_content(content: Any) -> Tuple[List[Dict[str, Any]], Optional[str]]:
     """Parse model content into candidate dicts; returns (candidates, error)."""
@@ -208,32 +140,6 @@ def parse_candidates_from_content(content: Any) -> Tuple[List[Dict[str, Any]], O
             return [], "schema: candidates[%d] must be an object with an edits list" % index
     return candidates, None
 
-
-def _attempt_telemetry(response: Any, requested_model: str, latency_ms: float) -> Dict[str, Any]:
-    served = response.get("model") if isinstance(response, dict) else None
-    served_model = str(served or "")
-    usage = extract_usage(response)
-    elapsed_s = max(latency_ms / 1000.0, 1e-6)
-    return {
-        "requested_model": requested_model,
-        "served_model": served_model,
-        "ttft_ms": float(latency_ms),
-        "tps": float(usage["completion_tokens"]) / elapsed_s,
-        "prompt_tokens": usage["prompt_tokens"],
-        "cached_tokens": usage["cached_tokens"],
-        "completion_tokens": usage["completion_tokens"],
-        "est_usd": estimate_cost(
-            served_model,
-            usage["prompt_tokens"],
-            usage["cached_tokens"],
-            usage["completion_tokens"],
-        ),
-        "reasoning_tokens": usage["reasoning_tokens"],
-        "pricing_known": pricing_for(served_model)[1],
-        "text_only_model_alert": served_model in TEXT_ONLY_MODELS,
-    }
-
-
 def propose(
     prefix: Dict[str, Any],
     tail: List[Dict[str, Any]],
@@ -244,6 +150,7 @@ def propose(
     temperature: float = DEFAULT_TEMPERATURE,
     response_format: Optional[Dict[str, Any]] = None,
     retry_on_parse_error: bool = True,
+    reasoning_effort: Optional[str] = None,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """Call Nexus once (retry once on unparseable JSON) -> (candidates, telemetry).
 
@@ -263,6 +170,9 @@ def propose(
     }
     if response_format is not None:
         payload["response_format"] = response_format
+    resolved_effort = resolve_reasoning_effort(reasoning_effort)
+    if resolved_effort is not None:
+        payload["reasoning_effort"] = resolved_effort
     headers = build_headers(api_key)
     system_hash = prefix.get("system_hash") or hashlib.sha256(
         str(prefix["system"]).encode("utf-8")
@@ -309,5 +219,6 @@ def propose(
     telemetry["invalid_json_count"] = invalid_count
     telemetry["attempts"] = attempts
     telemetry["parse_error"] = final_parse_error
+    telemetry["reasoning_effort"] = resolved_effort
     telemetry["prefix_hash"] = system_hash
     return candidates, telemetry
