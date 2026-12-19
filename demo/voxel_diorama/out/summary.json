@@ -1,0 +1,13 @@
+{
+  "est_usd_total": 0.096182879,
+  "generated_utc": "2026-12-19T20:01:55Z",
+  "improvement_ratio": 0.7334749503546918,
+  "instance_ids": [
+    "voxel_diorama"
+  ],
+  "n_instances": 1,
+  "results_schema_version": 1,
+  "rounds_completed": 5,
+  "run_id": "blendloop-voxel-demo",
+  "success": true
+}

@@ -1,0 +1,329 @@
+{
+  "blender_version": "5.3.1",
+  "demo": {
+    "blender_version": "5.3.1",
+    "budget_s": 60.0,
+    "constraint": "keep the Island fixed",
+    "max_tokens": 8192,
+    "movable_objects": [
+      "Tree1",
+      "Tree2",
+      "House",
+      "LampPost1",
+      "LampPost2",
+      "Rock1",
+      "Rock2"
+    ],
+    "reasoning_effort": "low",
+    "wall_clock_s": 80.5
+  },
+  "edit_description": "Move the House, trees, lamp posts and rocks to match the reference, and match the warm sunset lighting.",
+  "final": {
+    "V": 0.955143528931773,
+    "est_usd_total": 0.096182879,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 5
+    },
+    "prefix_hash": "2d2a44394ebc7cbcc0529f4693d43ace1f45b48ee73abb7c6504b952016e92bb",
+    "rounds_completed": 5,
+    "start_V": 0.9772506768288737,
+    "stop_reason": "budget"
+  },
+  "images": {
+    "final": "final.png",
+    "reference": "reference.png",
+    "start": "start.png"
+  },
+  "improvement_ratio": 0.7334749503546918,
+  "instance_id": "voxel_diorama",
+  "param_errors": {
+    "final": {
+      "color_rgb_distance": 0.19304160969209203,
+      "energy_rel_pct": 6.759259259259259,
+      "position_error_m": 0.39436656998495134,
+      "rotation_error_deg": 3.5087720074937225
+    },
+    "start": {
+      "color_rgb_distance": 0.3509472253664814,
+      "energy_rel_pct": 10.462962962962964,
+      "position_error_m": 0.4773316849243354,
+      "rotation_error_deg": 3.5087720074937225
+    }
+  },
+  "results_schema_version": 1,
+  "rounds": [
+    {
+      "V_after_polish": 0.9638372666226434,
+      "V_before_polish": 0.964562088107232,
+      "cache_hit_pct": 57.170942068047054,
+      "cached_tokens": 18030,
+      "candidate_render": "rounds/r0_candidate.png",
+      "completion_tokens": 6503,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "color": [
+                  1.0,
+                  0.78,
+                  0.55
+                ],
+                "energy": 2644.83125,
+                "light": "KeyLight",
+                "op": "set_light"
+              },
+              {
+                "energy": 200.08437500000005,
+                "light": "LampLight1",
+                "op": "set_light"
+              },
+              {
+                "energy": 200.08437500000005,
+                "light": "LampLight2",
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Warm the KeyLight toward sunset orange and boost the lamp posts to cut the red residual on the island edges. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.014945835000000001,
+      "heatmap": "rounds/r0_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 1865.9640001133084,
+      "prompt_tokens": 31537,
+      "render_ms": 1464.683957863599,
+      "requested_model": "auto",
+      "round_idx": 0,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 755.1014197891344,
+      "ttft_ms": 3121.434999629855,
+      "v_score": 0.9638372666226434
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 96.39020847832008,
+      "cached_tokens": 31856,
+      "candidate_render": "rounds/r1_candidate.png",
+      "completion_tokens": 16384,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "color": [
+                  1.0,
+                  0.78,
+                  0.55
+                ],
+                "energy": 2644.83125,
+                "light": "KeyLight",
+                "op": "set_light"
+              },
+              {
+                "energy": 200.08437500000005,
+                "light": "LampLight1",
+                "op": "set_light"
+              },
+              {
+                "energy": 200.08437500000005,
+                "light": "LampLight2",
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Warm the KeyLight toward sunset orange and boost the lamp posts to cut the red residual on the island edges. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.025246367,
+      "heatmap": "rounds/r1_heatmap.png",
+      "invalid_json_count": 1,
+      "polish_ms": 0.0,
+      "prompt_tokens": 33049,
+      "render_ms": 0.0,
+      "requested_model": "auto",
+      "round_idx": 1,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 847.1540943008204,
+      "ttft_ms": 9670.02349998802,
+      "v_score": 0.9638372666226434
+    },
+    {
+      "V_after_polish": 0.955143528931773,
+      "V_before_polish": 0.9587422601786582,
+      "cache_hit_pct": 96.28820332940398,
+      "cached_tokens": 33490,
+      "candidate_render": "rounds/r2_candidate.png",
+      "completion_tokens": 14372,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  0.22999999999999998,
+                  -2.47,
+                  -0.2
+                ],
+                "object": "House",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  -2.06,
+                  2.3,
+                  0.0
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              },
+              {
+                "color": [
+                  1.0,
+                  0.72,
+                  0.48
+                ],
+                "energy": 3000,
+                "light": "KeyLight",
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Smaller House step, larger Tree1 shift, and a warmer/stronger KeyLight for the sunset look. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.022276554999999996,
+      "heatmap": "rounds/r2_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 1907.250499818474,
+      "prompt_tokens": 34781,
+      "render_ms": 1008.0860001035035,
+      "requested_model": "auto",
+      "round_idx": 2,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 920.6988922135299,
+      "ttft_ms": 6712.292207870632,
+      "v_score": 0.955143528931773
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 93.69988545246277,
+      "cached_tokens": 17178,
+      "candidate_render": "rounds/r3_candidate.png",
+      "completion_tokens": 5200,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  0.22999999999999998,
+                  -2.47,
+                  -0.2
+                ],
+                "object": "House",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  -2.06,
+                  2.3,
+                  0.0
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              },
+              {
+                "color": [
+                  1.0,
+                  0.72,
+                  0.48
+                ],
+                "energy": 3000,
+                "light": "KeyLight",
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Smaller House step, larger Tree1 shift, and a warmer/stronger KeyLight for the sunset look. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.008353370999999998,
+      "heatmap": "rounds/r3_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 18333,
+      "render_ms": 557.6323750428855,
+      "requested_model": "auto",
+      "round_idx": 3,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 685.6501736359567,
+      "ttft_ms": 7584.042416885495,
+      "v_score": 0.955143528931773
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 96.38691322901849,
+      "cached_tokens": 37268,
+      "candidate_render": "rounds/r4_candidate.png",
+      "completion_tokens": 16384,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  0.22999999999999998,
+                  -2.47,
+                  -0.2
+                ],
+                "object": "House",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  -2.06,
+                  2.3,
+                  0.0
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              },
+              {
+                "color": [
+                  1.0,
+                  0.72,
+                  0.48
+                ],
+                "energy": 3000,
+                "light": "KeyLight",
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Smaller House step, larger Tree1 shift, and a warmer/stronger KeyLight for the sunset look. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.025360751,
+      "heatmap": "rounds/r4_heatmap.png",
+      "invalid_json_count": 1,
+      "polish_ms": 0.0,
+      "prompt_tokens": 38665,
+      "render_ms": 0.0,
+      "requested_model": "auto",
+      "round_idx": 4,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 972.8978898037794,
+      "ttft_ms": 8420.205332804471,
+      "v_score": 0.955143528931773
+    }
+  ],
+  "success": true,
+  "system": "BlendLoop demo",
+  "task_family": "demo",
+  "wall_clock_budget_s": 60.0
+}
