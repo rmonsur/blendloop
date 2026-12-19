@@ -6,8 +6,8 @@ import os
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
-from . import dsl
-from .loop_types import LoopConfig
+from . import dsl, prompt_builder
+from .loop_types import MAX_RETRY_ERROR_CHARS, MAX_VALIDATION_ERRORS, LoopConfig, LoopDeps
 
 
 @dataclass
@@ -71,7 +71,9 @@ def _validate_candidates(candidates: Any, scene_index: Any, scope: Any):
             valid.append((result.edits, str(rationale)))
         else:
             invalid += 1
-            errors.extend("candidates[%d]: %s" % (index, error) for error in result.errors)
+            for error in result.errors:
+                if len(errors) < MAX_VALIDATION_ERRORS:
+                    errors.append("candidates[%d]: %s" % (index, error))
     return valid, errors, invalid
 
 
@@ -140,3 +142,40 @@ def _write_state(path: str, payload: Dict[str, Any]) -> None:
     with open(tmp_path, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2, sort_keys=True)
     os.replace(tmp_path, path)
+
+
+def propose_and_validate(deps: LoopDeps, tail: List[Dict[str, Any]], cfg: LoopConfig):
+    candidates, telemetry = deps.propose(deps.prefix, list(tail))
+    candidates = candidates[: cfg.k_candidates] if isinstance(candidates, list) else candidates
+    valid, errors, invalid = _validate_candidates(candidates, deps.scene_index, deps.scope)
+    if not errors:
+        return valid, telemetry, invalid
+    error_text = "; ".join(errors)[:MAX_RETRY_ERROR_CHARS]
+    retry_tail = list(tail) + [prompt_builder.correction_message(error_text)]
+    candidates2, telemetry2 = deps.propose(deps.prefix, retry_tail)
+    if isinstance(candidates2, list):
+        candidates2 = candidates2[: cfg.k_candidates]
+    valid2, _errors2, invalid2 = _validate_candidates(candidates2, deps.scene_index, deps.scope)
+    merged = _merge_telemetry(telemetry, telemetry2)
+    return valid2, merged, invalid2
+
+
+def render_candidates(deps: LoopDeps, edits_list: List[Tuple[Dict[str, Any], ...]]) -> List[Any]:
+    payload = [list(edits) for edits in edits_list]
+    if deps.render_many is not None:
+        return list(deps.render_many(payload))
+    return [deps.render(edits) for edits in payload]
+
+
+def image_uri(deps: LoopDeps, path: Optional[str]) -> str:
+    if path is None:
+        return ""
+    if deps.image_uri is not None:
+        return deps.image_uri(path)
+    return path
+
+
+def save_heatmap(deps: LoopDeps, heatmap_rgb: Any, label: int) -> str:
+    if deps.save_heatmap is not None:
+        return deps.save_heatmap(heatmap_rgb, label)
+    return ""

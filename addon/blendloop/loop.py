@@ -20,6 +20,10 @@ from .loop_helpers import (
     BeamEntry,
     _build_round_record,
     _coerce_config,
+    image_uri,
+    propose_and_validate,
+    render_candidates,
+    save_heatmap,
     _edits_key,
     _get,
     _merge_telemetry,
@@ -29,6 +33,7 @@ from .loop_helpers import (
     _write_state,
 )
 from .loop_types import (
+    MAX_RETRY_ERROR_CHARS,
     MIN_IMPROVEMENT,
     STALL_MIN_DENOMINATOR,
     LoopConfig,
@@ -36,89 +41,18 @@ from .loop_types import (
     LoopResult,
 )
 
-__all__ = ["LoopConfig", "LoopDeps", "LoopResult", "run_loop"]
+__all__ = ["LoopConfig", "LoopDeps", "LoopResult", "MAX_RETRY_ERROR_CHARS", "run_loop"]
 
 
-def _propose_and_validate(deps: LoopDeps, tail: List[Dict[str, Any]], cfg: LoopConfig):
-    candidates, telemetry = deps.propose(deps.prefix, list(tail))
-    valid, errors, invalid = _validate_candidates(candidates, deps.scene_index, deps.scope)
-    if not errors:
-        return valid, telemetry, invalid
-    retry_tail = list(tail) + [prompt_builder.correction_message("; ".join(errors))]
-    candidates2, telemetry2 = deps.propose(deps.prefix, retry_tail)
-    valid2, _errors2, invalid2 = _validate_candidates(candidates2, deps.scene_index, deps.scope)
-    merged = _merge_telemetry(telemetry, telemetry2)
-    return valid2, merged, invalid2
-
-
-def _render_candidates(deps: LoopDeps, edits_list: List[Tuple[Dict[str, Any], ...]]) -> List[Any]:
-    payload = [list(edits) for edits in edits_list]
-    if deps.render_many is not None:
-        return list(deps.render_many(payload))
-    return [deps.render(edits) for edits in payload]
-
-
-def _image_uri(deps: LoopDeps, path: Optional[str]) -> str:
-    if path is None:
-        return ""
-    if deps.image_uri is not None:
-        return deps.image_uri(path)
-    return path
-
-
-def _save_heatmap(deps: LoopDeps, heatmap_rgb: Any, label: int) -> str:
-    if deps.save_heatmap is not None:
-        return deps.save_heatmap(heatmap_rgb, label)
-    return ""
-
-
-def _build_round_record(
-    round_idx: int,
-    telemetry: Dict[str, Any],
-    invalid_count: int,
-    render_ms: float,
-    polish_ms: float,
-    v_before: Optional[float],
-    v_after: Optional[float],
-    leader: BeamEntry,
-    round_best: BeamEntry,
-    heatmap_path: Optional[str],
-) -> Dict[str, Any]:
-    return {
-        "round_idx": int(round_idx),
-        "requested_model": str(telemetry.get("requested_model", "auto")),
-        "served_model": str(telemetry.get("served_model", "")),
-        "ttft_ms": float(telemetry.get("ttft_ms", 0.0)),
-        "tps": float(telemetry.get("tps", 0.0)),
-        "prompt_tokens": int(telemetry.get("prompt_tokens", 0)),
-        "cached_tokens": int(telemetry.get("cached_tokens", 0)),
-        "cache_hit_pct": float(telemetry.get("cache_hit_pct", 0.0)),
-        "completion_tokens": int(telemetry.get("completion_tokens", 0)),
-        "est_usd": float(telemetry.get("est_usd", 0.0)),
-        "render_ms": float(render_ms),
-        "polish_ms": float(polish_ms),
-        "V_before_polish": None if v_before is None else float(v_before),
-        "V_after_polish": None if v_after is None else float(v_after),
-        "invalid_json_count": int(invalid_count),
-        "v_score": float(leader.v),
-        "dsl": {
-            "candidates": [
-                {
-                    "edits": [copy.deepcopy(dict(edit)) for edit in round_best.edits],
-                    "rationale": round_best.rationale,
-                }
-            ]
-        },
-        "candidate_render": round_best.rgb_path,
-        "heatmap": heatmap_path,
-    }
-
-
-def _update_beam(beam: List[BeamEntry], scored: List[BeamEntry], width: int) -> List[BeamEntry]:
-    deduped: Dict[str, BeamEntry] = {}
-    for entry in sorted(list(beam) + scored, key=lambda e: e.v):
-        deduped.setdefault(_edits_key(entry.edits), entry)
-    return sorted(deduped.values(), key=lambda e: e.v)[: max(1, int(width))]
+def _scored_entry(edits: Any, rationale: str, outcome: Any, verdict: Any) -> BeamEntry:
+    return BeamEntry(
+        edits=tuple(edits),
+        v=float(verdict.V),
+        rgb_path=_get(outcome, "rgb_path"),
+        heatmap_rgb=_get(verdict, "heatmap_rgb"),
+        quadrant_errors=_get(verdict, "quadrant_errors") or {},
+        rationale=rationale,
+    )
 
 
 def _polish_leader(
@@ -197,61 +131,69 @@ def run_loop(deps: LoopDeps, config: Any = None) -> LoopResult:
             break
         leader = beam[0]
         if leader.heatmap_path is None:
-            leader.heatmap_path = _save_heatmap(deps, leader.heatmap_rgb, round_idx)
+            leader.heatmap_path = save_heatmap(deps, leader.heatmap_rgb, round_idx)
         tail.append(
             prompt_builder.make_round_message(
                 round_idx,
-                _image_uri(deps, leader.rgb_path),
-                _image_uri(deps, leader.heatmap_path),
+                image_uri(deps, leader.rgb_path),
+                image_uri(deps, leader.heatmap_path),
                 leader.quadrant_errors,
                 history,
             )
         )
-        valid, telemetry, invalid_count = _propose_and_validate(deps, tail, cfg)
+        valid, telemetry, invalid_count = propose_and_validate(deps, tail, cfg)
         prev_best_v = leader.v
         render_ms = 0.0
         polish_ms = 0.0
         v_before_polish: Optional[float] = None
         v_after_polish: Optional[float] = None
+        budget_expired = False
         if valid:
-            edits_list = [item[0] for item in valid]
-            outcomes = _render_candidates(deps, edits_list)
             render_cache: Dict[str, Tuple[Any, Any]] = {}
             scored: List[BeamEntry] = []
-            for (edits, rationale), outcome in zip(valid, outcomes):
-                verdict = deps.verify(outcome, deps.reference)
-                render_ms = max(render_ms, float(_get(outcome, "render_ms", 0.0) or 0.0))
-                scored.append(
-                    BeamEntry(
-                        edits=tuple(edits),
-                        v=float(verdict.V),
-                        rgb_path=_get(outcome, "rgb_path"),
-                        heatmap_rgb=_get(verdict, "heatmap_rgb"),
-                        quadrant_errors=_get(verdict, "quadrant_errors") or {},
-                        rationale=rationale,
+            if deps.render_many is not None:
+                if clock() - started >= cfg.wall_clock_budget_s:
+                    budget_expired = True
+                else:
+                    outcomes = list(deps.render_many([list(item[0]) for item in valid]))
+                    for (edits, rationale), outcome in zip(valid, outcomes):
+                        verdict = deps.verify(outcome, deps.reference)
+                        render_ms = max(render_ms, float(_get(outcome, "render_ms", 0.0) or 0.0))
+                        scored.append(_scored_entry(edits, rationale, outcome, verdict))
+                        render_cache[_edits_key(edits)] = (outcome, verdict)
+            else:
+                for edits, rationale in valid:
+                    if clock() - started >= cfg.wall_clock_budget_s:
+                        budget_expired = True
+                        break
+                    outcome = deps.render(list(edits))
+                    verdict = deps.verify(outcome, deps.reference)
+                    render_ms = max(render_ms, float(_get(outcome, "render_ms", 0.0) or 0.0))
+                    scored.append(_scored_entry(edits, rationale, outcome, verdict))
+                    render_cache[_edits_key(edits)] = (outcome, verdict)
+            if scored:
+                beam = _update_beam(beam, scored, cfg.beam_width)
+                new_leader = beam[0].v < prev_best_v - MIN_IMPROVEMENT
+                if cfg.polish_enabled and new_leader and not budget_expired:
+                    polish_ms, v_before_polish, v_after_polish = _polish_leader(
+                        deps, cfg, beam, render_cache
+                    )
+                best_key = _edits_key(beam[0].edits)
+                filmstrip_rounds.append(
+                    tuple(
+                        {
+                            "edits": [copy.deepcopy(dict(edit)) for edit in entry.edits],
+                            "v_score": float(entry.v),
+                            "rgb_path": entry.rgb_path,
+                            "rationale": entry.rationale,
+                            "is_best": _edits_key(entry.edits) == best_key,
+                            "heatmap_rgb": entry.heatmap_rgb,
+                        }
+                        for entry in scored
                     )
                 )
-                render_cache[_edits_key(edits)] = (outcome, verdict)
-            beam = _update_beam(beam, scored, cfg.beam_width)
-            new_leader = beam[0].v < prev_best_v - MIN_IMPROVEMENT
-            if cfg.polish_enabled and new_leader:
-                polish_ms, v_before_polish, v_after_polish = _polish_leader(
-                    deps, cfg, beam, render_cache
-                )
-            best_key = _edits_key(beam[0].edits)
-            filmstrip_rounds.append(
-                tuple(
-                    {
-                        "edits": [copy.deepcopy(dict(edit)) for edit in entry.edits],
-                        "v_score": float(entry.v),
-                        "rgb_path": entry.rgb_path,
-                        "rationale": entry.rationale,
-                        "is_best": _edits_key(entry.edits) == best_key,
-                        "heatmap_rgb": entry.heatmap_rgb,
-                    }
-                    for entry in scored
-                )
-            )
+            else:
+                filmstrip_rounds.append(())
         else:
             filmstrip_rounds.append(())
         round_best = beam[0]
@@ -282,6 +224,9 @@ def run_loop(deps: LoopDeps, config: Any = None) -> LoopResult:
         round_idx += 1
         if cfg.state_path:
             _write_state(cfg.state_path, _state_payload(rounds, beam, cfg, stop_reason=None))
+        if budget_expired:
+            stop_reason = "budget"
+            break
         if stall_count >= cfg.stall_rounds:
             stop_reason = "stall"
             break
