@@ -103,7 +103,8 @@ def _ttft_svg(curve):
     poly = " ".join(f"{x},{y}" for x, y, _ in coords)
     dots = "".join(f'<circle cx="{x}" cy="{y}" r="3.5" fill="#5eead4"/>' for x, y, _ in coords)
     labels = "".join(
-        f'<text x="{x}" y="{y - 10}" text-anchor="middle">{point["ttft_ms_mean"]:.0f}</text>'
+        f'<text x="{x}" y="{(y + 16) if (y - TTFT_PAD_T) < 24 else (y - 10)}" text-anchor="middle">'
+        f'{point["ttft_ms_mean"]:.0f}</text>'
         for x, y, point in coords
     )
     axis = (

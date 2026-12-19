@@ -59,13 +59,15 @@ def param_error_summary(errors):
         return "n/a"
     parts = []
     for key, value in errors.items():
-        label = ERROR_LABELS.get(key, key.replace("_", " "))
+        if key not in ERROR_LABELS:
+            continue
+        label = ERROR_LABELS[key]
         unit = ERROR_UNITS.get(key, "")
         text = f"{label} {fmt_num(value)}"
         if unit:
             text = f"{text} {unit}"
         parts.append(text)
-    return ", ".join(parts)
+    return ", ".join(parts) if parts else "n/a"
 
 
 def model_mix_summary(mix):
