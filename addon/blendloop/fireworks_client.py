@@ -23,7 +23,7 @@ API_KEY_ENV = "BLENDLOOP_FW_KEY"
 MODEL_AUTO = "auto"
 DEFAULT_TIMEOUT_S = 120.0
 DEFAULT_TEMPERATURE = 0.6
-MAX_TOKENS = 1200
+MAX_TOKENS = 4096
 ERROR_BODY_LIMIT = 300
 
 # USD per 1M tokens: (input, cached input, output).
@@ -150,16 +150,31 @@ def extract_content(response: Any) -> str:
     return content if isinstance(content, str) else ""
 
 
+def extract_finish_reason(response: Any) -> str:
+    choices = response.get("choices") if isinstance(response, dict) else None
+    if not isinstance(choices, list) or not choices:
+        return ""
+    reason = choices[0].get("finish_reason") if isinstance(choices[0], dict) else None
+    return str(reason or "")
+
+
 def extract_usage(response: Any) -> Dict[str, int]:
     usage = response.get("usage") if isinstance(response, dict) else None
     if not isinstance(usage, dict):
         usage = {}
     details = usage.get("prompt_tokens_details")
     cached = details.get("cached_tokens", 0) if isinstance(details, dict) else 0
+    completion_details = usage.get("completion_tokens_details")
+    reasoning = (
+        completion_details.get("reasoning_tokens", 0)
+        if isinstance(completion_details, dict)
+        else 0
+    )
     return {
         "prompt_tokens": int(usage.get("prompt_tokens", 0) or 0),
         "completion_tokens": int(usage.get("completion_tokens", 0) or 0),
         "cached_tokens": int(cached or 0),
+        "reasoning_tokens": int(reasoning or 0),
     }
 
 
@@ -213,6 +228,7 @@ def _attempt_telemetry(response: Any, requested_model: str, latency_ms: float) -
             usage["cached_tokens"],
             usage["completion_tokens"],
         ),
+        "reasoning_tokens": usage["reasoning_tokens"],
         "pricing_known": pricing_for(served_model)[1],
         "text_only_model_alert": served_model in TEXT_ONLY_MODELS,
     }
@@ -251,7 +267,13 @@ def propose(
     system_hash = prefix.get("system_hash") or hashlib.sha256(
         str(prefix["system"]).encode("utf-8")
     ).hexdigest()
-    totals = {"prompt_tokens": 0, "cached_tokens": 0, "completion_tokens": 0, "est_usd": 0.0}
+    totals = {
+        "prompt_tokens": 0,
+        "cached_tokens": 0,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "est_usd": 0.0,
+    }
     last: Dict[str, Any] = {}
     attempts = 0
     candidates: List[Dict[str, Any]] = []
@@ -264,13 +286,16 @@ def propose(
         response = transport(payload, headers)
         latency_ms = (time.perf_counter() - started) * 1000.0
         attempt = _attempt_telemetry(response, model, latency_ms)
-        for key in ("prompt_tokens", "cached_tokens", "completion_tokens", "est_usd"):
+        for key in ("prompt_tokens", "cached_tokens", "completion_tokens", "reasoning_tokens", "est_usd"):
             totals[key] += attempt[key]
         last = attempt
         candidates, parse_error = parse_candidates_from_content(extract_content(response))
         if parse_error is None:
             final_parse_error = None
             break
+        if extract_finish_reason(response) == "length":
+            # Reasoning models can exhaust max_tokens before emitting JSON.
+            parse_error = "invalid_json: response truncated (finish_reason=length): %s" % parse_error
         final_parse_error = parse_error
         if attempts < max_attempts:
             payload = dict(payload)

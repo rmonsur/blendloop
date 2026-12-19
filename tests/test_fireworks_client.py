@@ -336,3 +336,82 @@ def test_cache_hit_pct_helper():
     assert fireworks_client.cache_hit_pct(600, 1000) == pytest.approx(60.0)
     assert fireworks_client.cache_hit_pct(0, 0) == 0.0
     assert fireworks_client.cache_hit_pct(50, 0) == 0.0
+
+
+def recorded_reasoning_response(finish_reason="length", content=None, reasoning_tokens=4096, completion=4096):
+    payload = recorded_response(content=content, completion=completion)
+    payload["choices"][0]["finish_reason"] = finish_reason
+    payload["usage"]["completion_tokens_details"] = {"reasoning_tokens": reasoning_tokens}
+    return payload
+
+
+def test_max_tokens_budget_fits_reasoning_model():
+    assert fireworks_client.MAX_TOKENS == 4096
+
+
+def test_length_finish_with_none_content_retries_and_succeeds():
+    transport = MockTransport(
+        [
+            recorded_reasoning_response("length", None, reasoning_tokens=4096, completion=4096),
+            recorded_response(content=VALID_CONTENT),
+        ]
+    )
+    candidates, telemetry = fireworks_client.propose(make_prefix(), [], transport, api_key="k")
+    assert len(transport.calls) == 2
+    assert transport.calls[0][0]["max_tokens"] == fireworks_client.MAX_TOKENS
+    retry_message = json.dumps(transport.calls[1][0]["messages"][-1])
+    assert "length" in retry_message or "truncated" in retry_message
+    assert len(candidates) == 4
+    assert telemetry["invalid_json_count"] == 0
+    assert telemetry["attempts"] == 2
+    assert telemetry["prompt_tokens"] == 3012 * 2
+    assert telemetry["reasoning_tokens"] == 4096
+
+
+def test_length_finish_twice_counts_invalid_and_reports_parse_error():
+    transport = MockTransport(
+        [
+            recorded_reasoning_response("length", None, reasoning_tokens=4096, completion=4096),
+            recorded_reasoning_response("length", None, reasoning_tokens=4096, completion=4096),
+        ]
+    )
+    candidates, telemetry = fireworks_client.propose(make_prefix(), [], transport, api_key="k")
+    assert len(transport.calls) == 2
+    assert candidates == []
+    assert telemetry["invalid_json_count"] == 1
+    assert "length" in telemetry["parse_error"] or "truncated" in telemetry["parse_error"]
+
+
+def test_length_finish_with_truncated_json_retries():
+    truncated = VALID_CONTENT[: len(VALID_CONTENT) // 2]
+    transport = MockTransport(
+        [
+            recorded_reasoning_response("length", truncated, reasoning_tokens=2048, completion=2048),
+            recorded_response(content=VALID_CONTENT),
+        ]
+    )
+    candidates, telemetry = fireworks_client.propose(make_prefix(), [], transport, api_key="k")
+    assert len(transport.calls) == 2
+    assert len(candidates) == 4
+    assert telemetry["invalid_json_count"] == 0
+
+
+def test_stop_finish_with_valid_json_succeeds_without_retry():
+    transport = MockTransport([recorded_reasoning_response("stop", VALID_CONTENT, reasoning_tokens=200, completion=400)])
+    candidates, telemetry = fireworks_client.propose(make_prefix(), [], transport, api_key="k")
+    assert len(transport.calls) == 1
+    assert len(candidates) == 4
+    assert telemetry["invalid_json_count"] == 0
+    assert telemetry["attempts"] == 1
+    assert telemetry["reasoning_tokens"] == 200
+
+
+def test_length_finish_without_retry_reports_parse_error():
+    transport = MockTransport([recorded_reasoning_response("length", None)])
+    candidates, telemetry = fireworks_client.propose(
+        make_prefix(), [], transport, api_key="k", retry_on_parse_error=False
+    )
+    assert len(transport.calls) == 1
+    assert candidates == []
+    assert telemetry["invalid_json_count"] == 1
+    assert telemetry["parse_error"]
