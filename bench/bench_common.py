@@ -235,6 +235,7 @@ def _ablation_row(record: Dict[str, Any]) -> Dict[str, Any]:
         "improvement_ratio": record.get("improvement_ratio"),
         "success": record.get("success"),
         "est_usd_total": (record.get("final") or {}).get("est_usd_total"),
+        "final_param_error": ((record.get("param_errors") or {}).get("final") or {}).get("total"),
     }
 
 

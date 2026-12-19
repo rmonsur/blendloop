@@ -215,6 +215,33 @@ if inf_new == inf and block not in inf:
     raise SystemExit("inference.py: task_instance_count_dict not found")
 inf_path.write_text(inf_new)
 
+# --- inference.py: --instances <comma list> for the pre-registered split ---
+inf = inf_path.read_text()
+if "--instances" not in inf:
+    arg_anchor = "    parser.add_argument('--tree_dims', \n"
+    arg_line = (
+        "    parser.add_argument('--instances',\n"
+        "        type=str, default=None,\n"
+        "        help=\"Comma-separated BlenderGym instance ids (placement11,lighting8); overrides --task selection.\")\n\n"
+    )
+    if arg_anchor not in inf:
+        raise SystemExit("inference.py: --tree_dims anchor not found")
+    inf = inf.replace(arg_anchor, arg_line + arg_anchor, 1)
+    selection_anchor = "    # Load in instance dir paths\n    if 'all' in tasks:\n"
+    selection_patch = (
+        "    # Load in instance dir paths\n"
+        "    if args.instances:\n"
+        "        task_instance_dir_paths = {}\n"
+        "        for item in [part.strip() for part in args.instances.split(',') if part.strip()]:\n"
+        "            family = item.rstrip('0123456789')\n"
+        "            task_instance_dir_paths.setdefault(family, []).append(os.path.join('bench_data', item))\n"
+        "    elif 'all' in tasks:\n"
+    )
+    if selection_anchor not in inf:
+        raise SystemExit("inference.py: instance selection anchor not found")
+    inf = inf.replace(selection_anchor, selection_patch, 1)
+    inf_path.write_text(inf)
+
 # --- render scripts: macOS Metal + argv-index-independent arguments -------
 # Upstream hardcodes CUDA (not a valid Cycles enum on macOS) and reads the
 # script/render paths from sys.argv[6]/[7], which breaks once Blender is

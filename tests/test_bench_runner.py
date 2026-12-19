@@ -118,3 +118,89 @@ def test_plan_instance_write_merges_race_systems(tmp_path):
     assert payload["race"]["S3"]["rounds"] == 4
     assert payload["race"]["S4"]["rounds"] == 9
     assert payload["race"]["S4"]["model"] == "model-b"
+
+
+# ---------------------------------------------------------------------------
+# bench/summarize.py
+# ---------------------------------------------------------------------------
+
+from bench.summarize import build_summary, load_instances  # noqa: E402
+
+
+def _summary_record(**overrides):
+    record = {
+        "instance_id": "placement_0011",
+        "blender_instance_id": "placement11",
+        "task_family": "placement",
+        "system": "S2b",
+        "improvement_ratio": 0.25,
+        "success": True,
+        "final": {"V": 0.2, "est_usd_total": 0.03, "rounds_completed": 2},
+        "rounds": [
+            {"round_idx": 0, "ttft_ms": 400, "prompt_tokens": 1000, "cached_tokens": 0,
+             "served_model": "m1", "invalid_json_count": 0},
+            {"round_idx": 1, "ttft_ms": 200, "prompt_tokens": 1000, "cached_tokens": 800,
+             "served_model": "m1", "invalid_json_count": 0},
+        ],
+        "param_errors": {"start": {"total": 1.0}, "final": {"total": 0.25}},
+        "per_system": {},
+        "images": {"start": "assets/a.png", "goal": "assets/b.png", "final": "assets/c.png"},
+        "b1": None,
+        "b6_heldout": None,
+        "race": None,
+    }
+    record.update(overrides)
+    return record
+
+
+def test_build_summary_schema_and_metrics():
+    records = [
+        _summary_record(),
+        _summary_record(
+            instance_id="lighting_0008", blender_instance_id="lighting8",
+            task_family="lighting", system="S2a", improvement_ratio=1.5, success=False,
+            param_errors={"start": {"total": 1.0}, "final": {"total": 1.5}},
+            per_system={},
+        ),
+    ]
+    summary = build_summary(records, eval_scores={"placement_0011:S2b": {"photometric": 0.1, "clip_similarity": 0.9}})
+    assert summary["results_schema_version"] == 1
+    assert summary["n_instances"] == 2
+    assert summary["families"] == {"lighting": 1, "placement": 1}
+    s2b = summary["systems"]["S2b"]["metrics"]
+    assert s2b["B1_photometric"] == pytest.approx(0.1)
+    assert s2b["B1_clip"] == pytest.approx(0.9)
+    assert s2b["B2_median_improvement_ratio"] == pytest.approx(0.25)
+    assert s2b["B3_success_rate"] == pytest.approx(1.0)
+    assert s2b["B7_cache_hit_pct"] == pytest.approx(40.0)
+    assert s2b["B7_model_mix"] == {"m1": 2}
+    s2a = summary["systems"]["S2a"]["metrics"]
+    assert s2a["B2_median_improvement_ratio"] == pytest.approx(1.5)
+    assert s2a["B3_success_rate"] == pytest.approx(0.0)
+    assert summary["ttft_curve"][0] == {"round_idx": 0, "ttft_ms_mean": 400.0}
+    assert set(summary["hypotheses"]) == {"H1", "H2", "H3", "H4"}
+    assert summary["hypotheses"]["H1"]["verdict"] == "inconclusive"
+    assert summary["misses"][0]["instance_id"] == "lighting_0008"
+    assert summary["misses"][0]["tag"] == "perspective-ambiguity"
+    assert summary["context_b8"]["rows"]
+
+
+def test_build_summary_hypothesis_verdicts():
+    records = [
+        _summary_record(
+            instance_id="placement_%04d" % i, system="S2b", improvement_ratio=0.2, success=True,
+            param_errors={"start": {"total": 1.0}, "final": {"total": 0.2}},
+            per_system={"S2a": {"improvement_ratio": 0.5, "success": True, "est_usd_total": 0.02, "final_param_error": 0.5}},
+            race={"budget_s": 60.0,
+                  "S3": {"model": "a", "rounds": 4, "series": [[0.0, 1.0], [60.0, 0.5]]},
+                  "S4": {"model": "b", "rounds": 9, "series": [[0.0, 1.0], [60.0, 0.2]]}},
+        )
+        for i in range(12)
+    ]
+    summary = build_summary(records)
+    verdicts = {key: value["verdict"] for key, value in summary["hypotheses"].items()}
+    assert verdicts["H2"] == "pass"
+    assert verdicts["H3"] == "pass"
+    assert verdicts["H4"] == "pass"
+    assert summary["systems"]["S3"]["metrics"]["B5_rounds"] == pytest.approx(4.0)
+    assert summary["systems"]["S4"]["metrics"]["B5_final_param_error"] == pytest.approx(0.2)

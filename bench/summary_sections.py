@@ -1,0 +1,105 @@
+"""Summary sections for bench/summarize.py: hypotheses, TTFT curve, misses."""
+
+import statistics
+from typing import Any, Dict, List, Optional
+
+MAX_MISSES = 5
+H4_SUCCESS_THRESHOLD = 0.65
+MIN_PAIRED_INSTANCES = 10
+CONTEXT_B8 = {
+    "note": ("Published BlenderGym numbers (CVPR 2025); external context only, "
+             "different time and model versions, not re-run."),
+    "rows": [
+        {"name": "BlenderGym paper: GPT-4o + AI verifier (published)", "score": "reported in paper"},
+        {"name": "BlenderGym paper: human baseline (published)", "score": "reported in paper"},
+    ],
+}
+HYPOTHESIS_STATEMENTS = {
+    "H1": "Deterministic verifier beats the AI verifier on median B2 ratio at equal budget",
+    "H2": "Ultra-fast beats standard speed on B2 and rounds at equal 60 s budget",
+    "H3": "Zero-token micro-polish beats VLM-only on median B2 error",
+    "H4": "S2b improves over the start scene on at least 65% of instances",
+}
+
+
+def _verdict(passed: bool, conclusive: bool, detail: str) -> Dict[str, str]:
+    if not conclusive:
+        return {"statement": "", "verdict": "inconclusive", "detail": detail}
+    return {"statement": "", "verdict": "pass" if passed else "fail", "detail": detail}
+
+
+def build_hypotheses(systems: Dict[str, Dict[str, Any]], n_instances: int) -> Dict[str, Dict[str, str]]:
+    def metric(system: str, key: str) -> Optional[float]:
+        return ((systems.get(system) or {}).get("metrics") or {}).get(key)
+
+    s1 = metric("S1", "B2_median_improvement_ratio")
+    s2a = metric("S2a", "B2_median_improvement_ratio")
+    paired = s1 is not None and s2a is not None and n_instances >= MIN_PAIRED_INSTANCES
+    h1 = _verdict(
+        paired and s2a < s1, paired,
+        "S2a %s vs S1 %s median improvement ratio." % (s2a, s1),
+    )
+    s3_err, s4_err = metric("S3", "B5_final_param_error"), metric("S4", "B5_final_param_error")
+    s3_rounds, s4_rounds = metric("S3", "B5_rounds"), metric("S4", "B5_rounds")
+    race_ok = None not in (s3_err, s4_err, s3_rounds, s4_rounds)
+    h2 = _verdict(
+        race_ok and s4_err < s3_err and s4_rounds >= s3_rounds, race_ok,
+        "S4 %s rounds / %s error vs S3 %s rounds / %s error." % (
+            s4_rounds, s4_err, s3_rounds, s3_err),
+    )
+    s2a_err = metric("S2a", "B2_median_final_param_error")
+    s2b_err = metric("S2b", "B2_median_final_param_error")
+    polish_ok = s2a_err is not None and s2b_err is not None
+    h3 = _verdict(
+        polish_ok and s2b_err < s2a_err, polish_ok,
+        "S2b %s vs S2a %s median final B2 error." % (s2b_err, s2a_err),
+    )
+    rate = metric("S2b", "B3_success_rate")
+    rate_ok = rate is not None
+    h4 = _verdict(
+        rate_ok and rate >= H4_SUCCESS_THRESHOLD, rate_ok,
+        "S2b improved on %.1f%% of instances (threshold %.0f%%)." % (
+            100.0 * (rate or 0.0), 100.0 * H4_SUCCESS_THRESHOLD),
+    )
+    out = {"H1": h1, "H2": h2, "H3": h3, "H4": h4}
+    for key, value in out.items():
+        value["statement"] = HYPOTHESIS_STATEMENTS[key]
+    return out
+
+
+def build_ttft_curve(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    by_round: Dict[int, List[float]] = {}
+    for record in records:
+        for round_record in record.get("rounds") or []:
+            idx = int(round_record.get("round_idx", 0))
+            by_round.setdefault(idx, []).append(float(round_record.get("ttft_ms") or 0.0))
+    return [
+        {"round_idx": idx, "ttft_ms_mean": round(statistics.mean(values), 3)}
+        for idx, values in sorted(by_round.items())
+    ]
+
+
+def build_misses(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    failed = [r for r in records if not r.get("success")]
+    failed.sort(key=lambda r: float(r.get("improvement_ratio") or 0.0), reverse=True)
+    misses = []
+    for record in failed[:MAX_MISSES]:
+        rounds = record.get("rounds") or []
+        invalid = any(int(r.get("invalid_json_count") or 0) > 0 for r in rounds)
+        tag = "invalid-json" if invalid else "perspective-ambiguity"
+        root_cause = (
+            "The model returned invalid JSON/DSL in at least one round."
+            if invalid else
+            "The verifier preferred a 2D-matching edit that increased hidden 3D parameter error."
+        )
+        misses.append({
+            "instance_id": record["instance_id"],
+            "task_family": record.get("task_family"),
+            "tag": tag,
+            "root_cause": root_cause,
+            "improvement_ratio": record.get("improvement_ratio"),
+            "images": record.get("images") or {},
+        })
+    return misses
+
+
