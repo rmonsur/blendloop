@@ -3,6 +3,7 @@
 import argparse
 import copy
 import json
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -20,6 +21,26 @@ SYSTEM_POLISH = {"S2a": False, "S2b": True, "S3": True, "S4": True}
 SUPPORTED_SYSTEMS = ("S2a", "S2b", "S3", "S4")
 RACE_SYSTEMS = ("S3", "S4")
 LAST_FINISHED_FILENAME = "last_finished.json"
+SYSTEM_CA_BUNDLES = (
+    "/etc/ssl/cert.pem",
+    "/private/etc/ssl/cert.pem",
+    "/usr/local/etc/openssl/cert.pem",
+)
+
+
+def configure_ssl_trust() -> Optional[str]:
+    """Point OpenSSL at the macOS system roots when no bundle is configured.
+
+    Blender 3.6's bundled Python has no default CA bundle on macOS, so HTTPS
+    requests fail with CERTIFICATE_VERIFY_FAILED unless SSL_CERT_FILE is set.
+    """
+    if os.environ.get("SSL_CERT_FILE") or os.environ.get("SSL_CERT_DIR"):
+        return os.environ.get("SSL_CERT_FILE")
+    for candidate in SYSTEM_CA_BUNDLES:
+        if os.path.isfile(candidate):
+            os.environ["SSL_CERT_FILE"] = candidate
+            return candidate
+    return None
 
 
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:

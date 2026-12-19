@@ -248,3 +248,29 @@ def test_novel_camera_location_rotates_around_target_keeping_distance():
     assert raised[2] == pytest.approx(2.0 * math.sin(math.radians(30.0)))
     distance = math.sqrt(sum((a - b) ** 2 for a, b in zip(raised, target)))
     assert distance == pytest.approx(2.0)
+
+
+# ---------------------------------------------------------------------------
+# SSL trust bootstrap for Blender's bundled Python
+# ---------------------------------------------------------------------------
+
+from bench import runner_support  # noqa: E402
+from bench.runner_support import configure_ssl_trust  # noqa: E402
+
+
+def test_configure_ssl_trust_sets_system_bundle_when_unset(monkeypatch, tmp_path):
+    bundle = tmp_path / "cert.pem"
+    bundle.write_text("dummy")
+    monkeypatch.delenv("SSL_CERT_FILE", raising=False)
+    monkeypatch.delenv("SSL_CERT_DIR", raising=False)
+    monkeypatch.setattr(
+        runner_support, "SYSTEM_CA_BUNDLES", (str(tmp_path / "missing.pem"), str(bundle))
+    )
+    assert configure_ssl_trust() == str(bundle)
+    assert __import__("os").environ["SSL_CERT_FILE"] == str(bundle)
+
+
+def test_configure_ssl_trust_respects_existing_configuration(monkeypatch):
+    monkeypatch.setenv("SSL_CERT_FILE", "/custom/ca.pem")
+    monkeypatch.setattr(runner_support, "SYSTEM_CA_BUNDLES", ())
+    assert configure_ssl_trust() == "/custom/ca.pem"

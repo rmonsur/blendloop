@@ -56,6 +56,8 @@ from bench.runner_support import (  # noqa: E402,F401  (re-exported for tests)
     LAST_FINISHED_FILENAME,
     RACE_SYSTEMS,
     build_race_block,
+    SYSTEM_CA_BUNDLES,
+    configure_ssl_trust,
     parse_args,
     plan_instance_write,
     race_series_point,
@@ -107,6 +109,8 @@ def run_instance(
     """Run the loop on one BlenderGym instance and return its results record."""
     import bpy
     from blendloop import runner, scene_state
+
+    configure_ssl_trust()
 
     bench_data = Path(args.bench_data).resolve()
     results_dir = Path(args.results_dir).resolve()
