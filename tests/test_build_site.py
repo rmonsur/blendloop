@@ -1,0 +1,214 @@
+"""Black-box tests for the static results explorer generator.
+
+Exercises only the public seam ``build_site.build(results_dir, out_dir)``
+against the committed mock dataset in ``site/mock_results``. Never imports
+template internals.
+"""
+import html
+import json
+import shutil
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SITE_DIR = REPO_ROOT / "site"
+MOCK_RESULTS = SITE_DIR / "mock_results"
+
+sys.path.insert(0, str(SITE_DIR))
+
+from build_site import build  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
+    out_dir = tmp_path_factory.mktemp("dist")
+    index_path = build(MOCK_RESULTS, out_dir)
+    return out_dir, index_path
+
+
+@pytest.fixture(scope="module")
+def index_html(built):
+    return (built[0] / "index.html").read_text(encoding="utf-8")
+
+
+@pytest.fixture(scope="module")
+def mock_instances():
+    inst_dir = MOCK_RESULTS / "instances"
+    files = sorted(inst_dir.glob("*.json"))
+    assert files, "mock dataset must contain instance JSON files"
+    return [json.loads(p.read_text(encoding="utf-8")) for p in files]
+
+
+@pytest.fixture(scope="module")
+def mock_summary():
+    return json.loads((MOCK_RESULTS / "summary.json").read_text(encoding="utf-8"))
+
+
+class RefCollector(HTMLParser):
+    """Collects (tag, attr, value) for every src/href attribute."""
+
+    def __init__(self):
+        super().__init__()
+        self.refs = []
+
+    def handle_starttag(self, tag, attrs):
+        for name, value in attrs:
+            if name in ("src", "href") and value:
+                self.refs.append((tag, name, value))
+
+
+def test_build_returns_index_path_and_creates_dist(built):
+    out_dir, index_path = built
+    assert index_path == out_dir / "index.html"
+    assert index_path.is_file()
+
+
+def test_static_assets_are_emitted(built):
+    out_dir, _ = built
+    assets = out_dir / "assets"
+    assert (assets / "style.css").is_file()
+    for script in ("tabs.js", "wipe.js", "scrub.js", "race.js"):
+        assert (assets / script).is_file(), script
+
+
+def test_all_references_resolve_locally(built):
+    out_dir, _ = built
+    html_files = sorted(out_dir.rglob("*.html"))
+    assert html_files, "build must emit at least one HTML page"
+    for html_file in html_files:
+        collector = RefCollector()
+        collector.feed(html_file.read_text(encoding="utf-8"))
+        assert collector.refs, f"no references found in {html_file.name}"
+        for tag, attr, ref in collector.refs:
+            assert not ref.startswith(("http://", "https://", "//")), (
+                f"external reference {ref} in {html_file.name} breaks offline use"
+            )
+            if ref.startswith(("#", "data:")):
+                continue
+            target = out_dir / ref.split("#")[0]
+            assert target.is_file(), f"{ref} ({tag}.{attr}) missing from dist"
+
+
+def test_build_is_idempotent(built):
+    out_dir, _ = built
+    index_path = build(MOCK_RESULTS, out_dir)
+    assert index_path.is_file()
+
+
+def test_missing_referenced_asset_fails_loudly(tmp_path):
+    broken = tmp_path / "results"
+    shutil.copytree(MOCK_RESULTS, broken)
+    pngs = sorted((broken / "assets").glob("*.png"))
+    assert pngs
+    pngs[0].unlink()
+    with pytest.raises(FileNotFoundError):
+        build(broken, tmp_path / "dist")
+
+
+def test_every_instance_appears_in_page(index_html, mock_instances):
+    for instance in mock_instances:
+        assert instance["instance_id"] in index_html
+        assert instance["edit_description"] in index_html
+
+
+def test_every_round_appears_with_telemetry_and_dsl(index_html, mock_instances):
+    for instance in mock_instances:
+        for rnd in instance["rounds"]:
+            assert f'R{rnd["round_idx"]}' in index_html
+            assert rnd["served_model"] in index_html
+            assert str(rnd["cache_hit_pct"]) in index_html
+            escaped_dsl = html.escape(json.dumps(rnd["dsl"], indent=2))
+            assert escaped_dsl in index_html, f"DSL for {instance['instance_id']} round {rnd['round_idx']} missing"
+
+
+def test_wipe_slider_ui_present(index_html):
+    assert 'class="wipe-range"' in index_html
+    assert index_html.count('class="wipe-layer"') >= 3
+    assert "Hidden Ground Truth" in index_html
+    assert "BlendLoop Final" in index_html
+
+
+def test_scrub_bar_ui_present(index_html, mock_instances):
+    assert 'class="scrub-bar"' in index_html
+    assert 'class="round-chip"' in index_html
+    assert 'class="round-panel"' in index_html
+    assert 'class="telemetry-pills"' in index_html
+    assert 'class="dsl-block"' in index_html
+    for instance in mock_instances:
+        assert f'data-scene="{instance["instance_id"]}"' in index_html
+
+
+def test_race_ui_present(index_html, mock_instances):
+    race_instances = [i for i in mock_instances if "race" in i]
+    assert race_instances, "mock dataset must include at least one race instance"
+    assert 'class="race-board"' in index_html
+    assert 'class="race-curve"' in index_html
+    assert 'data-system="S3"' in index_html
+    assert 'data-system="S4"' in index_html
+    assert 'class="race-play"' in index_html
+    for instance in race_instances:
+        assert 'data-series="' in index_html
+
+
+def test_summary_tables_present(index_html, mock_summary):
+    assert 'class="metrics-table"' in index_html
+    for metric_id in ("B1", "B2", "B3", "B5", "B6", "B7", "B8"):
+        assert metric_id in index_html
+    for system_id in mock_summary["systems"]:
+        assert system_id in index_html
+
+
+def test_hypothesis_verdicts_present(index_html, mock_summary):
+    assert 'class="hypothesis-card"' in index_html
+    for hyp_id, hyp in mock_summary["hypotheses"].items():
+        assert hyp_id in index_html
+        assert hyp["verdict"].upper() in index_html
+        assert hyp["statement"] in index_html
+
+
+def test_ttft_curve_and_cost_present(index_html, mock_summary):
+    assert 'class="ttft-curve"' in index_html
+    assert 'class="cost-table"' in index_html
+    for row in mock_summary["cost_per_solved"]:
+        assert row["system"] in index_html
+
+
+def test_misses_gallery_present(index_html, mock_summary):
+    assert 'class="miss-card"' in index_html
+    for miss in mock_summary["misses"]:
+        assert miss["instance_id"] in index_html
+        assert miss["tag"] in index_html
+        assert miss["root_cause"] in index_html
+
+
+def test_navigation_tabs_present(index_html):
+    for section_id in ("hero", "explorer", "race", "results", "misses"):
+        assert f'id="{section_id}"' in index_html
+        assert f'data-target="{section_id}"' in index_html
+
+
+def test_images_have_alt_text(index_html):
+    collector = RefCollector()
+    collector.feed(index_html)
+    img_count = 0
+    parser = _AltChecker()
+    parser.feed(index_html)
+    assert parser.total > 0
+    assert parser.missing == 0
+
+
+class _AltChecker(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.total = 0
+        self.missing = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "img":
+            self.total += 1
+            attr_names = {name for name, _ in attrs}
+            if "alt" not in attr_names:
+                self.missing += 1
