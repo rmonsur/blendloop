@@ -10,7 +10,7 @@ def _scene_block(instance):
     param_badge = util.esc(f"3D param error: {util.param_error_summary(param_errors)}")
     cost_badge = util.esc(f"{util.fmt_usd(final.get('est_usd_total'))} per scene")
     mix_badge = util.esc(f"model mix: {util.model_mix_summary(final.get('model_mix'))}")
-    return f"""    <article class="wipe-scene" data-scene="{iid}">
+    return f"""    <article class="wipe-scene" data-scene="{iid}" data-name-start="Start" data-name-final="BlendLoop Final" data-name-goal="Hidden Ground Truth">
       <div class="scene-head">
         <h3>{iid} <span class="family-chip">{util.esc(instance.get("task_family", ""))}</span></h3>
         <p class="scene-desc">{util.esc(instance.get("edit_description", ""))}</p>

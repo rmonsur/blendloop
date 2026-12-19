@@ -32,12 +32,18 @@ jobs:
             RESULTS=site/mock_results
           fi
           echo "Building explorer from $RESULTS"
-          if [ -f site/addon/blendloop-addon.zip ]; then
-            python site/build_site.py "$RESULTS" site/dist
-          elif [ -f dist/blendloop-addon.zip ]; then
-            python site/build_site.py "$RESULTS" site/dist --addon-zip dist/blendloop-addon.zip
+          DEMO_ARGS=()
+          if [ -f demo/voxel_diorama/out/voxel_diorama.json ]; then
+            DEMO_ARGS=(--demo-dir demo/voxel_diorama/out)
           else
-            python site/build_site.py "$RESULTS" site/dist --no-addon
+            DEMO_ARGS=(--no-demo)
+          fi
+          if [ -f site/addon/blendloop-addon.zip ]; then
+            python site/build_site.py "$RESULTS" site/dist "${DEMO_ARGS[@]}"
+          elif [ -f dist/blendloop-addon.zip ]; then
+            python site/build_site.py "$RESULTS" site/dist --addon-zip dist/blendloop-addon.zip "${DEMO_ARGS[@]}"
+          else
+            python site/build_site.py "$RESULTS" site/dist --no-addon "${DEMO_ARGS[@]}"
           fi
           touch site/dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3

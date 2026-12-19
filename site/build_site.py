@@ -22,6 +22,7 @@ if str(SITE_DIR) not in sys.path:
     sys.path.insert(0, str(SITE_DIR))
 
 from templates import hero, layout, misses, photo, race, scrub, tables  # noqa: E402
+import voxel_demo  # noqa: E402
 
 
 def _load_results(results_dir):
@@ -52,7 +53,7 @@ def _collect_image_refs(summary, instances):
             if path:
                 refs.add(path)
     for entry in summary.get("photo_to_scene", []) or []:
-        for key in ("reference_image", "final_render"):
+        for key in ("start_image", "reference_image", "final_render"):
             if entry.get(key):
                 refs.add(entry[key])
     return sorted(refs)
@@ -100,14 +101,31 @@ def _attach_addon_zip(zip_path, out_dir):
     return {"name": ADDON_ZIP_NAME, "size_kb": max(1, round(zip_path.stat().st_size / 1024))}
 
 
-def build(results_dir, out_dir, addon_zip=None):
-    """Render the explorer from results_dir into out_dir; return index.html path."""
+def _merge_demo(summary, demo, out_dir):
+    """Copy demo assets and prepend its entry to photo_to_scene at build time."""
+    for src, rel in demo["assets"]:
+        dest = out_dir / "assets" / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dest)
+    existing = list(summary.get("photo_to_scene") or [])
+    summary["photo_to_scene"] = [demo["entry"]] + existing
+
+
+def build(results_dir, out_dir, addon_zip=None, demo_dir=None):
+    """Render the explorer from results_dir into out_dir; return index.html path.
+
+    demo_dir=None auto-detects demo/voxel_diorama/out; False disables; an
+    explicit path must contain voxel_diorama.json.
+    """
     results_dir = Path(results_dir)
     out_dir = Path(out_dir)
     summary, instances = _load_results(results_dir)
+    demo = voxel_demo.load_demo(demo_dir)
     zip_path = _resolve_addon_zip(addon_zip)
     out_dir.mkdir(parents=True, exist_ok=True)
     _copy_assets(results_dir, out_dir, _collect_image_refs(summary, instances))
+    if demo:
+        _merge_demo(summary, demo, out_dir)
     addon_meta = _attach_addon_zip(zip_path, out_dir)
     body = "\n".join(
         [
@@ -130,9 +148,12 @@ def main(argv=None):
     parser.add_argument("out_dir", nargs="?", default=str(SITE_DIR / "dist"))
     parser.add_argument("--addon-zip", default=None, help="path to blendloop-addon.zip to publish")
     parser.add_argument("--no-addon", action="store_true", help="build without an add-on download")
+    parser.add_argument("--demo-dir", default=None, help="voxel diorama output dir (default: auto-detect)")
+    parser.add_argument("--no-demo", action="store_true", help="skip the voxel diorama showcase")
     args = parser.parse_args(argv)
     addon_zip = False if args.no_addon else args.addon_zip
-    index_path = build(args.results_dir, args.out_dir, addon_zip=addon_zip)
+    demo_dir = False if args.no_demo else args.demo_dir
+    index_path = build(args.results_dir, args.out_dir, addon_zip=addon_zip, demo_dir=demo_dir)
     print(f"built {index_path}")
 
 

@@ -5,23 +5,32 @@
   var RANGE_MAX = 1000;
   var scenes = Array.prototype.slice.call(document.querySelectorAll(".wipe-scene"));
 
-  function labelFor(u) {
+  function namesFor(scene) {
+    return {
+      start: scene.getAttribute("data-name-start") || "Start",
+      middle: scene.getAttribute("data-name-final") || "BlendLoop Final",
+      goal: scene.getAttribute("data-name-goal") || "Hidden Ground Truth"
+    };
+  }
+
+  function labelFor(u, names) {
     if (u <= 0.001) {
-      return "Start";
+      return names.start;
     }
     if (u < MIDPOINT - 0.001) {
-      return "Start / BlendLoop Final";
+      return names.start + " / " + names.middle;
     }
     if (u <= MIDPOINT + 0.001) {
-      return "BlendLoop Final";
+      return names.middle;
     }
     if (u < 0.999) {
-      return "BlendLoop Final / Hidden Ground Truth";
+      return names.middle + " / " + names.goal;
     }
-    return "Hidden Ground Truth";
+    return names.goal;
   }
 
   scenes.forEach(function (scene) {
+    var names = namesFor(scene);
     var range = scene.querySelector(".wipe-range");
     var startLayer = scene.querySelector('[data-layer="start"]');
     var finalLayer = scene.querySelector('[data-layer="final"]');
@@ -49,7 +58,7 @@
         goalLayer.style.clipPath = "inset(0 " + (100 - x) + "% 0 0)";
       }
       divider.style.left = x + "%";
-      var label = labelFor(u);
+      var label = labelFor(u, names);
       if (stageName) {
         stageName.textContent = label;
       }

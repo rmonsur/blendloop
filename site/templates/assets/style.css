@@ -269,3 +269,10 @@ figcaption { font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
 @media (max-width: 760px) {
   .photo-pair { grid-template-columns: 1fr; }
 }
+
+/* Voxel diorama showcase */
+.photo-wipe { background: transparent; border: 0; padding: 0; max-width: 460px; margin: 14px 0 12px; }
+.photo-rounds { background: transparent; border: 0; padding: 0; margin-top: 14px; }
+.photo-showcase .demo-badges { margin: 0 0 12px; }
+.caveat-list { margin: 0 0 14px; padding-left: 18px; display: grid; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+.caveat-list li { overflow-wrap: anywhere; }

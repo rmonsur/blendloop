@@ -36,7 +36,14 @@ else
   ADDON_ARGS=(--no-addon)
 fi
 
-"$PYTHON" "$ROOT/site/build_site.py" "$RESULTS" "$ROOT/site/dist" "${ADDON_ARGS[@]}"
+DEMO_ARGS=()
+if [ -f "$ROOT/demo/voxel_diorama/out/voxel_diorama.json" ]; then
+  DEMO_ARGS=(--demo-dir "$ROOT/demo/voxel_diorama/out")
+else
+  DEMO_ARGS=(--no-demo)
+fi
+
+"$PYTHON" "$ROOT/site/build_site.py" "$RESULTS" "$ROOT/site/dist" "${ADDON_ARGS[@]}" "${DEMO_ARGS[@]}"
 touch "$ROOT/site/dist/.nojekyll"
 
 REMOTE_URL="$(git -C "$ROOT" remote get-url origin)"

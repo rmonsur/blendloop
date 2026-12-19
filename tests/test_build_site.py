@@ -265,7 +265,7 @@ def test_photo_to_scene_absent_is_graceful(tmp_path):
     summary.pop("photo_to_scene", None)
     summary_path.write_text(json.dumps(summary), encoding="utf-8")
     out = tmp_path / "dist"
-    index = build(copy, out, addon_zip=False)
+    index = build(copy, out, addon_zip=False, demo_dir=False)
     text = index.read_text(encoding="utf-8")
     assert 'id="photo"' in text
     assert 'class="photo-card"' not in text
@@ -283,3 +283,60 @@ def test_pages_workflow_and_deploy_helper_exist():
     deploy = SITE_DIR / "deploy.sh"
     assert deploy.is_file()
     assert "gh-pages" in deploy.read_text(encoding="utf-8")
+
+
+VOXEL_DEMO_DIR = REPO_ROOT / "demo" / "voxel_diorama" / "out"
+REAL_RESULTS_DIR = REPO_ROOT / "bench" / "results"
+
+
+def test_voxel_demo_showcase_rendered(index_html):
+    if not (VOXEL_DEMO_DIR / "voxel_diorama.json").is_file():
+        pytest.skip("voxel diorama output not present")
+    assert "Voxel Diorama" in index_html
+    assert "improvement ratio 0.73" in index_html
+    assert "0.477 -&gt; 0.394" in index_html or "0.477 -> 0.394" in index_html
+    assert "96.4%" in index_html
+    assert "$0.096" in index_html
+    assert 'data-name-final="Reference"' in index_html
+    assert 'class="caveat-list"' in index_html
+    assert "not part of the 30-instance" in index_html
+    for idx in range(5):
+        assert f"R{idx}" in index_html
+    assert "set_transform" in index_html
+
+
+def test_voxel_demo_assets_copied(built):
+    out_dir, _ = built
+    if not (VOXEL_DEMO_DIR / "voxel_diorama.json").is_file():
+        pytest.skip("voxel diorama output not present")
+    voxel_root = out_dir / "assets" / "assets" / "voxel_diorama"
+    for name in ("start.png", "reference.png", "final.png", "rounds/r0_candidate.png", "rounds/r4_heatmap.png"):
+        assert (voxel_root / name).is_file(), name
+
+
+def test_voxel_demo_can_be_disabled(tmp_path):
+    out = tmp_path / "dist"
+    index = build(MOCK_RESULTS, out, addon_zip=False, demo_dir=False)
+    text = index.read_text(encoding="utf-8")
+    assert "Voxel Diorama" not in text
+    assert 'class="photo-card"' in text
+
+
+def test_missing_explicit_demo_dir_fails(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        build(MOCK_RESULTS, tmp_path / "dist", addon_zip=False, demo_dir=tmp_path / "nope")
+
+
+def test_real_results_build_renders_cleanly(tmp_path):
+    if not (REAL_RESULTS_DIR / "summary.json").is_file():
+        pytest.skip("bench/results not present")
+    out = tmp_path / "dist"
+    index = build(REAL_RESULTS_DIR, out, addon_zip=False, demo_dir=VOXEL_DEMO_DIR if VOXEL_DEMO_DIR.is_dir() else False)
+    text = index.read_text(encoding="utf-8")
+    assert "lighting_0011" in text
+    assert "30 instances" in text
+    assert "missing []" not in text
+    assert "total 149" not in text
+    # telemetry pills are human formatted, not raw float repr
+    assert "23.451661631419938" not in text
+    assert "3082.033830231607" not in text

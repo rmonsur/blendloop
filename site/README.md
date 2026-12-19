@@ -25,6 +25,17 @@ network calls, no login.
 - **Tabs:** Curtain Wipe (hero, with Download & 30-second install block),
   Round Explorer, Speed Race, Results & Ablations, Honest Misses,
   Photo-to-Scene.
+- **Voxel diorama showcase:** `demo_dir=None` auto-detects
+  `demo/voxel_diorama/out/` (outside `bench/results`); pass `--demo-dir PATH`
+  to override or `--no-demo` / `False` to disable. At build time the demo's
+  `voxel_diorama.json` is merged into `photo_to_scene` as a rich showcase
+  entry (Start -> Reference -> Final curtain wipe, round scrubber with
+  candidate/heatmap/DSL/telemetry, badges, and the honest caveats from
+  `demo/voxel_diorama/README.md`), and its images are copied under
+  `dist/assets/assets/voxel_diorama/`. Existing simple `photo_to_scene`
+  entries stay supported unchanged. (hero, with Download & 30-second install block),
+  Round Explorer, Speed Race, Results & Ablations, Honest Misses,
+  Photo-to-Scene.
 
 ## Results JSON Schema (v1) — SHARED CONTRACT for Agents 1 & 2
 
@@ -126,7 +137,7 @@ Required fields marked `*`. Optional fields may be omitted or `null`.
 | `cost_per_solved` | array | `[{ "system": "S2b", "usd_per_solved_scene": 0.062 }, ...]` |
 | `misses` | array | up to 5 worst failures: `{ "instance_id", "task_family", "tag", "root_cause", "improvement_ratio", "images": {"start","goal","final"} }`; tags: `perspective-ambiguity`, `specular-local-minimum`, `invalid-json`, `occlusion-trap` |
 | `context_b8` | object | published BlenderGym leaderboard / human baseline, labeled external context: `{ "note", "rows": [{ "name", "score" }] }` |
-| `photo_to_scene` | array (optional) | qualitative Photo-to-Scene gallery tab; each entry `{ "title", "reference_image", "final_render", "note", "model", "est_usd", "rounds" }` (image paths relative to results root). Absent or empty -> graceful empty state. |
+| `photo_to_scene` | array (optional) | qualitative Photo-to-Scene gallery tab; each entry `{ "title", "reference_image", "final_render", "note", "model", "est_usd", "rounds" }` (image paths relative to results root). Absent or empty -> graceful empty state. Optional richer fields turn an entry into a curtain-wipe + round-scrubber showcase: `kind`, `edit_description`, `start_image`, `improvement_ratio`, `success`, `param_errors` (start/final), `cache_hit_pct`, `wall_clock_s`, `stop_reason`, `caveats` (list of strings), `rounds_data` (list of round records with the same fields as Artifact 1). |
 
 ### Metric IDs inside `systems[*].metrics` (B1–B8)
 
@@ -373,6 +384,8 @@ zero-config paths are prepared:
 3. Builds `site/dist` from `bench/results` when `bench/results/summary.json`
    exists, otherwise from `site/mock_results`. Uses `site/addon/blendloop-addon.zip`
    if present, else `dist/blendloop-addon.zip` via `--addon-zip`, else `--no-addon`.
+   Passes `--demo-dir demo/voxel_diorama/out` when the demo output exists
+   (else `--no-demo`).
 4. Uploads the artifact and deploys with `actions/deploy-pages`.
 
 One-time repo setup: **Settings > Pages > Build and deployment > Source:
