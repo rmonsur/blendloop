@@ -131,7 +131,8 @@
       "success": false,
       "est_usd_total": 0.030646376,
       "final_param_error": 0.7702596964660685,
-      "best_edits": []
+      "best_edits": [],
+      "metric_formula": "amendment-1"
     },
     "S2a": {
       "b1_photometric": null,
@@ -139,7 +140,8 @@
       "improvement_ratio": 0.31433291727788004,
       "success": true,
       "est_usd_total": 0.021030263,
-      "final_param_error": 0.24211798675026192
+      "final_param_error": 0.24211798675026192,
+      "metric_formula": "pre-amendment"
     }
   },
   "race": null,
@@ -154,5 +156,25 @@
   "blender_instance_id": "placement20",
   "best_edits": [],
   "stop_reason": "stall",
-  "start_v": 1.2138854502028316
+  "start_v": 1.2138854502028316,
+  "start_state": {
+    "objects": {
+      "Book": {
+        "location": [
+          0.281038,
+          -0.064508,
+          0.785
+        ]
+      },
+      "Rack": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "lights": {},
+    "shape_keys": {}
+  }
 }

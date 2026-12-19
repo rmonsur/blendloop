@@ -199,7 +199,8 @@
           "op": "set_transform",
           "object": "stereo player"
         }
-      ]
+      ],
+      "metric_formula": "amendment-1"
     },
     "S2a": {
       "b1_photometric": null,
@@ -207,7 +208,8 @@
       "improvement_ratio": 1.0,
       "success": false,
       "est_usd_total": 0.035175216999999995,
-      "final_param_error": 10.769755412749786
+      "final_param_error": 10.769755412749786,
+      "metric_formula": "pre-amendment"
     }
   },
   "race": null,
@@ -232,5 +234,46 @@
     }
   ],
   "stop_reason": "budget",
-  "start_v": 1.3357608894109396
+  "start_v": 1.3357608894109396,
+  "start_state": {
+    "objects": {
+      "sofa": {
+        "location": [
+          2.0,
+          -1.5,
+          1.2
+        ]
+      },
+      "plant": {
+        "location": [
+          0.5,
+          0.8,
+          2.0
+        ]
+      },
+      "painting": {
+        "location": [
+          1.2,
+          -1.0,
+          3.5
+        ]
+      },
+      "stereo player": {
+        "location": [
+          0.8,
+          -2.1,
+          1.0
+        ]
+      },
+      "tv": {
+        "location": [
+          1.5,
+          0.0,
+          2.8
+        ]
+      }
+    },
+    "lights": {},
+    "shape_keys": {}
+  }
 }

@@ -171,7 +171,8 @@
             0.79
           ]
         }
-      ]
+      ],
+      "metric_formula": "amendment-1"
     },
     "S2a": {
       "b1_photometric": null,
@@ -179,7 +180,8 @@
       "improvement_ratio": 1.0,
       "success": false,
       "est_usd_total": 0.034180055,
-      "final_param_error": 10.636865123649406
+      "final_param_error": 10.636865123649406,
+      "metric_formula": "pre-amendment"
     }
   },
   "race": null,
@@ -204,5 +206,46 @@
     }
   ],
   "stop_reason": "stall",
-  "start_v": 1.3342224207543563
+  "start_v": 1.3342224207543563,
+  "start_state": {
+    "objects": {
+      "sofa": {
+        "location": [
+          0.862,
+          -0.8593,
+          0.6612
+        ]
+      },
+      "plant": {
+        "location": [
+          2.9,
+          0.5,
+          2.3
+        ]
+      },
+      "painting": {
+        "location": [
+          2.5,
+          -1.2,
+          2.0
+        ]
+      },
+      "stereo player": {
+        "location": [
+          1.0,
+          -2.5,
+          1.2
+        ]
+      },
+      "tv": {
+        "location": [
+          0.0,
+          0.8,
+          2.5
+        ]
+      }
+    },
+    "lights": {},
+    "shape_keys": {}
+  }
 }

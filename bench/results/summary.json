@@ -1,7 +1,7 @@
 {
   "results_schema_version": 1,
   "run_id": "blendloop-results",
-  "generated_utc": "2026-12-19T19:53:03Z",
+  "generated_utc": "2026-12-19T19:55:02Z",
   "n_instances": 30,
   "families": {
     "lighting": 15,

@@ -135,7 +135,8 @@
       "success": false,
       "est_usd_total": 0.006662916,
       "final_param_error": 200.0,
-      "best_edits": []
+      "best_edits": [],
+      "metric_formula": "amendment-1"
     },
     "S2a": {
       "b1_photometric": null,
@@ -143,7 +144,8 @@
       "improvement_ratio": 1.999900009999,
       "success": false,
       "est_usd_total": 0.009115704,
-      "final_param_error": 2000100.0
+      "final_param_error": 2000100.0,
+      "metric_formula": "pre-amendment"
     }
   },
   "race": null,
@@ -158,5 +160,89 @@
   "blender_instance_id": "lighting19",
   "best_edits": [],
   "stop_reason": "stall",
-  "start_v": 1.0729171210668333
+  "start_v": 1.0729171210668333,
+  "start_state": {
+    "objects": {},
+    "lights": {
+      "top_area": {
+        "energy": 0.0,
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "location": [
+          0.0,
+          0.0,
+          8.0
+        ]
+      },
+      "side_area_1": {
+        "energy": 0.0,
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "location": [
+          0.0,
+          -5.0,
+          3.0
+        ]
+      },
+      "side_area_2": {
+        "energy": 0.0,
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "location": [
+          0.0,
+          5.0,
+          3.0
+        ]
+      },
+      "top_point": {
+        "energy": 0.0,
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "location": [
+          0.0,
+          0.0,
+          8.0
+        ]
+      },
+      "side_point_1": {
+        "energy": 0.0,
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "location": [
+          0.0,
+          -5.0,
+          3.0
+        ]
+      },
+      "side_point_2": {
+        "energy": 400.0,
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "location": [
+          0.0,
+          5.0,
+          3.0
+        ]
+      }
+    },
+    "shape_keys": {}
+  }
 }

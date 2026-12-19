@@ -313,3 +313,124 @@ def test_ablation_row_keeps_best_edits_for_recomputation():
     merged = run_loop.merge_system_record({"instance_id": "placement_0011", "system": "S2a"}, record)
     assert merged["per_system"]["S2b"]["best_edits"] == record["best_edits"]
     assert merged["per_system"]["S2b"]["final_param_error"] == pytest.approx(0.3)
+
+
+# ---------------------------------------------------------------------------
+# recompute_results + force-merge integrity (review fixes)
+# ---------------------------------------------------------------------------
+
+from bench.recompute_results import recompute_record  # noqa: E402
+
+
+def _recompute_fixture(tmp_path):
+    import json as _json
+
+    instance_dir = tmp_path / "bench_data" / "lighting11"
+    instance_dir.mkdir(parents=True)
+    (instance_dir / "start.py").write_text(
+        "import bpy\n"
+        "top = bpy.data.objects['top']\n"
+        "side = bpy.data.objects['side']\n"
+        "top.data.energy = 0.0\n"
+        "side.data.energy = 0.0\n"
+    )
+    (instance_dir / "goal.py").write_text(
+        "import bpy\n"
+        "top = bpy.data.objects['top']\n"
+        "side = bpy.data.objects['side']\n"
+        "top.data.energy = 400.0\n"
+        "side.data.energy = 0.0\n"
+    )
+    record = {
+        "instance_id": "lighting_0011",
+        "task_family": "lighting",
+        "system": "S2b",
+        "best_edits": [
+            {"op": "set_light", "light": "top", "energy": 400.1},
+            {"op": "set_light", "light": "side", "energy": 34.0},
+        ],
+        "improvement_ratio": 20000.0,
+        "success": False,
+        "param_errors": {"start": {"total": 100.0}, "final": {"total": 2000000.0}},
+        "per_system": {
+            "S2b": {"improvement_ratio": 20000.0, "success": False, "est_usd_total": 0.03},
+            "S2a": {"improvement_ratio": 0.9, "success": True, "est_usd_total": 0.02},
+        },
+        "source": {"instance_dir_path": str(instance_dir)},
+    }
+    return record
+
+
+def test_recompute_record_updates_headline_and_marks_pre_amendment_rows(tmp_path):
+    record = _recompute_fixture(tmp_path)
+    updated = recompute_record(record)
+    assert updated is not None
+    assert updated["improvement_ratio"] == pytest.approx((0.025 + 8.5) / 100.0)
+    assert updated["success"] is True
+    assert updated["param_errors"]["start"]["total"] == pytest.approx(100.0)
+    assert updated["param_errors"]["final"]["total"] == pytest.approx(8.525)
+    # own row refreshed with the amended formula and best_edits
+    assert updated["per_system"]["S2b"]["improvement_ratio"] == pytest.approx((0.025 + 8.5) / 100.0)
+    assert updated["per_system"]["S2b"]["metric_formula"] == "amendment-1"
+    assert updated["per_system"]["S2b"]["best_edits"] == record["best_edits"]
+    # a row without best_edits is explicitly marked pre-amendment, not silently mixed
+    assert updated["per_system"]["S2a"]["metric_formula"] == "pre-amendment"
+    assert updated["per_system"]["S2a"]["improvement_ratio"] == pytest.approx(0.9)
+    # normalized start state is persisted for future recomputation
+    assert updated["start_state"]["lights"]["top"]["energy"] == pytest.approx(0.0)
+
+
+def test_recompute_record_recomputes_other_rows_with_their_own_best_edits(tmp_path):
+    record = _recompute_fixture(tmp_path)
+    record["per_system"]["S2a"] = {
+        "improvement_ratio": 9.0, "success": False, "est_usd_total": 0.02,
+        "best_edits": [{"op": "set_light", "light": "top", "energy": 200.0}],
+    }
+    updated = recompute_record(record)
+    assert updated["per_system"]["S2a"]["metric_formula"] == "amendment-1"
+    assert updated["per_system"]["S2a"]["improvement_ratio"] == pytest.approx(0.5)
+    assert updated["per_system"]["S2a"]["success"] is True
+    assert updated["per_system"]["S2a"]["final_param_error"] == pytest.approx(50.0)
+
+
+def test_recompute_record_rejects_invalid_start_state(tmp_path):
+    record = _recompute_fixture(tmp_path)
+    # start.py with a malformed/NaN vector -> start_errors invalid -> keep original
+    (tmp_path / "bench_data" / "lighting11" / "start.py").write_text(
+        "import bpy\n"
+        "top = bpy.data.objects['top']\n"
+        "side = bpy.data.objects['side']\n"
+        "top.location = (float('nan'), 0, 0)\n"
+        "side.location = (0, 0, 0)\n"
+    )
+    (tmp_path / "bench_data" / "lighting11" / "goal.py").write_text(
+        "import bpy\n"
+        "top = bpy.data.objects['top']\n"
+        "side = bpy.data.objects['side']\n"
+        "top.location = (1.0, 0, 0)\n"
+        "side.location = (0, 0, 0)\n"
+    )
+    record["best_edits"] = []
+    assert recompute_record(record) is None
+
+
+def test_plan_instance_write_same_system_force_preserves_other_systems_and_race(tmp_path):
+    results_dir = tmp_path / "results"
+    path = results_dir / "instances" / "placement_0011.json"
+    path.parent.mkdir(parents=True)
+    existing = _record("S2b", ratio=0.3, usd=0.03)
+    existing["per_system"] = {
+        "S2a": {"improvement_ratio": 0.5, "success": True, "est_usd_total": 0.02},
+        "S1": {"improvement_ratio": 0.6, "success": True, "est_usd_total": 0.05},
+    }
+    existing["race"] = {"budget_s": 60.0, "S3": {"model": "a", "rounds": 4, "series": [[0.0, 1.0]]}}
+    path.write_text(json.dumps(existing))
+
+    refreshed = _record("S2b", ratio=0.2, usd=0.04)
+    action, payload = run_loop.plan_instance_write(results_dir, refreshed, "S2b", force=True)
+    assert action == "write"
+    assert payload["improvement_ratio"] == pytest.approx(0.2)
+    assert payload["per_system"]["S2a"]["improvement_ratio"] == pytest.approx(0.5)
+    assert payload["per_system"]["S1"]["improvement_ratio"] == pytest.approx(0.6)
+    assert payload["per_system"]["S2b"]["improvement_ratio"] == pytest.approx(0.2)
+    assert payload["race"]["S3"]["rounds"] == 4

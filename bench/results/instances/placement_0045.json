@@ -131,7 +131,8 @@
       "success": false,
       "est_usd_total": 0.045515849,
       "final_param_error": 5.169229330608512,
-      "best_edits": []
+      "best_edits": [],
+      "metric_formula": "amendment-1"
     },
     "S2a": {
       "b1_photometric": null,
@@ -139,7 +140,8 @@
       "improvement_ratio": 1.0,
       "success": false,
       "est_usd_total": 0.038894793,
-      "final_param_error": 5.169229347805759
+      "final_param_error": 5.169229347805759,
+      "metric_formula": "pre-amendment"
     }
   },
   "race": null,
@@ -154,5 +156,46 @@
   "blender_instance_id": "placement45",
   "best_edits": [],
   "stop_reason": "stall",
-  "start_v": 1.1478583647156158
+  "start_v": 1.1478583647156158,
+  "start_state": {
+    "objects": {
+      "blue_couch": {
+        "location": [
+          -1.82253,
+          1.036965,
+          0.49324
+        ]
+      },
+      "red_couch": {
+        "location": [
+          0.4163,
+          1.33517,
+          0.789324
+        ]
+      },
+      "yellow_couch": {
+        "location": [
+          -0.28651,
+          -1.63873,
+          0.39324
+        ]
+      },
+      "blue_pillow": {
+        "location": [
+          1.21218,
+          1.0372,
+          1.042606
+        ]
+      },
+      "white_pillow": {
+        "location": [
+          1.14637,
+          0.923878,
+          -0.255071
+        ]
+      }
+    },
+    "lights": {},
+    "shape_keys": {}
+  }
 }

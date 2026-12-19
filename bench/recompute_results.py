@@ -12,6 +12,7 @@ Usage: .venv/bin/python -m bench.recompute_results bench/results
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -30,6 +31,19 @@ from bench.goal_parser import parse_goal_script  # noqa: E402
 from bench.param_error import improvement_ratio, param_errors  # noqa: E402
 
 
+AMENDED_FORMULA = "amendment-1"
+PRE_AMENDMENT_FORMULA = "pre-amendment"
+
+
+def _errors_for(goal_state, start_state, edits, task_family):
+    final_state = apply_edits_to_state(start_state, edits)
+    start_errors = param_errors(goal_state, start_state)
+    final_errors = param_errors(goal_state, final_state)
+    start_summary = param_error_summary(start_errors, task_family)
+    final_summary = param_error_summary(final_errors, task_family)
+    return start_errors, final_errors, start_summary, final_summary
+
+
 def recompute_record(record: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """Return an updated copy of one instance record, or None if not possible."""
     source = record.get("source") or {}
@@ -38,32 +52,61 @@ def recompute_record(record: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     if not instance_dir or best_edits is None:
         return None
     directory = Path(instance_dir)
-    if not (directory / "start.py").is_file() or not (directory / "goal.py").is_file():
+    if not (directory / "goal.py").is_file():
         return None
-    start_state = parse_goal_script((directory / "start.py").read_text(encoding="utf-8"))
+    start_state = record.get("start_state")
+    if not isinstance(start_state, dict):
+        start_path = directory / "start.py"
+        if not start_path.is_file():
+            return None
+        start_state = parse_goal_script(start_path.read_text(encoding="utf-8"))
     goal_state = parse_goal_script((directory / "goal.py").read_text(encoding="utf-8"))
-    final_state = apply_edits_to_state(start_state, best_edits)
     task_family = record.get("task_family") or "placement"
-    start_errors = param_errors(goal_state, start_state)
-    final_errors = param_errors(goal_state, final_state)
-    updated = dict(record)
-    updated["param_errors"] = {
-        "start": param_error_summary(start_errors, task_family),
-        "final": param_error_summary(final_errors, task_family),
-    }
-    updated["improvement_ratio"] = improvement_ratio(
-        updated["param_errors"]["start"]["total"], updated["param_errors"]["final"]["total"]
+    start_errors, final_errors, start_summary, final_summary = _errors_for(
+        goal_state, start_state, best_edits, task_family
     )
+    start_total = start_summary["total"]
+    if not start_errors.is_valid or start_errors.missing or not math.isfinite(start_total):
+        return None  # never publish a ratio from an invalid start state
+    updated = dict(record)
+    updated["start_state"] = start_state
+    updated["param_errors"] = {"start": start_summary, "final": final_summary}
+    updated["improvement_ratio"] = improvement_ratio(start_total, final_summary["total"])
     updated["success"] = bool(final_errors.is_valid and updated["improvement_ratio"] < 1.0)
     system = record.get("system")
-    per_system = dict(record.get("per_system") or {})
-    if system in per_system:
-        row = dict(per_system[system])
-        row["improvement_ratio"] = updated["improvement_ratio"]
-        row["success"] = updated["success"]
-        row["final_param_error"] = updated["param_errors"]["final"]["total"]
-        row["best_edits"] = list(best_edits)
-        per_system[system] = row
+    per_system: Dict[str, Any] = {}
+    for name, row in (record.get("per_system") or {}).items():
+        row = dict(row)
+        if name == system:
+            row_edits = list(best_edits)
+            row_ratio = updated["improvement_ratio"]
+            row_success = updated["success"]
+            row_final = final_summary["total"]
+        elif row.get("best_edits") is not None:
+            row_edits = list(row["best_edits"])
+            r_start, r_final, r_start_sum, r_final_sum = _errors_for(
+                goal_state, start_state, row_edits, task_family
+            )
+            if not r_start.is_valid or r_start.missing or not math.isfinite(r_start_sum["total"]):
+                row["metric_formula"] = PRE_AMENDMENT_FORMULA
+                per_system[name] = row
+                continue
+            row_ratio = improvement_ratio(r_start_sum["total"], r_final_sum["total"])
+            row_success = bool(r_final.is_valid and row_ratio < 1.0)
+            row_final = r_final_sum["total"]
+        else:
+            # No edits saved (pre-amendment merge): never leave old-formula
+            # numbers unlabelled next to amended ones.
+            row["metric_formula"] = PRE_AMENDMENT_FORMULA
+            per_system[name] = row
+            continue
+        row["improvement_ratio"] = row_ratio
+        row["success"] = row_success
+        row["final_param_error"] = row_final
+        row["best_edits"] = row_edits
+        row["metric_formula"] = AMENDED_FORMULA
+        per_system[name] = row
+    if per_system:
         updated["per_system"] = per_system
     return updated
 

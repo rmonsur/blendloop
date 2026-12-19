@@ -296,7 +296,8 @@
           "energy": 52.93281250000001,
           "op": "set_light"
         }
-      ]
+      ],
+      "metric_formula": "amendment-1"
     },
     "S2a": {
       "b1_photometric": null,
@@ -304,7 +305,8 @@
       "improvement_ratio": 0.634872371705495,
       "success": true,
       "est_usd_total": 0.012715088999999999,
-      "final_param_error": 95.63226044247205
+      "final_param_error": 95.63226044247205,
+      "metric_formula": "pre-amendment"
     }
   },
   "race": null,
@@ -330,5 +332,27 @@
     }
   ],
   "stop_reason": "stall",
-  "start_v": 1.378562418916013
+  "start_v": 1.378562418916013,
+  "start_state": {
+    "objects": {},
+    "lights": {
+      "wall light": {
+        "energy": 30.0,
+        "color": [
+          0.88,
+          0.66,
+          0.35
+        ]
+      },
+      "top light": {
+        "energy": 0.0,
+        "color": [
+          0.76,
+          0.78,
+          0.94
+        ]
+      }
+    },
+    "shape_keys": {}
+  }
 }

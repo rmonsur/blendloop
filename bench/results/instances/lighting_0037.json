@@ -218,7 +218,8 @@
           "energy": 152.83125,
           "op": "set_light"
         }
-      ]
+      ],
+      "metric_formula": "amendment-1"
     },
     "S2a": {
       "b1_photometric": null,
@@ -226,7 +227,8 @@
       "improvement_ratio": 2.496672471197438,
       "success": false,
       "est_usd_total": 0.012822206,
-      "final_param_error": 500.373678655589
+      "final_param_error": 500.373678655589,
+      "metric_formula": "pre-amendment"
     }
   },
   "race": null,
@@ -252,5 +254,27 @@
     }
   ],
   "stop_reason": "stall",
-  "start_v": 1.3746256525665461
+  "start_v": 1.3746256525665461,
+  "start_state": {
+    "objects": {},
+    "lights": {
+      "corner lamp": {
+        "energy": 0.0,
+        "color": [
+          0.9,
+          1.0,
+          0.45
+        ]
+      },
+      "floor light": {
+        "energy": 100.0,
+        "color": [
+          0.8,
+          0.8,
+          0.45
+        ]
+      }
+    },
+    "shape_keys": {}
+  }
 }

@@ -209,7 +209,8 @@
           ],
           "op": "set_transform"
         }
-      ]
+      ],
+      "metric_formula": "amendment-1"
     },
     "S2a": {
       "b1_photometric": null,
@@ -217,7 +218,8 @@
       "improvement_ratio": 0.06910864974073745,
       "success": true,
       "est_usd_total": 0.037972403999999994,
-      "final_param_error": 0.07071067811865475
+      "final_param_error": 0.07071067811865475,
+      "metric_formula": "pre-amendment"
     }
   },
   "race": null,
@@ -242,5 +244,25 @@
     }
   ],
   "stop_reason": "stall",
-  "start_v": 1.4105231730142642
+  "start_v": 1.4105231730142642,
+  "start_state": {
+    "objects": {
+      "Basket": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "Soccer Ball": {
+        "location": [
+          0.38,
+          -0.95,
+          0.0
+        ]
+      }
+    },
+    "lights": {},
+    "shape_keys": {}
+  }
 }

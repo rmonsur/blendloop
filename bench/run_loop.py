@@ -232,6 +232,7 @@ def _collect_output(
         race=race,
     )
     record["blender_instance_id"] = blender_id
+    record["start_state"] = start_state
     record["best_edits"] = [copy.deepcopy(dict(edit)) for edit in result.best_edits]
     record["stop_reason"] = result.stop_reason
     record["start_v"] = result.start_v

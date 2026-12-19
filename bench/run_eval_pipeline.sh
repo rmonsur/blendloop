@@ -72,13 +72,16 @@ fi
 export BLENDLOOP_REASONING_EFFORT="${BLENDLOOP_REASONING_EFFORT:-low}"
 export MPLBACKEND=Agg
 
+FORCE_SYSTEMS="${FORCE_SYSTEMS:-}"
 run_system() {
   local system="$1"
-  log "system $system start"
+  local force_flag=""
+  case ",$FORCE_SYSTEMS," in *",$system,"*) force_flag="--force" ;; esac
+  log "system $system start${force_flag:+ (force)}"
   "$BLENDER" -b --factory-startup --disable-autoexec --python-exit-code 1 --python "$REPO_ROOT/bench/run_loop.py" -- \
     --system "$system" --instances "@$INSTANCES_FILE" \
     --results-dir "$RESULTS_DIR" --bench-data "$CLONE_DIR/bench_data" \
-    --budget "$BUDGET" > "$LOG_DIR/$system.log" 2>&1
+    --budget "$BUDGET" $force_flag > "$LOG_DIR/$system.log" 2>&1
   local code=$?
   log "system $system exit=$code"
   if [ "$code" -eq 2 ]; then

@@ -218,7 +218,8 @@
             0.45
           ]
         }
-      ]
+      ],
+      "metric_formula": "amendment-1"
     },
     "S2a": {
       "b1_photometric": null,
@@ -226,7 +227,8 @@
       "improvement_ratio": 1.0432426092630842,
       "success": false,
       "est_usd_total": 0.034772544,
-      "final_param_error": 2400.3236068096708
+      "final_param_error": 2400.3236068096708,
+      "metric_formula": "pre-amendment"
     }
   },
   "race": null,
@@ -252,5 +254,27 @@
     }
   ],
   "stop_reason": "stall",
-  "start_v": 1.324054054058093
+  "start_v": 1.324054054058093,
+  "start_state": {
+    "objects": {},
+    "lights": {
+      "corner lamp": {
+        "energy": 500.0,
+        "color": [
+          1.0,
+          0.0,
+          0.5
+        ]
+      },
+      "floor light": {
+        "energy": 1000.0,
+        "color": [
+          0.8,
+          0.8,
+          0.45
+        ]
+      }
+    },
+    "shape_keys": {}
+  }
 }

@@ -257,7 +257,8 @@
           "light": "top_area",
           "energy": 290.12656250000003
         }
-      ]
+      ],
+      "metric_formula": "amendment-1"
     },
     "S2a": {
       "b1_photometric": null,
@@ -265,7 +266,8 @@
       "improvement_ratio": 2.999800019998,
       "success": false,
       "est_usd_total": 0.018355803999999996,
-      "final_param_error": 3000100.0
+      "final_param_error": 3000100.0,
+      "metric_formula": "pre-amendment"
     }
   },
   "race": null,
@@ -291,5 +293,89 @@
     }
   ],
   "stop_reason": "stall",
-  "start_v": 1.174743828679774
+  "start_v": 1.174743828679774,
+  "start_state": {
+    "objects": {},
+    "lights": {
+      "top_area": {
+        "energy": 0.0,
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "location": [
+          0.0,
+          0.0,
+          8.0
+        ]
+      },
+      "side_area_1": {
+        "energy": 0.0,
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "location": [
+          0.0,
+          -5.0,
+          3.0
+        ]
+      },
+      "side_area_2": {
+        "energy": 0.0,
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "location": [
+          0.0,
+          5.0,
+          3.0
+        ]
+      },
+      "top_point": {
+        "energy": 400.0,
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "location": [
+          0.0,
+          0.0,
+          8.0
+        ]
+      },
+      "side_point_1": {
+        "energy": 0.0,
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "location": [
+          0.0,
+          -5.0,
+          3.0
+        ]
+      },
+      "side_point_2": {
+        "energy": 0.0,
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "location": [
+          0.0,
+          5.0,
+          3.0
+        ]
+      }
+    },
+    "shape_keys": {}
+  }
 }

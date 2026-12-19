@@ -310,7 +310,8 @@
             0
           ]
         }
-      ]
+      ],
+      "metric_formula": "amendment-1"
     },
     "S2a": {
       "b1_photometric": null,
@@ -318,7 +319,8 @@
       "improvement_ratio": 1.0,
       "success": false,
       "est_usd_total": 0.03889424700000001,
-      "final_param_error": 6.785889525852738
+      "final_param_error": 6.785889525852738,
+      "metric_formula": "pre-amendment"
     }
   },
   "race": null,
@@ -352,5 +354,46 @@
     }
   ],
   "stop_reason": "stall",
-  "start_v": 1.1537479451170907
+  "start_v": 1.1537479451170907,
+  "start_state": {
+    "objects": {
+      "blue_couch": {
+        "location": [
+          -1.02253,
+          1.036965,
+          0.49324
+        ]
+      },
+      "red_couch": {
+        "location": [
+          1.4163,
+          1.33517,
+          0.189324
+        ]
+      },
+      "yellow_couch": {
+        "location": [
+          -0.8651,
+          -1.63873,
+          0.29324
+        ]
+      },
+      "blue_pillow": {
+        "location": [
+          2.81218,
+          -0.80372,
+          -0.7542606
+        ]
+      },
+      "white_pillow": {
+        "location": [
+          1.14637,
+          0.923878,
+          -0.555071
+        ]
+      }
+    },
+    "lights": {},
+    "shape_keys": {}
+  }
 }

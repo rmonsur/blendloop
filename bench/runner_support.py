@@ -110,7 +110,26 @@ def plan_instance_write(
     except (OSError, ValueError):
         return "write", record
     if existing.get("system") == system:
-        return ("write" if force else "skip"), record
+        if not force:
+            return "skip", existing
+        # Refresh the headline and this system's own per_system row while
+        # keeping every other system's ablation row and the race block.
+        result = dict(record)
+        result["per_system"] = merge_system_record(existing, record)["per_system"]
+        existing_race = existing.get("race")
+        if existing_race:
+            if record.get("race") and system in RACE_SYSTEMS:
+                result["race"] = build_race_block(
+                    system,
+                    record["race"][system]["model"],
+                    record["race"]["budget_s"],
+                    record["race"][system]["rounds"],
+                    record["race"][system]["series"],
+                    existing=existing_race,
+                )
+            else:
+                result["race"] = copy.deepcopy(existing_race)
+        return "write", result
     # A different system owns the headline: --force refreshes this system's
     # ablation row instead of demoting the existing headline record.
     merged = merge_system_record(existing, record)

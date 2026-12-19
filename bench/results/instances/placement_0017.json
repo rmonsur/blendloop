@@ -176,7 +176,8 @@
           ],
           "object": "Book"
         }
-      ]
+      ],
+      "metric_formula": "amendment-1"
     },
     "S2a": {
       "b1_photometric": null,
@@ -184,7 +185,8 @@
       "improvement_ratio": 2.4725565081725827,
       "success": false,
       "est_usd_total": 0.036387333,
-      "final_param_error": 2.398794001057198
+      "final_param_error": 2.398794001057198,
+      "metric_formula": "pre-amendment"
     }
   },
   "race": null,
@@ -214,5 +216,25 @@
     }
   ],
   "stop_reason": "stall",
-  "start_v": 1.2137737433263032
+  "start_v": 1.2137737433263032,
+  "start_state": {
+    "objects": {
+      "Book": {
+        "location": [
+          -0.198962,
+          -0.124508,
+          0.01
+        ]
+      },
+      "Rack": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "lights": {},
+    "shape_keys": {}
+  }
 }

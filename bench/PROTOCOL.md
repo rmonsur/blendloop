@@ -231,3 +231,10 @@ tables. The pre-amendment S2a numbers are retained here for transparency.
 `deepseek-v4p1-flash-1214-ultrafast` (Nexus `auto` routing), so S2 results
 are effectively Ultra-fast-speed results; the clean standard-vs-ultrafast
 comparison remains S3 vs S4.
+
+**Machine-readable tagging.** In `bench/results/instances/*.json`, ablation rows
+recomputed under the amended formula carry `metric_formula: "amendment-1"` (with
+their `best_edits` kept for future recomputation); rows from the pre-amendment
+run that lacked saved edits carry `metric_formula: "pre-amendment"` until the
+S2a re-run replaces them. Normalized `start_state` is persisted in each record
+so future recomputations do not depend on re-parsing `start.py`.
