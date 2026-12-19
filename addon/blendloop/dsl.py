@@ -2,7 +2,12 @@
 
 Public seam:
     validate(candidate_json, scene_index, scope) -> ValidationResult
-    apply_edits(edits, ctx) -> ApplyResult
+    validate_with_retry(raw_text, scene_index, scope, retry_fn) -> (candidates, invalid_count)
+    apply_edits(edits, ctx, scope=None) -> ApplyResult
+
+apply_edits re-derives a SceneIndex from ctx (real bbox, shape-key bounds,
+material sockets, lights), enforces the caller's Scope, and rolls back on any
+mid-apply failure so the scene is never left partially mutated.
 
 Pure stdlib, Python 3.10+ compatible, no bpy import. Scene facts arrive through
 SceneIndex; application goes through an injected ctx mirroring bpy attributes:

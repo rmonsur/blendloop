@@ -95,7 +95,17 @@ def _shape_keys(obj: Any) -> Tuple[ShapeKeyState, ...]:
     )
 
 
-def _materials(obj: Any) -> Dict[str, Dict[str, Tuple[str, ...]]]:
+def _socket_arity(input_socket: Any) -> int:
+    value = getattr(input_socket, "default_value", 0.0)
+    if isinstance(value, (int, float)):
+        return 1
+    try:
+        return len(value)
+    except TypeError:
+        return 1
+
+
+def _materials(obj: Any) -> Dict[str, Dict[str, Dict[str, int]]]:
     data = getattr(obj, "data", None)
     result = {}
     for material in getattr(data, "materials", ()) or ():
@@ -105,7 +115,7 @@ def _materials(obj: Any) -> Dict[str, Dict[str, Tuple[str, ...]]]:
         node_tree = getattr(material, "node_tree", None)
         if node_tree is not None:
             for node in node_tree.nodes:
-                nodes[node.name] = tuple(inp.name for inp in node.inputs)
+                nodes[node.name] = {inp.name: _socket_arity(inp) for inp in node.inputs}
         result[material.name] = nodes
     return result
 

@@ -30,7 +30,10 @@ def _deg(radians):
 
 
 def make_scene():
-    bsdf = FakeNode("Principled BSDF", inputs=[FakeInput("Base Color"), FakeInput("Roughness")])
+    bsdf = FakeNode(
+        "Principled BSDF",
+        inputs=[FakeInput("Base Color", (0.8, 0.8, 0.8, 1.0)), FakeInput("Roughness", 0.5)],
+    )
     glaze = FakeMaterial("Glaze", FakeNodeTree([bsdf]))
     rig = FakeObject(
         "Rig",
@@ -80,7 +83,7 @@ def test_snapshot_serialization_includes_all_spec_fields():
     assert chair["dimensions"] == pytest.approx([0.5, 0.5, 1.0])
     assert chair["parent"] == "Rig"
     assert chair["shape_keys"] == [{"name": "Smile", "value": 0.3, "min": -0.5, "max": 1.5}]
-    assert chair["materials"]["Glaze"]["Principled BSDF"] == ["Base Color", "Roughness"]
+    assert chair["materials"]["Glaze"]["Principled BSDF"] == {"Base Color": 4, "Roughness": 1}
 
     light = next(l for l in data["lights"] if l["name"] == "KeyLight")
     assert light["type"] == "AREA"
@@ -180,7 +183,7 @@ def test_scene_index_from_snapshot_feeds_dsl_validate():
     assert set(index.objects) == {"Rig", "Chair"}
     assert index.lights == ("KeyLight",)
     assert index.shape_keys["Chair"]["Smile"] == (-0.5, 1.5)
-    assert "Base Color" in index.materials["Chair"]["Glaze"]["Principled BSDF"]
+    assert index.materials["Chair"]["Glaze"]["Principled BSDF"]["Base Color"] == 4
     result = dsl.validate(
         {"edits": [{"op": "set_shape_key", "object": "Chair", "key": "Smile", "value": 0.2}]},
         index,

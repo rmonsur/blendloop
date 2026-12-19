@@ -19,6 +19,8 @@ from fakes import (
     FakeObject,
     FakeShapeKeyBlock,
     FakeShapeKeys,
+    box_corners,
+    translation_matrix,
 )
 
 # Worked example from the master spec (section 5.2), source of truth.
@@ -61,7 +63,7 @@ def make_scene_index():
         materials={
             "Vase": {
                 "Glaze": {
-                    "Principled BSDF": ("Base Color", "Roughness", "Metallic"),
+                    "Principled BSDF": {"Base Color": 4, "Roughness": 1, "Metallic": 1, "Color Factor": 1},
                 }
             }
         },
@@ -297,15 +299,30 @@ def make_ctx():
             FakeInput("Base Color", (0.8, 0.8, 0.8, 1.0)),
             FakeInput("Roughness", 0.5),
             FakeInput("Metallic", 0.0),
+            FakeInput("Color Factor", 0.5),
         ],
     )
     glaze = FakeMaterial("Glaze", FakeNodeTree([bsdf]))
-    chair = FakeObject("Chair", location=(0.0, 0.0, 0.0), rotation_euler=(0.0, 0.0, 0.0))
+    chair = FakeObject(
+        "Chair",
+        location=(0.0, 0.0, 0.0),
+        rotation_euler=(0.0, 0.0, 0.0),
+        bound_box=box_corners(1.0, 1.0, 1.0),
+        matrix_world=translation_matrix(0.0, 0.0, 0.0),
+    )
     face = FakeObject(
         "Face",
         data=FakeMeshData(shape_keys=FakeShapeKeys([FakeShapeKeyBlock("Smile", 0.0, 0.0, 1.0)])),
+        bound_box=box_corners(1.0, 1.0, 1.0),
+        matrix_world=translation_matrix(0.0, 0.0, 0.0),
     )
-    vase = FakeObject("Vase", data=FakeMeshData(materials=[glaze]))
+    # Vase spans the scene bbox (-2,-2,0)..(2,2,3), matching make_scene_index().
+    vase = FakeObject(
+        "Vase",
+        data=FakeMeshData(materials=[glaze]),
+        bound_box=box_corners(4.0, 4.0, 3.0),
+        matrix_world=translation_matrix(0.0, 0.0, 1.5),
+    )
     key_light = FakeObject(
         "KeyLight",
         type="LIGHT",
@@ -491,3 +508,109 @@ def test_no_retry_fn_returns_valid_candidates_and_invalid_count():
     assert invalid_count == 1
     assert len(candidates) == 1
     assert candidates[0][0]["object"] == "Chair"
+
+
+def test_apply_edits_enforces_caller_scope():
+    ctx = make_ctx()
+    before = _snapshot_ctx(ctx)
+    result = dsl.apply_edits(SPEC_CANDIDATE["edits"], ctx, make_scope(placement=False))
+    assert result.ok is False
+    assert any("scope_disabled: placement" in e for e in result.errors), result.errors
+    assert _snapshot_ctx(ctx) == before
+    locked = dsl.apply_edits(SPEC_CANDIDATE["edits"], ctx, make_scope(locked_objects=("Chair",)))
+    assert locked.ok is False
+    assert any("locked_object: Chair" in e for e in locked.errors), locked.errors
+    assert _snapshot_ctx(ctx) == before
+
+
+def test_apply_edits_enforces_scene_bbox_from_ctx():
+    ctx = make_ctx()
+    before = _snapshot_ctx(ctx)
+    # ctx bbox is (-2,-2,0)..(2,2,3); +50% margin -> x,y in [-4,4], z in [-1.5,4.5]
+    result = dsl.apply_edits(
+        [{"op": "set_transform", "object": "Chair", "location": [50.0, 0.0, 0.0]}], ctx
+    )
+    assert result.ok is False
+    assert any("out_of_bounds" in e for e in result.errors), result.errors
+    assert _snapshot_ctx(ctx) == before
+
+
+def _material_set(input_name, value):
+    return {
+        "edits": [
+            {
+                "op": "set_material_input",
+                "object": "Vase",
+                "material": "Glaze",
+                "node": "Principled BSDF",
+                "input": input_name,
+                "value": value,
+            }
+        ]
+    }
+
+
+def test_material_input_scalar_socket_accepts_scalar():
+    result = dsl.validate(_material_set("Roughness", 0.3), make_scene_index(), make_scope())
+    assert result.ok is True, result.errors
+
+
+@pytest.mark.parametrize(
+    "input_name,value,code",
+    [
+        ("Base Color", 0.5, "schema"),  # scalar for a 4-component vector socket
+        ("Base Color", [0.2, 0.3, 0.8], "schema"),  # wrong length (3 vs 4)
+        ("Base Color", [0.2, 0.3, 0.8, 1.0, 0.5], "schema"),  # too long
+        ("Roughness", [0.3], "schema"),  # vector for a scalar socket
+        ("Color Factor", 1.5, "out_of_bounds"),  # scalar color socket still bounded
+        ("Color Factor", -0.1, "out_of_bounds"),
+    ],
+)
+def test_material_input_socket_arity_and_type_enforced(input_name, value, code):
+    result = dsl.validate(_material_set(input_name, value), make_scene_index(), make_scope())
+    assert result.ok is False
+    assert any(code in e for e in result.errors), result.errors
+
+
+def test_material_input_scalar_color_socket_in_range_accepted():
+    result = dsl.validate(_material_set("Color Factor", 0.5), make_scene_index(), make_scope())
+    assert result.ok is True, result.errors
+
+
+class _ExplodingInput:
+    """Mirrors a node input whose default_value setter fails mid-apply."""
+
+    def __init__(self, name):
+        self.name = name
+
+    @property
+    def default_value(self):
+        return (1.0, 1.0, 1.0, 1.0)
+
+    @default_value.setter
+    def default_value(self, value):
+        raise RuntimeError("boom")
+
+
+def test_apply_edits_rolls_back_on_mid_apply_failure():
+    ctx = make_ctx()
+    vase = ctx.objects["Vase"]
+    bsdf = vase.data.materials["Glaze"].node_tree.nodes["Principled BSDF"]
+    bsdf.inputs.add(_ExplodingInput("Explode"))
+    before_chair = tuple(ctx.objects["Chair"].location)
+    edits = [
+        {"op": "set_transform", "object": "Chair", "location": [1.0, 2.0, 3.0]},
+        {
+            "op": "set_material_input",
+            "object": "Vase",
+            "material": "Glaze",
+            "node": "Principled BSDF",
+            "input": "Explode",
+            "value": [0.1, 0.1, 0.1, 1.0],
+        },
+    ]
+    result = dsl.apply_edits(edits, ctx)
+    assert result.ok is False
+    assert result.applied == 0
+    assert any("apply_failed" in e for e in result.errors), result.errors
+    assert tuple(ctx.objects["Chair"].location) == before_chair

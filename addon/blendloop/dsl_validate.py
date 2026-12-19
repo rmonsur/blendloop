@@ -140,26 +140,46 @@ def _validate_material_input(edit: Mapping[str, Any], index: SceneIndex, scope: 
     if name in scope.locked_objects:
         errors.append("locked_object: %s" % name)
     nodes = index.materials.get(name, {}).get(material)
+    arity = None
     if nodes is None:
         errors.append("unknown_material: %s.%s" % (name, material))
     elif node not in nodes:
         errors.append("unknown_node: %s.%s" % (material, node))
     elif input_name not in nodes[node]:
         errors.append("unknown_input: %s.%s" % (node, input_name))
+    else:
+        arity = int(nodes[node][input_name])
     value = edit.get("value")
     label = "%s.%s.%s" % (name, material, input_name)
-    if is_number(value):
-        if not _finite(value):
+    is_color = "color" in input_name.lower()
+    if arity == 1:
+        if not is_number(value):
+            errors.append("schema: %s expects a single number" % label)
+        elif not _finite(value):
             errors.append("non_finite: %s" % label)
-    elif isinstance(value, (list, tuple)) and 1 <= len(value) <= MAX_MATERIAL_VALUE_LEN:
-        if not all(is_number(v) for v in value):
-            errors.append("schema: %s value must be numeric" % label)
+        elif is_color and not COLOR_MIN <= value <= COLOR_MAX:
+            errors.append("out_of_bounds: %s" % label)
+    elif arity is not None and arity > 1:
+        if not isinstance(value, (list, tuple)) or len(value) != arity:
+            errors.append("schema: %s expects %d numbers" % (label, arity))
+        elif not all(is_number(v) for v in value):
+            errors.append("schema: %s expects %d numbers" % (label, arity))
         elif not all(_finite(v) for v in value):
             errors.append("non_finite: %s" % label)
-        elif "color" in input_name.lower() and not all(COLOR_MIN <= v <= COLOR_MAX for v in value):
+        elif is_color and not all(COLOR_MIN <= v <= COLOR_MAX for v in value):
             errors.append("out_of_bounds: %s" % label)
     else:
-        errors.append("schema: %s value must be a number or list of numbers" % label)
+        # Unknown target already reported; still reject malformed value shapes.
+        if is_number(value):
+            if not _finite(value):
+                errors.append("non_finite: %s" % label)
+        elif isinstance(value, (list, tuple)) and 1 <= len(value) <= MAX_MATERIAL_VALUE_LEN:
+            if not all(is_number(v) for v in value):
+                errors.append("schema: %s value must be numeric" % label)
+            elif not all(_finite(v) for v in value):
+                errors.append("non_finite: %s" % label)
+        else:
+            errors.append("schema: %s value must be a number or list of numbers" % label)
     return errors
 
 

@@ -37,7 +37,7 @@ class ObjectState:
     dimensions: Tuple[float, float, float]
     parent: Optional[str]
     shape_keys: Tuple[ShapeKeyState, ...]
-    materials: Dict[str, Dict[str, Tuple[str, ...]]]
+    materials: Dict[str, Dict[str, Dict[str, int]]]
     bbox_world_corners: Tuple[Tuple[float, float, float], ...]
     bbox_world_min: Tuple[float, float, float]
     bbox_world_max: Tuple[float, float, float]
@@ -77,7 +77,7 @@ class SceneSnapshot:
                         for key in obj.shape_keys
                     ],
                     "materials": {
-                        mat: {node: list(inputs) for node, inputs in nodes.items()}
+                        mat: {node: dict(inputs) for node, inputs in nodes.items()}
                         for mat, nodes in obj.materials.items()
                     },
                     "bbox_world_corners": [list(corner) for corner in obj.bbox_world_corners],

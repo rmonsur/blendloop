@@ -35,7 +35,7 @@ class SceneIndex:
     objects: Tuple[str, ...]
     lights: Tuple[str, ...]
     shape_keys: Dict[str, Dict[str, Tuple[float, float]]] = field(default_factory=dict)
-    materials: Dict[str, Dict[str, Dict[str, Tuple[str, ...]]]] = field(default_factory=dict)
+    materials: Dict[str, Dict[str, Dict[str, Dict[str, int]]]] = field(default_factory=dict)
     bbox_min: Tuple[float, float, float] = (-1.0, -1.0, -1.0)
     bbox_max: Tuple[float, float, float] = (1.0, 1.0, 1.0)
 
@@ -47,7 +47,10 @@ class SceneIndex:
         }
         materials = {
             obj: {
-                mat: {node: tuple(inputs) for node, inputs in nodes.items()}
+                mat: {
+                    node: {name: int(arity) for name, arity in inputs.items()}
+                    for node, inputs in nodes.items()
+                }
                 for mat, nodes in mats.items()
             }
             for obj, mats in dict(data.get("materials", {})).items()
