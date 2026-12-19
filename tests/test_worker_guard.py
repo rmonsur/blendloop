@@ -93,3 +93,11 @@ def test_hmac_proof_binds_token_and_challenge():
     assert worker_guard.hmac_proof("token-a", "challenge-2") != proof_a
     assert worker_guard.hmac_proof("token-b", "challenge-1") != proof_a
     assert worker_guard.CONN_MAX_LIFETIME_S > 0
+
+
+def test_server_and_client_proofs_are_domain_separated():
+    server = worker_guard.server_proof("token-a", "challenge-1")
+    client = worker_guard.client_proof("token-a", "challenge-1")
+    assert server != client
+    assert server == worker_guard.hmac_proof("token-a", "server|challenge-1")
+    assert client == worker_guard.hmac_proof("token-a", "client|challenge-1")

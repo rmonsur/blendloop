@@ -35,11 +35,25 @@ def tokens_match(expected, provided):
     return hmac.compare_digest(expected, provided)
 
 
-def hmac_proof(token, challenge):
-    """Hex HMAC-SHA256(token, challenge) used for the daemon identity handshake."""
+SERVER_PROOF_PREFIX = "server|"
+CLIENT_PROOF_PREFIX = "client|"
+
+
+def hmac_proof(token, message):
+    """Hex HMAC-SHA256(token, message)."""
     return hmac.new(
-        str(token).encode("utf-8"), str(challenge).encode("utf-8"), hashlib.sha256
+        str(token).encode("utf-8"), str(message).encode("utf-8"), hashlib.sha256
     ).hexdigest()
+
+
+def server_proof(token, challenge):
+    """Daemon identity proof: domain-separated so it cannot be reflected by a client."""
+    return hmac_proof(token, SERVER_PROOF_PREFIX + str(challenge))
+
+
+def client_proof(token, challenge):
+    """Client credential: domain-separated from the server's greeting proof."""
+    return hmac_proof(token, CLIENT_PROOF_PREFIX + str(challenge))
 
 
 def validate_out_prefix(prefix, root):

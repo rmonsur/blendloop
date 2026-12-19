@@ -202,9 +202,9 @@ def _auth(sock, token, nonce, expected_pid):
     assert greeting["event"] == "challenge"
     assert "nonce" not in greeting and "pid" not in greeting
     assert worker_guard.tokens_match(
-        worker_guard.hmac_proof(token, greeting["challenge"]), greeting.get("proof")
+        worker_guard.server_proof(token, greeting["challenge"]), greeting.get("proof")
     ), "server proof of identity failed"
-    proof = worker_guard.hmac_proof(token, greeting["challenge"])
+    proof = worker_guard.client_proof(token, greeting["challenge"])
     ping = _rpc(reader, writer, {"id": 0, "method": "ping", "params": {}, "proof": proof})
     assert ping["ok"] is True, ping
     assert ping["result"]["pid"] == expected_pid
@@ -507,3 +507,21 @@ def test_pool_reconnects_transparently_after_idle_close(tmp_path):
         assert len(starts) == 1, "pool must reconnect, not respawn the worker"
     finally:
         pool.shutdown()
+
+
+def test_daemon_rejects_reflected_server_proof_as_client_credential(tmp_path):
+    proc, port, _out_dir = _spawn_fake(tmp_path)
+    try:
+        sock = socket.create_connection(("127.0.0.1", port), timeout=5.0)
+        sock.settimeout(5.0)
+        reader = sock.makefile("r", encoding="utf-8", newline="\n")
+        writer = sock.makefile("w", encoding="utf-8", newline="\n")
+        greeting = _read_greeting(reader)
+        reflected = _rpc(
+            reader, writer, {"id": 1, "method": "ping", "params": {}, "proof": greeting["proof"]}
+        )
+        assert reflected["ok"] is False and "unauthorized" in reflected["error"]
+        sock.close()
+    finally:
+        proc.terminate()
+        proc.wait(timeout=5)

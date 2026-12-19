@@ -11,7 +11,7 @@ import threading
 import time
 from typing import Any, Dict, Optional
 
-from .worker_guard import hmac_proof, tokens_match
+from .worker_guard import client_proof, server_proof, tokens_match
 
 SHUTDOWN_GRACE_S = 5.0
 CONNECT_RETRY_S = 0.05
@@ -81,18 +81,18 @@ class WorkerSlot:
                 time.sleep(CONNECT_RETRY_S)
                 continue
             challenge = greeting.get("challenge")
-            server_proof = greeting.get("proof")
+            greeting_proof = greeting.get("proof")
             if (
                 greeting.get("event") != "challenge"
                 or not isinstance(challenge, str)
-                or not tokens_match(hmac_proof(self.token, challenge), server_proof)
+                or not tokens_match(server_proof(self.token, challenge), greeting_proof)
             ):
                 self.close()
                 raise WorkerError(
                     "worker %d identity handshake failed on port %d (possible port hijack)"
                     % (self.index, self.port)
                 )
-            proof = hmac_proof(self.token, challenge)
+            proof = client_proof(self.token, challenge)
             try:
                 pong = self.request("ping", {}, proof=proof)
             except WorkerError as exc:

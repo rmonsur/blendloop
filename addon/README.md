@@ -92,14 +92,16 @@ and nonce. No secret is ever placed in the process environment or in the
 **Handshake (per connection):** the daemon proves identity first by sending
 
 ```json
-{"event": "challenge", "challenge": "<random hex>", "proof": "<HMAC_SHA256(token, challenge) hex>"}
+{"event": "challenge", "challenge": "<random hex>", "proof": "<HMAC_SHA256(token, 'server|' + challenge) hex>"}
 ```
 
 The pre-auth greeting carries no `pid` or `nonce`: the client verifies the
 server's `proof` (only the real daemon knows the token) and rejects on
 mismatch. The first request on the connection must carry the client's own
-`"proof": HMAC_SHA256(token, challenge)` (hex) instead of the raw token; the
-daemon verifies with `hmac.compare_digest`. A missing/wrong proof returns
+`"proof": HMAC_SHA256(token, 'client|' + challenge)` (hex) instead of the raw
+token; the daemon verifies with `hmac.compare_digest`. Server and client proofs
+use different domain prefixes, so reflecting the greeting proof back as a
+credential is rejected. A missing/wrong proof returns
 `{"ok": false, "error": "unauthorized"}` and closes the connection. Once
 authenticated, later requests on that connection need no proof. The post-auth
 `ping` result carries `pid` + `nonce`, which the client checks against the

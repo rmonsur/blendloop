@@ -65,7 +65,8 @@ from blendloop.worker_guard import (  # noqa: E402
     IDLE_TIMEOUT_S,
     MAX_REQUEST_BYTES,
     PARTIAL_READ_TIMEOUT_S,
-    hmac_proof,
+    client_proof,
+    server_proof,
     tokens_match,
 )
 from blendloop.worker_render import SceneRenderer  # noqa: E402
@@ -151,11 +152,11 @@ class WorkerDaemon:
         greeting = {
             "event": "challenge",
             "challenge": challenge,
-            "proof": hmac_proof(self.token, challenge),
+            "proof": server_proof(self.token, challenge),
         }
         if not self._send(conn, greeting):
             return
-        expected_proof = hmac_proof(self.token, challenge)
+        expected_proof = client_proof(self.token, challenge)
         authenticated = False
         deadline = time.time() + CONN_MAX_LIFETIME_S
         buffer = b""

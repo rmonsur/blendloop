@@ -152,11 +152,11 @@ class FakeDaemon:
         greeting = {
             "event": "challenge",
             "challenge": challenge,
-            "proof": worker_guard.hmac_proof(self.token, challenge),
+            "proof": worker_guard.server_proof(self.token, challenge),
         }
         if not self._send(conn, greeting):
             return
-        expected_proof = worker_guard.hmac_proof(self.token, challenge)
+        expected_proof = worker_guard.client_proof(self.token, challenge)
         authenticated = False
         deadline = time.time() + self.max_lifetime
         buffer = b""
