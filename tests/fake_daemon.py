@@ -26,6 +26,7 @@ from blendloop import worker_guard  # noqa: E402
 
 RENDER_DELAY_ENV = "FAKE_RENDER_DELAY"
 MAX_LIFETIME_ENV = "FAKE_MAX_LIFETIME_S"
+IDLE_TIMEOUT_ENV = "FAKE_IDLE_TIMEOUT_S"
 
 
 def log_line(log_path, entry):
@@ -45,6 +46,9 @@ class FakeDaemon:
         self.render_delay = float(os.environ.get(RENDER_DELAY_ENV, "0"))
         self.max_lifetime = float(
             os.environ.get(MAX_LIFETIME_ENV, str(worker_guard.CONN_MAX_LIFETIME_S))
+        )
+        self.idle_timeout = float(
+            os.environ.get(IDLE_TIMEOUT_ENV, str(worker_guard.IDLE_TIMEOUT_S))
         )
         self.state = {"edits": []}
         self.stop = False
@@ -147,9 +151,8 @@ class FakeDaemon:
         challenge = secrets.token_hex(16)
         greeting = {
             "event": "challenge",
-            "pid": os.getpid(),
-            "nonce": self.nonce,
             "challenge": challenge,
+            "proof": worker_guard.hmac_proof(self.token, challenge),
         }
         if not self._send(conn, greeting):
             return
@@ -159,7 +162,10 @@ class FakeDaemon:
         buffer = b""
         last_data = time.time()
         while not self.stop:
-            if time.time() > deadline:
+            now = time.time()
+            if not authenticated and now > deadline:
+                return
+            if authenticated and not buffer and now - last_data > self.idle_timeout:
                 return
             try:
                 chunk = conn.recv(65536)
@@ -194,7 +200,7 @@ class FakeDaemon:
                 response, should_exit = self.handle(request)
                 if not self._send(conn, response) or should_exit:
                     return
-                deadline = time.time() + self.max_lifetime
+                last_data = time.time()
 
     def run(self):
         self.server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)

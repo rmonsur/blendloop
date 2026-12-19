@@ -92,16 +92,18 @@ and nonce. No secret is ever placed in the process environment or in the
 **Handshake (per connection):** the daemon proves identity first by sending
 
 ```json
-{"event": "challenge", "pid": 1234, "nonce": "<worker nonce>", "challenge": "<random hex>"}
+{"event": "challenge", "challenge": "<random hex>", "proof": "<HMAC_SHA256(token, challenge) hex>"}
 ```
 
-The client checks `pid` against the spawned child and `nonce` against its own
-copy (port-hijack TOCTOU guard). The first request on the connection must carry
+The pre-auth greeting carries no `pid` or `nonce`: the client verifies the
+server's `proof` (only the real daemon knows the token) and rejects on
+mismatch. The first request on the connection must carry the client's own
 `"proof": HMAC_SHA256(token, challenge)` (hex) instead of the raw token; the
 daemon verifies with `hmac.compare_digest`. A missing/wrong proof returns
 `{"ok": false, "error": "unauthorized"}` and closes the connection. Once
-authenticated, later requests on that connection need no proof. `ping` also
-returns `pid` + `nonce`, which the client re-checks.
+authenticated, later requests on that connection need no proof. The post-auth
+`ping` result carries `pid` + `nonce`, which the client checks against the
+spawned child and its own copy (port-hijack TOCTOU guard).
 
 Request: `{"id": <int|str>, "method": "<name>", "params": {...}, "proof": "<hex>"?}` (one line).
 Response: `{"id": <id>, "ok": true, "result": {...}}` or
@@ -139,11 +141,14 @@ Security guards (`worker_guard.py`, shared by daemon and fake daemon):
 - Request lines are capped at 1 MiB (`request_too_large` + close); malformed
   JSON returns `invalid_json` and non-object requests `invalid_request` without
   killing the daemon; exceptions in one connection never terminate the daemon.
-- Every connection has an absolute lifetime deadline
-  (`CONN_MAX_LIFETIME_S = 30 s`, refreshed only when a request completes) that
-  is checked on every poll regardless of received bytes, so a slowloris peer
-  dripping one byte at a time is still closed; a partial line also times out
-  after 15 s without new data. The pool reconnects/reshards on respawn as before.
+- Unauthenticated connections have an absolute lifetime deadline
+  (`CONN_MAX_LIFETIME_S = 30 s`) checked on every poll regardless of received
+  bytes, so a slowloris peer dripping one byte at a time is still closed; a
+  partial line also times out after 15 s without new data. Authenticated
+  connections instead use a long idle timeout (`IDLE_TIMEOUT_S = 300 s`); if a
+  daemon closes an idle socket, `WorkerSlot.request()` transparently
+  reconnects (fresh handshake) and resends the request, so warm workers are not
+  respawned.
 
 `tests/fake_daemon.py` implements the same hardened protocol for socket tests
 without Blender (test-only `{"op": "crash"}` and `{"op": "sleep", "seconds": N}`

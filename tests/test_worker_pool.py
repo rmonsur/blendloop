@@ -16,7 +16,7 @@ FAKE_DAEMON = Path(__file__).with_name("fake_daemon.py")
 VALID_EDITS = [{"op": "set_transform", "object": "Chair", "location": [1.0, 2.0, 3.0]}]
 
 
-def make_factory(log_path=None, render_delay=0.0, pids=None, secret_mutator=None, secrets_seen=None):
+def make_factory(log_path=None, render_delay=0.0, pids=None, secret_mutator=None, secrets_seen=None, extra_env=None):
     def factory(index, port, secret_file):
         if secrets_seen is not None:
             with open(secret_file, "r", encoding="utf-8") as handle:
@@ -32,6 +32,8 @@ def make_factory(log_path=None, render_delay=0.0, pids=None, secret_mutator=None
             cmd += ["--log", str(log_path)]
         child_env = dict(os.environ)
         child_env["FAKE_RENDER_DELAY"] = str(render_delay)
+        if extra_env:
+            child_env.update(extra_env)
         proc = subprocess.Popen(cmd, env=child_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if pids is not None:
             pids.append(proc)
@@ -198,12 +200,15 @@ def _auth(sock, token, nonce, expected_pid):
     writer = sock.makefile("w", encoding="utf-8", newline="\n")
     greeting = _read_greeting(reader)
     assert greeting["event"] == "challenge"
-    assert greeting["pid"] == expected_pid
-    assert greeting["nonce"] == nonce
+    assert "nonce" not in greeting and "pid" not in greeting
+    assert worker_guard.tokens_match(
+        worker_guard.hmac_proof(token, greeting["challenge"]), greeting.get("proof")
+    ), "server proof of identity failed"
     proof = worker_guard.hmac_proof(token, greeting["challenge"])
     ping = _rpc(reader, writer, {"id": 0, "method": "ping", "params": {}, "proof": proof})
     assert ping["ok"] is True, ping
     assert ping["result"]["pid"] == expected_pid
+    assert ping["result"]["nonce"] == nonce
     return reader, writer
 
 
@@ -468,3 +473,37 @@ def test_pool_uses_per_worker_secrets_and_rejects_hijacked_nonce(tmp_path):
     assert len(procs) == 1
     procs[0].wait(timeout=5)
     assert procs[0].poll() is not None
+
+
+def test_daemon_keeps_authenticated_idle_connection_past_max_lifetime(tmp_path):
+    proc, port, _out_dir = _spawn_fake(
+        tmp_path, extra_env={"FAKE_MAX_LIFETIME_S": "0.5", "FAKE_IDLE_TIMEOUT_S": "2.0"}
+    )
+    sock = None
+    try:
+        sock = socket.create_connection(("127.0.0.1", port), timeout=5.0)
+        sock.settimeout(5.0)
+        reader, writer = _auth(sock, "secret-token", "nonce-1", proc.pid)
+        time.sleep(0.8)  # past the unauthenticated lifetime cap
+        ping = _rpc(reader, writer, {"id": 11, "method": "ping", "params": {}})
+        assert ping["ok"] is True, "authenticated idle connection must survive past the pre-auth deadline"
+    finally:
+        if sock is not None:
+            sock.close()
+        proc.terminate()
+        proc.wait(timeout=5)
+
+
+def test_pool_reconnects_transparently_after_idle_close(tmp_path):
+    log_path = tmp_path / "daemon.log"
+    factory = make_factory(log_path=log_path, extra_env={"FAKE_IDLE_TIMEOUT_S": "0.3"})
+    pool = worker_pool.WorkerPool.spawn(1, process_factory=factory, work_dir=str(tmp_path / "out"))
+    try:
+        assert pool.submit(VALID_EDITS).ok is True
+        time.sleep(0.7)  # daemon closes the idle connection
+        result = pool.submit(VALID_EDITS)
+        assert result.ok is True
+        starts = [e for e in read_log(log_path) if e.get("started")]
+        assert len(starts) == 1, "pool must reconnect, not respawn the worker"
+    finally:
+        pool.shutdown()

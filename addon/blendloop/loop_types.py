@@ -62,6 +62,7 @@ class LoopResult:
     system: str
     beam_v: Tuple[float, ...]
     prefix_hash: str
+    filmstrip: Tuple[Tuple[Dict[str, Any], ...], ...] = ()
 
     def to_instance_fields(self) -> Dict[str, Any]:
         """Loop-owned part of the site's per-instance JSON (rounds + final)."""

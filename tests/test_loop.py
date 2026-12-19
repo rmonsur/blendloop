@@ -351,3 +351,24 @@ def test_state_file_written_per_round_for_resume(tmp_path):
     assert len(state["rounds"]) == 2
     assert state["best_v"] == pytest.approx(result.best_v)
     assert state["best_edits"] == [dict(e) for e in result.best_edits]
+
+
+def test_filmstrip_records_round_candidates_with_best_flag():
+    responses = [
+        {"candidates": [cand(0.5), cand(0.7), cand(0.2), cand(0.6)], "telemetry": make_telemetry()},
+    ]
+    harness = Harness(responses)
+    result = loop.run_loop(
+        harness.deps,
+        loop.LoopConfig(wall_clock_budget_s=600.0, max_rounds=1, polish_enabled=False),
+    )
+    assert len(result.filmstrip) == 1
+    round_candidates = result.filmstrip[0]
+    assert len(round_candidates) == 4
+    assert [c["v_score"] for c in round_candidates] == pytest.approx([0.25, 0.09, 0.64, 0.16])
+    best = [c for c in round_candidates if c["is_best"]]
+    assert len(best) == 1
+    assert best[0]["v_score"] == pytest.approx(0.09)
+    assert best[0]["rgb_path"].startswith("renders/")
+    assert best[0]["heatmap_rgb"] is not None
+    assert best[0]["edits"][0]["location"][0] == pytest.approx(0.7)

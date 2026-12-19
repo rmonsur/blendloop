@@ -9,7 +9,9 @@ keeps the values in memory only. It binds 127.0.0.1 only.
 
 Handshake (per connection): the daemon first sends
     {"event": "challenge", "pid": int, "nonce": str, "challenge": str}
-The client checks pid + nonce (port-hijack guard) and answers the first
+The greeting carries only the challenge and the server's proof
+HMAC_SHA256(token, challenge) (the client verifies it, so only the real daemon
+passes); pid + nonce are returned in the ping result after authentication. The client answers the first
 request with "proof": HMAC_SHA256(token, challenge) (never the raw token).
 A wrong/missing proof returns {"ok": false, "error": "unauthorized"} and closes
 the connection; subsequent requests on that connection are authenticated.
@@ -31,9 +33,10 @@ Methods:
 
 Guards: out_prefix must resolve inside out_dir (no traversal/globs);
 width/height clamped to 16..2048, samples to 1..1024; request lines capped at
-1 MiB; malformed JSON never kills the daemon; every connection has an absolute
-lifetime deadline (CONN_MAX_LIFETIME_S, refreshed only by a completed request)
-so slowloris peers are closed even if they drip bytes.
+1 MiB; malformed JSON never kills the daemon; unauthenticated connections have
+an absolute lifetime deadline (CONN_MAX_LIFETIME_S) so slowloris peers are
+closed even if they drip bytes; authenticated connections use a long idle
+timeout (IDLE_TIMEOUT_S) and the pool reconnects transparently if one closes.
 Per-candidate cycle: reset -> apply -> render. Renders are RGB PNG + float32
 (H, W) Z-depth .npy (row 0 = top, background ~1e10, foreground metres).
 """
@@ -59,6 +62,7 @@ from blendloop.daemon_baseline import capture_baseline, restore_baseline  # noqa
 from blendloop.worker_guard import (  # noqa: E402
     CONNECTION_POLL_S,
     CONN_MAX_LIFETIME_S,
+    IDLE_TIMEOUT_S,
     MAX_REQUEST_BYTES,
     PARTIAL_READ_TIMEOUT_S,
     hmac_proof,
@@ -146,9 +150,8 @@ class WorkerDaemon:
         challenge = secrets.token_hex(16)
         greeting = {
             "event": "challenge",
-            "pid": os.getpid(),
-            "nonce": self.nonce,
             "challenge": challenge,
+            "proof": hmac_proof(self.token, challenge),
         }
         if not self._send(conn, greeting):
             return
@@ -158,7 +161,10 @@ class WorkerDaemon:
         buffer = b""
         last_data = time.time()
         while not self.stop:
-            if time.time() > deadline:
+            now = time.time()
+            if not authenticated and now > deadline:
+                return
+            if authenticated and not buffer and now - last_data > IDLE_TIMEOUT_S:
                 return
             try:
                 chunk = conn.recv(65536)
@@ -193,7 +199,7 @@ class WorkerDaemon:
                 response, should_exit = self.handle(request)
                 if not self._send(conn, response) or should_exit:
                     return
-                deadline = time.time() + CONN_MAX_LIFETIME_S
+                last_data = time.time()
 
     def serve(self):
         self.server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)

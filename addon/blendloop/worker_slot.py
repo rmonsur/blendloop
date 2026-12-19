@@ -15,6 +15,7 @@ from .worker_guard import hmac_proof, tokens_match
 
 SHUTDOWN_GRACE_S = 5.0
 CONNECT_RETRY_S = 0.05
+RECONNECT_TIMEOUT_S = 5.0
 
 
 class WorkerError(RuntimeError):
@@ -48,7 +49,7 @@ class WorkerSlot:
         self.sock = None
         self.buffer = b""
         self._ids = itertools.count(1)
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
 
     def is_alive(self) -> bool:
         return self.proc is not None and self.proc.poll() is None
@@ -79,13 +80,19 @@ class WorkerSlot:
                 self.close()
                 time.sleep(CONNECT_RETRY_S)
                 continue
-            if greeting.get("event") != "challenge" or not self._identity_ok(greeting):
+            challenge = greeting.get("challenge")
+            server_proof = greeting.get("proof")
+            if (
+                greeting.get("event") != "challenge"
+                or not isinstance(challenge, str)
+                or not tokens_match(hmac_proof(self.token, challenge), server_proof)
+            ):
                 self.close()
                 raise WorkerError(
                     "worker %d identity handshake failed on port %d (possible port hijack)"
                     % (self.index, self.port)
                 )
-            proof = hmac_proof(self.token, greeting.get("challenge"))
+            proof = hmac_proof(self.token, challenge)
             try:
                 pong = self.request("ping", {}, proof=proof)
             except WorkerError as exc:
@@ -110,6 +117,19 @@ class WorkerSlot:
         line, self.buffer = self.buffer.split(b"\n", 1)
         return line
 
+    def _exchange(self, data: bytes, method: str) -> bytes:
+        try:
+            self.sock.sendall(data)
+            return self._read_line()
+        except socket.timeout as exc:
+            self.close()
+            raise WorkerTimeoutError(
+                "worker %d timed out after %.1fs on %s" % (self.index, self.timeout, method)
+            ) from exc
+        except OSError as exc:
+            self.close()
+            raise WorkerError("worker %d socket error on %s: %s" % (self.index, method, exc)) from exc
+
     def request(
         self, method: str, params: Optional[Dict[str, Any]] = None, proof: Optional[str] = None
     ) -> Dict[str, Any]:
@@ -123,16 +143,13 @@ class WorkerSlot:
             if self.sock is None:
                 raise WorkerError("worker %d is not connected" % self.index)
             try:
-                self.sock.sendall(data)
-                line = self._read_line()
-            except socket.timeout as exc:
-                self.close()
-                raise WorkerTimeoutError(
-                    "worker %d timed out after %.1fs on %s" % (self.index, self.timeout, method)
-                ) from exc
-            except OSError as exc:
-                self.close()
-                raise WorkerError("worker %d socket error on %s: %s" % (self.index, method, exc)) from exc
+                line = self._exchange(data, method)
+            except WorkerError as exc:
+                if isinstance(exc, WorkerTimeoutError):
+                    raise
+                # Dead socket (for example an idle-closed connection): reconnect once and resend.
+                self.connect(RECONNECT_TIMEOUT_S)
+                line = self._exchange(data, method)
         try:
             response = json.loads(line.decode("utf-8"))
         except ValueError as exc:

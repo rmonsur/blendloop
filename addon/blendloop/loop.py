@@ -182,6 +182,7 @@ def run_loop(deps: LoopDeps, config: Any = None) -> LoopResult:
     start_render = leader.rgb_path
     beam = [leader]
     rounds: List[Dict[str, Any]] = []
+    filmstrip_rounds: List[Tuple[Dict[str, Any], ...]] = []
     tail: List[Dict[str, Any]] = []
     history: List[Dict[str, Any]] = []
     stall_count = 0
@@ -237,6 +238,22 @@ def run_loop(deps: LoopDeps, config: Any = None) -> LoopResult:
                 polish_ms, v_before_polish, v_after_polish = _polish_leader(
                     deps, cfg, beam, render_cache
                 )
+            best_key = _edits_key(beam[0].edits)
+            filmstrip_rounds.append(
+                tuple(
+                    {
+                        "edits": [copy.deepcopy(dict(edit)) for edit in entry.edits],
+                        "v_score": float(entry.v),
+                        "rgb_path": entry.rgb_path,
+                        "rationale": entry.rationale,
+                        "is_best": _edits_key(entry.edits) == best_key,
+                        "heatmap_rgb": entry.heatmap_rgb,
+                    }
+                    for entry in scored
+                )
+            )
+        else:
+            filmstrip_rounds.append(())
         round_best = beam[0]
         rounds.append(
             _build_round_record(
@@ -294,4 +311,5 @@ def run_loop(deps: LoopDeps, config: Any = None) -> LoopResult:
         system=cfg.system,
         beam_v=tuple(float(entry.v) for entry in beam),
         prefix_hash=str(deps.prefix.get("system_hash", "")),
+        filmstrip=tuple(filmstrip_rounds),
     )
