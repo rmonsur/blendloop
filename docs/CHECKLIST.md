@@ -76,14 +76,15 @@ Skill references: `.claude/skills/tdd/SKILL.md`, `.claude/skills/codebase-design
   - [ ] daemon protocol doc comment: request/response schema (used by Agent 3 mock + bench)
 - [ ] Live check inside Blender 5.3: spawn pool on a temp scene, render 256x256, restore baseline (manual/integration, record ms)
 
-### Agent 3 - Site skeleton (mock data, in `site/`)
-- [ ] `build_site.py` + `templates/`: dark-mode, zero-login, zero-build-deps static output
-- [ ] curtain wipe slider component (3-layer: start -> final -> ground truth) on mock PNGs
-- [ ] round-by-round scrub bar (candidate render, heatmap, DSL JSON, model/tok-s/cache pill)
-- [ ] Standard vs Ultra-fast split-screen race + error-vs-seconds curve (mock series)
-- [ ] summary/ablation table (B1-B8, H1-H4) + honest misses gallery tab from mock JSON
-- [ ] mock `site/mock_results/*.json` shaped exactly like `bench/results` schema -> AGENTS 1/2 consume same shape (coordinate via checklist seam table; schema fields listed in `site/README.md`)
-- [ ] test: `build_site.py` on mock JSON produces `dist/index.html` + assets; all internal links resolve offline
+### Agent 3 - Site skeleton (mock data, in `site/`) — DONE (commits df1479b..deeaef5)
+- [x] `build_site.py` + `templates/`: dark-mode, zero-login, zero-build-deps static output
+- [x] curtain wipe slider component (3-layer: start -> final -> ground truth) on mock PNGs
+- [x] round-by-round scrub bar (candidate render, heatmap, DSL JSON, model/tok-s/cache pill)
+- [x] Standard vs Ultra-fast split-screen race + error-vs-seconds curve (mock series)
+- [x] summary/ablation table (B1-B8, H1-H4) + honest misses gallery tab from mock JSON
+- [x] mock `site/mock_results/*.json` shaped exactly like `bench/results` schema -> AGENTS 1/2 consume same shape (contract: `site/README.md`)
+- [x] test: `build_site.py` on mock JSON produces `dist/index.html` + assets; all internal links resolve offline (16 passed)
+- Note: results images live in `results/assets/` (root .gitignore ignores any `renders/` dir at any depth)
 
 ## Phase 2 - Integration (Dec 19 21:00-01:00 UTC)
 
