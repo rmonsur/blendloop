@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
 from . import dsl, prompt_builder
+from .fireworks_client import cache_hit_pct
 from .loop_types import MAX_RETRY_ERROR_CHARS, MAX_VALIDATION_ERRORS, LoopConfig, LoopDeps
 
 
@@ -46,8 +47,7 @@ def _merge_telemetry(first: Dict[str, Any], second: Dict[str, Any]) -> Dict[str,
     for key in ("prompt_tokens", "cached_tokens", "completion_tokens"):
         merged[key] = int(first.get(key, 0) or 0) + int(second.get(key, 0) or 0)
     merged["est_usd"] = float(first.get("est_usd", 0.0) or 0.0) + float(second.get("est_usd", 0.0) or 0.0)
-    prompt = merged["prompt_tokens"]
-    merged["cache_hit_pct"] = (100.0 * merged["cached_tokens"] / prompt) if prompt else 0.0
+    merged["cache_hit_pct"] = cache_hit_pct(merged["cached_tokens"], merged["prompt_tokens"])
     merged["invalid_json_count"] = int(first.get("invalid_json_count", 0) or 0) + int(
         second.get("invalid_json_count", 0) or 0
     )
@@ -165,13 +165,6 @@ def propose_and_validate(deps: LoopDeps, tail: List[Dict[str, Any]], cfg: LoopCo
     telemetry2_invalid = int(telemetry2.get("invalid_json_count", 0) or 0)
     merged = _merge_telemetry(telemetry, telemetry2)
     return valid2, merged, invalid2 + telemetry2_invalid
-
-
-def render_candidates(deps: LoopDeps, edits_list: List[Tuple[Dict[str, Any], ...]]) -> List[Any]:
-    payload = [list(edits) for edits in edits_list]
-    if deps.render_many is not None:
-        return list(deps.render_many(payload))
-    return [deps.render(edits) for edits in payload]
 
 
 def image_uri(deps: LoopDeps, path: Optional[str]) -> str:

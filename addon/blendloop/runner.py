@@ -1,9 +1,9 @@
 """Glue between the live Blender scene and the engine modules (lazy bpy).
 
-Used by panel.py's Run operator and by the headless smoke test:
-    run_loop_in_scene(scene, settings, api_key=..., ...) -> state dict
-    apply_edits_to_scene(edits, scope) -> dsl.ApplyResult
-    capture_current_render(scene, path) -> path
+prepare_run() does the bpy-touching setup on the main thread (scene snapshot,
+scope from selection, reference validation/resize, static prompt prefix, temp
+.blend copy). execute_run() is thread-safe (no bpy) and runs the worker pool +
+loop, streaming rounds via on_round. run_loop_in_scene() combines both.
 """
 
 import os
@@ -93,8 +93,7 @@ def _build_scope_from_selection(settings, snapshot):
     )
 
 
-def _build_proposer(settings, api_key, transport=None):
-    model = str(getattr(settings, "model", fireworks_client.MODEL_AUTO) or fireworks_client.MODEL_AUTO)
+def _build_proposer(model, api_key, transport=None):
     active_transport = transport or fireworks_client.make_urllib_transport()
 
     def propose(prefix_arg, tail_arg):
@@ -110,20 +109,8 @@ def _build_proposer(settings, api_key, transport=None):
     return propose
 
 
-def run_loop_in_scene(
-    scene,
-    settings,
-    api_key=None,
-    task_text=None,
-    proposer=None,
-    transport=None,
-    work_dir=None,
-    max_rounds=None,
-    wall_clock_budget_s=None,
-    polish_enabled=None,
-    confirmed_reference_paths=None,
-):
-    """Run the full BlendLoop loop against the live scene; returns a state dict."""
+def prepare_run(scene, settings, task_text=None, work_dir=None, confirmed_reference_paths=None):
+    """Main-thread setup: snapshot, scope, reference, prompt prefix, temp .blend."""
     import bpy
 
     work_dir = work_dir or tempfile.mkdtemp(prefix="blendloop_run_")
@@ -146,7 +133,6 @@ def run_loop_in_scene(
         str(getattr(settings, "reference_image", "") or ""), confirmed
     )
     reference_rgb = load_reference_rgb(reference_path, size=RENDER_SIZE)
-    reference_frame = verifier.Frame(rgb=reference_rgb)
     system_text, system_hash = prompt_builder.load_system_prompt()
     constraint = str(getattr(settings, "constraint", "") or "").strip()
     prompt_task = task_text or (constraint if constraint else None)
@@ -159,10 +145,49 @@ def run_loop_in_scene(
     )
     scene_copy = os.path.join(work_dir, SCENE_COPY_NAME)
     bpy.ops.wm.save_as_mainfile(filepath=scene_copy, copy=True)
-    render_options = _render_options(scope)
+    budget = float(
+        getattr(settings, "budget_seconds", DEFAULT_WALL_CLOCK_BUDGET_S)
+        or DEFAULT_WALL_CLOCK_BUDGET_S
+    )
+    return {
+        "work_dir": work_dir,
+        "scene_copy": scene_copy,
+        "blender_bin": bpy.app.binary_path or "blender",
+        "snapshot": snapshot,
+        "scene_index": scene_index,
+        "scope": scope,
+        "bboxes": in_scope_boxes,
+        "reference_rgb": reference_rgb,
+        "reference_frame": verifier.Frame(rgb=reference_rgb),
+        "prefix": prefix,
+        "system_hash": system_hash,
+        "budget": budget,
+        "polish": bool(getattr(settings, "micro_polish", True)),
+        "model": str(getattr(settings, "model", fireworks_client.MODEL_AUTO) or fireworks_client.MODEL_AUTO),
+        "system": str(getattr(settings, "system", "S2b") or "S2b"),
+        "render_options": _render_options(scope),
+    }
+
+
+def execute_run(
+    prepared,
+    api_key=None,
+    proposer=None,
+    transport=None,
+    max_rounds=None,
+    wall_clock_budget_s=None,
+    polish_enabled=None,
+    on_round=None,
+    should_stop=None,
+):
+    """Thread-safe run (no bpy): spawn workers, run the loop, shut down."""
+    work_dir = prepared["work_dir"]
+    scope = prepared["scope"]
+    boxes = prepared["bboxes"]
+    render_options = prepared["render_options"]
     pool = worker_pool.WorkerPool.spawn(
-        scene_path=scene_copy,
-        blender_bin=bpy.app.binary_path or "blender",
+        scene_path=prepared["scene_copy"],
+        blender_bin=prepared["blender_bin"],
         work_dir=os.path.join(work_dir, RENDER_DIR_NAME),
     )
     try:
@@ -177,53 +202,86 @@ def run_loop_in_scene(
             return [_Outcome(item.rgb_path, item.depth_path, item.render_ms) for item in results]
 
         def verify(outcome, reference):
-            frame = read_frame(outcome.rgb_path, outcome.depth_path)
-            return verifier.score(frame, reference, boxes=in_scope_boxes)
+            return verifier.score(read_frame(outcome.rgb_path, outcome.depth_path), reference, boxes=boxes)
 
-        active_proposer = proposer or _build_proposer(settings, api_key, transport=transport)
+        active_proposer = proposer or _build_proposer(prepared["model"], api_key, transport=transport)
         deps = loop.LoopDeps(
-            prefix=prefix,
-            reference=reference_frame,
+            prefix=prepared["prefix"],
+            reference=prepared["reference_frame"],
             propose=active_proposer,
             render=render,
             verify=verify,
-            scene_index=scene_index,
+            scene_index=prepared["scene_index"],
             scope=dsl.Scope.from_dict(scope),
             render_many=render_many,
             image_uri=prompt_builder.image_file_data_uri,
             save_heatmap=lambda heatmap, label: save_heatmap_png(
                 heatmap, os.path.join(work_dir, "heat_%d.png" % label)
             ),
+            on_round=on_round,
+            should_stop=should_stop,
             clock=time.monotonic,
         )
         budget = (
-            float(wall_clock_budget_s)
-            if wall_clock_budget_s is not None
-            else float(getattr(settings, "budget_seconds", DEFAULT_WALL_CLOCK_BUDGET_S) or DEFAULT_WALL_CLOCK_BUDGET_S)
+            float(wall_clock_budget_s) if wall_clock_budget_s is not None else prepared["budget"]
         )
-        polish = (
-            bool(getattr(settings, "micro_polish", True))
-            if polish_enabled is None
-            else bool(polish_enabled)
+        polish = prepared["polish"] if polish_enabled is None else bool(polish_enabled)
+        result = loop.run_loop(
+            deps,
+            loop.LoopConfig(
+                wall_clock_budget_s=budget,
+                max_rounds=max_rounds,
+                polish_enabled=polish,
+                system=prepared["system"],
+            ),
         )
-        config = loop.LoopConfig(
-            wall_clock_budget_s=budget,
-            max_rounds=max_rounds,
-            polish_enabled=polish,
-            system=str(getattr(settings, "system", "S2b") or "S2b"),
-        )
-        result = loop.run_loop(deps, config)
     finally:
         pool.shutdown()
     return {
         "result": result,
-        "snapshot": snapshot,
-        "scene_index": scene_index,
+        "snapshot": prepared["snapshot"],
+        "scene_index": prepared["scene_index"],
         "scope": scope,
-        "bboxes": in_scope_boxes,
-        "reference_rgb": reference_rgb,
+        "bboxes": boxes,
+        "reference_rgb": prepared["reference_rgb"],
         "work_dir": work_dir,
-        "system_hash": system_hash,
+        "system_hash": prepared["system_hash"],
         "budget_seconds": budget,
         "polish_enabled": polish,
     }
+
+
+def run_loop_in_scene(
+    scene,
+    settings,
+    api_key=None,
+    task_text=None,
+    proposer=None,
+    transport=None,
+    work_dir=None,
+    max_rounds=None,
+    wall_clock_budget_s=None,
+    polish_enabled=None,
+    confirmed_reference_paths=None,
+    on_round=None,
+    should_stop=None,
+):
+    """Synchronous convenience wrapper (used by headless bench/smoke tests)."""
+    prepared = prepare_run(
+        scene,
+        settings,
+        task_text=task_text,
+        work_dir=work_dir,
+        confirmed_reference_paths=confirmed_reference_paths,
+    )
+    return execute_run(
+        prepared,
+        api_key=api_key,
+        proposer=proposer,
+        transport=transport,
+        max_rounds=max_rounds,
+        wall_clock_budget_s=wall_clock_budget_s,
+        polish_enabled=polish_enabled,
+        on_round=on_round,
+        should_stop=should_stop,
+    )

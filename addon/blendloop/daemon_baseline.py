@@ -46,16 +46,20 @@ def capture_baseline(bpy):
         for block in _shape_key_blocks(obj):
             shape_keys[(obj.name, block.name)] = float(block.value)
     material_inputs = {}
+    skipped_sockets = []
     for key, socket in _iter_material_sockets(bpy):
+        if not hasattr(socket, "default_value"):
+            continue  # shader/vector sockets without a restorable value
         try:
             material_inputs[key] = _socket_value(socket)
-        except (AttributeError, TypeError, ValueError):
-            continue
+        except (TypeError, ValueError) as exc:
+            skipped_sockets.append("%s: %s" % (".".join(key), exc))
     return {
         "objects": objects,
         "lights": lights,
         "shape_keys": shape_keys,
         "material_inputs": material_inputs,
+        "skipped_material_sockets": tuple(skipped_sockets),
     }
 
 

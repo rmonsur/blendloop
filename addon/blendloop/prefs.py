@@ -1,10 +1,9 @@
 """Add-on preferences: Fireworks API key + defaults (key never in .blend or logs)."""
 
 import bpy
-from bpy.props import BoolProperty, EnumProperty, StringProperty
+from bpy.props import StringProperty
 
 from . import fireworks_client
-from .ui_helpers import BUDGET_OPTIONS, DEFAULT_BUDGET_SECONDS
 
 ADDON_ID = __package__ or "blendloop"
 
@@ -23,19 +22,10 @@ class BlendLoopPreferences(bpy.types.AddonPreferences):
         description="Nexus model id (default 'auto' routes to open-weight models only)",
         default=fireworks_client.MODEL_AUTO,
     )
-    default_budget_seconds: EnumProperty(
-        name="Default Budget",
-        items=[(str(seconds), "%d s" % seconds, "") for seconds in BUDGET_OPTIONS],
-        default=str(DEFAULT_BUDGET_SECONDS),
-    )
-    default_micro_polish: BoolProperty(name="Stage-2 Micro-Polish by default", default=True)
-
     def draw(self, context):
         layout = self.layout
         layout.prop(self, "api_key")
         layout.prop(self, "model")
-        layout.prop(self, "default_budget_seconds")
-        layout.prop(self, "default_micro_polish")
 
 
 def get_preferences(context=None):

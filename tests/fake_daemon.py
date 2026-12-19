@@ -168,7 +168,7 @@ class FakeDaemon:
             if authenticated and not buffer and now - last_data > self.idle_timeout:
                 return
             try:
-                chunk = conn.recv(65536)
+                chunk = conn.recv(worker_guard.RECV_CHUNK_BYTES)
             except socket.timeout:
                 if buffer and time.time() - last_data > worker_guard.PARTIAL_READ_TIMEOUT_S:
                     self._send(conn, {"id": None, "ok": False, "error": "request_timeout"})

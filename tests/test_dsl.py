@@ -613,6 +613,7 @@ def test_apply_edits_rolls_back_on_mid_apply_failure():
     assert result.ok is False
     assert result.applied == 0
     assert any("apply_failed" in e for e in result.errors), result.errors
+    assert any("rollback_failed" in e for e in result.errors), result.errors
     assert tuple(ctx.objects["Chair"].location) == before_chair
 
 

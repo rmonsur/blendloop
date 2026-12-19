@@ -21,7 +21,7 @@ verifier.quadrant_errors.
 
 from typing import Any, Dict, Optional, Sequence, Tuple
 
-from .dsl_types import SceneIndex
+from .dsl_types import SceneIndex, socket_arity, world_corners
 from .projection import project_bboxes
 from .scene_types import (
     DEFAULT_BBOX_HALF_EXTENT,
@@ -58,26 +58,6 @@ def _rotation_euler_deg(values: Any) -> Tuple[float, float, float]:
     return (x * RAD_TO_DEG, y * RAD_TO_DEG, z * RAD_TO_DEG)
 
 
-def _matvec(matrix: Any, point: Sequence[float]) -> Tuple[float, float, float]:
-    x, y, z = point
-    return (
-        float(matrix[0][0] * x + matrix[0][1] * y + matrix[0][2] * z + matrix[0][3]),
-        float(matrix[1][0] * x + matrix[1][1] * y + matrix[1][2] * z + matrix[1][3]),
-        float(matrix[2][0] * x + matrix[2][1] * y + matrix[2][2] * z + matrix[2][3]),
-    )
-
-
-def _world_corners(obj: Any) -> Tuple[Tuple[float, float, float], ...]:
-    local = getattr(obj, "bound_box", None)
-    if not local:
-        local = [(0.0, 0.0, 0.0)]
-    matrix = getattr(obj, "matrix_world", None)
-    if matrix is None:
-        loc = _vec3(obj.location)
-        return tuple((p[0] + loc[0], p[1] + loc[1], p[2] + loc[2]) for p in local)
-    return tuple(_matvec(matrix, point) for point in local)
-
-
 def _shape_keys(obj: Any) -> Tuple[ShapeKeyState, ...]:
     data = getattr(obj, "data", None)
     shape_keys = getattr(data, "shape_keys", None)
@@ -95,16 +75,6 @@ def _shape_keys(obj: Any) -> Tuple[ShapeKeyState, ...]:
     )
 
 
-def _socket_arity(input_socket: Any) -> int:
-    value = getattr(input_socket, "default_value", 0.0)
-    if isinstance(value, (int, float)):
-        return 1
-    try:
-        return len(value)
-    except TypeError:
-        return 1
-
-
 def _materials(obj: Any) -> Dict[str, Dict[str, Dict[str, int]]]:
     data = getattr(obj, "data", None)
     result = {}
@@ -115,7 +85,7 @@ def _materials(obj: Any) -> Dict[str, Dict[str, Dict[str, int]]]:
         node_tree = getattr(material, "node_tree", None)
         if node_tree is not None:
             for node in node_tree.nodes:
-                nodes[node.name] = {inp.name: _socket_arity(inp) for inp in node.inputs}
+                nodes[node.name] = {inp.name: socket_arity(inp) for inp in node.inputs}
         result[material.name] = nodes
     return result
 
@@ -137,7 +107,7 @@ def _extract_light(obj: Any) -> LightState:
 
 
 def _extract_object(obj: Any) -> ObjectState:
-    corners = _world_corners(obj)
+    corners = tuple(world_corners(obj))
     xs = [c[0] for c in corners]
     ys = [c[1] for c in corners]
     zs = [c[2] for c in corners]

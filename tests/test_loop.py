@@ -528,3 +528,38 @@ def test_no_second_retry_when_client_already_retried():
     )
     assert len(harness.propose_calls) == 1
     assert result.rounds[0]["invalid_json_count"] == 2
+
+
+def test_on_round_callback_streams_each_round():
+    seen = []
+    responses = [
+        {"candidates": [cand(0.7), cand(0.5)], "telemetry": make_telemetry()},
+        {"candidates": [cand(0.9), cand(0.8)], "telemetry": make_telemetry()},
+    ]
+    harness = Harness(responses)
+    deps = dataclasses.replace(
+        harness.deps,
+        on_round=lambda record, entries: seen.append((record["round_idx"], record["v_score"], len(entries))),
+    )
+    result = loop.run_loop(deps, loop.LoopConfig(wall_clock_budget_s=600.0, max_rounds=2, polish_enabled=False))
+    assert len(seen) == 2
+    assert seen[0][0] == 0 and seen[0][1] == pytest.approx(0.09) and seen[0][2] == 2
+    assert seen[1][0] == 1 and seen[1][1] == pytest.approx(0.01) and seen[1][2] == 2
+    assert result.rounds_completed == 2
+
+
+def test_should_stop_cancels_loop_between_rounds():
+    responses = [
+        {"candidates": [cand(0.7)], "telemetry": make_telemetry()},
+        {"candidates": [cand(0.9)], "telemetry": make_telemetry()},
+    ]
+    harness = Harness(responses)
+    flag = {"stop": False}
+
+    def on_round(record, entries):
+        flag["stop"] = True
+
+    deps = dataclasses.replace(harness.deps, on_round=on_round, should_stop=lambda: flag["stop"])
+    result = loop.run_loop(deps, loop.LoopConfig(wall_clock_budget_s=600.0, polish_enabled=False))
+    assert result.stop_reason == "cancelled"
+    assert result.rounds_completed == 1

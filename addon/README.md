@@ -261,3 +261,45 @@ classifier); run with `BLENDLOOP_FW_KEY` exported for the real Fireworks call.
   into a clear `ValueError` so a bad image fails the Run cleanly.
 - Tests: `tests/test_reference_guard.py` (6) and malformed-PNG cases in
   `tests/test_png_io.py`.
+
+
+### Phase 1+2 code-review fixes (summary)
+
+- **C1 reference sizing:** `image_ops.py` center-crops references to a square and
+  bilinear-resizes them to 256x256 (`REFERENCE_SIZE`, one deterministic convention)
+  before `verifier.Frame` construction and before the VLM upload; the VLM receives a
+  256x256 JPEG data URI (~3 KB in the smoke test) encoded via bpy, with PNG fallback.
+- **H2 selection scope:** `ui_helpers.build_selection_scope` — Placement = selected
+  objects, Lighting = selected lights or all lights, Shape Keys = active object,
+  Materials = selected or all objects; `runner.prepare_run` reads
+  `bpy.context.selected_objects` / active object.
+- **H3 projected boxes:** `prompt_builder.build_prefix(..., boxes=...)` injects
+  visible in-scope `projected_boxes` (u0,v0,u1,v1,quadrant) into the static scene
+  metadata (msg 1); the same in-scope boxes are the heatmap wireframes.
+- **H4 modal Run:** `BLENDLOOP_OT_run.invoke` prepares on the main thread, runs
+  `runner.execute_run` in a background thread (no bpy there) and polls a queue via
+  `wm.event_timer_add` every 0.2 s, refreshing filmstrip/pill/status each round
+  (`LoopDeps.on_round`); ESC sets `LoopDeps.should_stop` (stop_reason `cancelled`).
+  `execute()` remains synchronous for headless/script use.
+- **H5/H6/M10/M11:** per-candidate render/verify failures become filmstrip entries
+  with `v_score=None` and are never added to the beam (render_many batch failure
+  falls back to sequential; polish failures return inf/skip); client
+  `invalid_json_count` is summed into the round record; exactly one retry per round
+  (client `retry_on_parse_error=False` in runner; loop retries parse errors from
+  `telemetry["parse_error"]` or DSL validation errors once; client `attempts > 1`
+  suppresses a second retry); `KNOWN_PRICING` table with `pricing_known` flag for
+  other served models (fallback deepseek rates).
+- **Reference confirmation:** `reference_guard.SessionReferenceStore` scopes
+  confirmations to the active document (`bpy.data.filepath`), cleared on
+  `load_post`, register/unregister and Discard; the confirm operator opens a file
+  browser (`fileselect_add`) and only confirms the file the user picked (direct
+  calls without a picked filepath are rejected); panel shows the exact reference
+  path.
+- **Standards:** rollback failures surfaced in `ApplyResult.errors`
+  (`rollback_failed`), explicit `respawn failed` / `no live workers` errors in the
+  pool, skipped material sockets recorded in the baseline, preview errors recorded;
+  single undo mechanism (`bl_options UNDO`, no manual undo_push); audit `event`
+  parameter; Before/After re-applies the last applied candidate; shared
+  `socket_arity` / `world_corners` in `dsl_types`, shared quadrant constants,
+  shared `cache_hit_pct` helper; dead prefs/constants/imports removed; named
+  constants for magic numbers; `panel_state.py` + `panel_draw.py` extracted.

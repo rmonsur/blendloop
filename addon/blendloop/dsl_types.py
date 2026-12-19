@@ -147,3 +147,33 @@ def location_errors(value: Any, index: SceneIndex, name: str) -> list:
         return errors
     lo, hi = index.location_bounds()
     return in_bounds_errors(value, lo, hi, name)
+
+
+def socket_arity(input_socket: Any) -> int:
+    """Component count of a bpy-like node input socket (1 for scalar sockets)."""
+    value = getattr(input_socket, "default_value", 0.0)
+    if isinstance(value, (int, float)):
+        return 1
+    try:
+        return len(value)
+    except TypeError:
+        return 1
+
+
+def world_corners(obj: Any) -> list:
+    """World-space bbox corners of a bpy-like object (bound_box + matrix_world)."""
+    local = getattr(obj, "bound_box", None)
+    if not local:
+        local = [(0.0, 0.0, 0.0)]
+    matrix = getattr(obj, "matrix_world", None)
+    if matrix is None:
+        loc = tuple(float(v) for v in obj.location)
+        return [(p[0] + loc[0], p[1] + loc[1], p[2] + loc[2]) for p in local]
+    return [
+        (
+            float(matrix[0][0] * p[0] + matrix[0][1] * p[1] + matrix[0][2] * p[2] + matrix[0][3]),
+            float(matrix[1][0] * p[0] + matrix[1][1] * p[1] + matrix[1][2] * p[2] + matrix[1][3]),
+            float(matrix[2][0] * p[0] + matrix[2][1] * p[1] + matrix[2][2] * p[2] + matrix[2][3]),
+        )
+        for p in local
+    ]

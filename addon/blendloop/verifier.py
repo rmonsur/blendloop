@@ -22,6 +22,8 @@ from typing import Any, Dict, Optional, Sequence, Tuple
 
 import numpy as np
 
+from .scene_types import GRID_DIVISIONS, QUADRANT_NAMES
+
 # Verifier weights (placeholders until frozen in bench/PROTOCOL.md).
 W_PIX = 1.0
 W_EDGE = 0.5
@@ -44,8 +46,6 @@ HEATMAP_BASE_GREY = 64
 HEATMAP_SPAN = 191
 GRID_COLOR = (96, 96, 96)
 WIREFRAME_COLOR = (224, 224, 224)
-GRID_DIVISIONS = 3
-QUADRANT_NAMES = tuple("Q%d" % i for i in range(1, GRID_DIVISIONS * GRID_DIVISIONS + 1))
 
 
 @dataclass(frozen=True)

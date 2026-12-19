@@ -525,3 +525,27 @@ def test_daemon_rejects_reflected_server_proof_as_client_credential(tmp_path):
     finally:
         proc.terminate()
         proc.wait(timeout=5)
+
+
+def test_respawn_failure_is_reported_and_pool_does_not_deadlock(tmp_path):
+    base = make_factory()
+    calls = {"n": 0}
+
+    def flaky_factory(index, port, secret_file):
+        calls["n"] += 1
+        if calls["n"] > 1:
+            raise RuntimeError("cannot spawn replacement")
+        return base(index, port, secret_file)
+
+    pool = worker_pool.WorkerPool.spawn(
+        1, process_factory=flaky_factory, work_dir=str(tmp_path / "out"), startup_timeout=0.4
+    )
+    try:
+        with pytest.raises(worker_pool.WorkerError) as first:
+            pool.submit([{"op": "crash"}])
+        assert "respawn failed" in str(first.value)
+        with pytest.raises(worker_pool.WorkerError) as second:
+            pool.submit(VALID_EDITS)
+        assert "no live workers" in str(second.value)
+    finally:
+        pool.shutdown()

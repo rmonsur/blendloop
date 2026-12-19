@@ -8,13 +8,15 @@ The secret file (0600, in a 0700 dir owned by the pool) contains JSON
 keeps the values in memory only. It binds 127.0.0.1 only.
 
 Handshake (per connection): the daemon first sends
-    {"event": "challenge", "pid": int, "nonce": str, "challenge": str}
+    {"event": "challenge", "challenge": str, "proof": str}
 The greeting carries only the challenge and the server's proof
-HMAC_SHA256(token, challenge) (the client verifies it, so only the real daemon
-passes); pid + nonce are returned in the ping result after authentication. The client answers the first
-request with "proof": HMAC_SHA256(token, challenge) (never the raw token).
-A wrong/missing proof returns {"ok": false, "error": "unauthorized"} and closes
-the connection; subsequent requests on that connection are authenticated.
+HMAC_SHA256(token, "server|" + challenge) (the client verifies it, so only the
+real daemon passes); pid + nonce are returned in the ping result after
+authentication. The client answers the first request with its own
+domain-separated credential "proof": HMAC_SHA256(token, "client|" + challenge)
+(never the raw token, so the greeting proof cannot be reflected). A wrong or
+missing proof returns {"ok": false, "error": "unauthorized"} and closes the
+connection; subsequent requests on that connection are authenticated.
 
 Protocol: newline-delimited JSON-RPC over TCP, one JSON object per line.
 Request:  {"id": <int|str>, "method": "<name>", "params": {...}, "proof": str?}
@@ -65,6 +67,7 @@ from blendloop.worker_guard import (  # noqa: E402
     IDLE_TIMEOUT_S,
     MAX_REQUEST_BYTES,
     PARTIAL_READ_TIMEOUT_S,
+    RECV_CHUNK_BYTES,
     client_proof,
     server_proof,
     tokens_match,
@@ -168,7 +171,7 @@ class WorkerDaemon:
             if authenticated and not buffer and now - last_data > IDLE_TIMEOUT_S:
                 return
             try:
-                chunk = conn.recv(65536)
+                chunk = conn.recv(RECV_CHUNK_BYTES)
             except socket.timeout:
                 if buffer and time.time() - last_data > PARTIAL_READ_TIMEOUT_S:
                     self._send(conn, {"id": None, "ok": False, "error": "request_timeout"})

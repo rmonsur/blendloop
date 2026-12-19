@@ -14,6 +14,7 @@ import time
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Sequence, Tuple
 
+from .dsl_types import OP_SET_LIGHT, OP_SET_TRANSFORM
 from .nelder_mead import nelder_mead
 
 DEFAULT_MAX_EVALS = 12
@@ -30,6 +31,15 @@ MAX_ROT_DRIFT_DEG = 45.0
 MAX_ENERGY_W = 1e5
 ENERGY_FALLBACK_SCALE_W = 100.0
 NM_MAX_DIMS = 3
+MIN_DELTA = 1e-12
+KIND_POS = "pos"
+KIND_ROT = "rot"
+KIND_ENERGY = "energy"
+KIND_STEPS = {
+    KIND_POS: (POS_STEP_START, POS_STEP_END),
+    KIND_ROT: (ROT_STEP_START, ROT_STEP_END),
+    KIND_ENERGY: (ENERGY_STEP_START, ENERGY_STEP_END),
+}
 
 
 @dataclass(frozen=True)
@@ -54,12 +64,11 @@ class _Param:
 
 def step_fraction(kind: str, iteration: int) -> float:
     """Decaying step for a parameter kind at sweep/iteration index."""
+    if kind not in KIND_STEPS:
+        raise ValueError("unknown parameter kind: %r" % (kind,))
+    start, floor = KIND_STEPS[kind]
     decay = STEP_DECAY ** max(0, int(iteration))
-    if kind == "pos":
-        return max(POS_STEP_END, POS_STEP_START * decay)
-    if kind == "rot":
-        return max(ROT_STEP_END, ROT_STEP_START * decay)
-    return max(ENERGY_STEP_END, ENERGY_STEP_START * decay)
+    return max(floor, start * decay)
 
 
 def _resolve_max_evals(budget: Any) -> int:
@@ -78,15 +87,15 @@ def _extract_params(edits: Sequence[Dict[str, Any]]) -> List[_Param]:
         if not isinstance(edit, dict):
             continue
         op = edit.get("op")
-        if op == "set_transform":
-            _add_vector_params(params, edit, index, "location", "pos", MAX_POS_DRIFT_M)
-            _add_vector_params(params, edit, index, "rotation_euler_deg", "rot", MAX_ROT_DRIFT_DEG)
-        elif op == "set_light":
+        if op == OP_SET_TRANSFORM:
+            _add_vector_params(params, edit, index, "location", KIND_POS, MAX_POS_DRIFT_M)
+            _add_vector_params(params, edit, index, "rotation_euler_deg", KIND_ROT, MAX_ROT_DRIFT_DEG)
+        elif op == OP_SET_LIGHT:
             energy = edit.get("energy")
             if isinstance(energy, (int, float)) and not isinstance(energy, bool):
-                params.append(_Param(index, "energy", 0, "energy", 0.0, MAX_ENERGY_W))
-            _add_vector_params(params, edit, index, "location", "pos", MAX_POS_DRIFT_M)
-            _add_vector_params(params, edit, index, "rotation_euler_deg", "rot", MAX_ROT_DRIFT_DEG)
+                params.append(_Param(index, "energy", 0, KIND_ENERGY, 0.0, MAX_ENERGY_W))
+            _add_vector_params(params, edit, index, "location", KIND_POS, MAX_POS_DRIFT_M)
+            _add_vector_params(params, edit, index, "rotation_euler_deg", KIND_ROT, MAX_ROT_DRIFT_DEG)
     return params
 
 
@@ -103,7 +112,7 @@ def _add_vector_params(
 
 def _get_param(edits: Sequence[Dict[str, Any]], param: _Param) -> float:
     edit = edits[param.edit_index]
-    if param.kind == "energy":
+    if param.kind == KIND_ENERGY:
         return float(edit["energy"])
     return float(edit[param.field][param.component])
 
@@ -119,7 +128,7 @@ def _apply_params(
     for param, value in zip(params, values):
         clamped = _clamp(float(value), param.low, param.high)
         edit = new_edits[param.edit_index]
-        if param.kind == "energy":
+        if param.kind == KIND_ENERGY:
             edit["energy"] = clamped
         else:
             vector = list(edit[param.field])
@@ -129,7 +138,7 @@ def _apply_params(
 
 
 def _candidate_value(param: _Param, current: float, sign: float, fraction: float) -> float:
-    if param.kind == "energy":
+    if param.kind == KIND_ENERGY:
         if current > 0.0:
             return current * (1.0 + sign * fraction)
         return sign * fraction * ENERGY_FALLBACK_SCALE_W
@@ -160,7 +169,7 @@ def _coordinate_descent(
                 value = _clamp(
                     _candidate_value(param, current, sign, fraction), param.low, param.high
                 )
-                if abs(value - current) < 1e-12:
+                if abs(value - current) < MIN_DELTA:
                     continue
                 candidate = _apply_params(edits, [param], [value])
                 score = float(score_fn(candidate))
@@ -173,7 +182,7 @@ def _coordinate_descent(
                     improved_any = True
                     break
         iteration += 1
-        if not improved_any and step_fraction("pos", iteration) <= POS_STEP_END:
+        if not improved_any and step_fraction(KIND_POS, iteration) <= POS_STEP_END:
             break
     return edits, best_v, evals, gains, iteration
 

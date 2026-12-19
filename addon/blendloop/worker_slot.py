@@ -1,7 +1,13 @@
 """One warm worker slot: process handle + authenticated newline-JSON socket.
 
-Every request carries the per-session auth token; connect() verifies the ping
-response's pid and per-worker nonce so a hijacked port is rejected.
+Handshake: the daemon greets with {event: challenge, challenge, proof}; the
+client verifies proof = HMAC_SHA256(token, "server|" + challenge). Only the
+first request on a connection carries the client's own credential
+proof = HMAC_SHA256(token, "client|" + challenge) (domain-separated, never the
+raw token); later requests ride the authenticated connection. The post-auth
+ping result's pid + per-worker nonce are checked against the spawned child.
+request() reconnects transparently (fresh handshake) if the daemon closed an
+idle socket.
 """
 
 import itertools
@@ -11,7 +17,7 @@ import threading
 import time
 from typing import Any, Dict, Optional
 
-from .worker_guard import client_proof, server_proof, tokens_match
+from .worker_guard import RECV_CHUNK_BYTES, client_proof, server_proof, tokens_match
 
 SHUTDOWN_GRACE_S = 5.0
 CONNECT_RETRY_S = 0.05
@@ -110,7 +116,7 @@ class WorkerSlot:
 
     def _read_line(self) -> bytes:
         while b"\n" not in self.buffer:
-            chunk = self.sock.recv(65536)
+            chunk = self.sock.recv(RECV_CHUNK_BYTES)
             if not chunk:
                 raise OSError("connection closed by worker")
             self.buffer += chunk

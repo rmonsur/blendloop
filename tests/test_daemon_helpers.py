@@ -73,6 +73,7 @@ def test_baseline_capture_and_restore_roundtrip():
         pytest.approx((0.8, 0.8, 0.8, 1.0))
     )
     assert ("Chair", "Glaze", "Principled BSDF", "Shader") not in baseline["material_inputs"]
+    assert any("Shader" in entry for entry in baseline["skipped_material_sockets"])
 
     bpy.chair.location = (9.0, 9.0, 9.0)
     bpy.chair.data.shape_keys.key_blocks["Smile"].value = 1.0

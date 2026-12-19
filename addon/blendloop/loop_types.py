@@ -31,6 +31,8 @@ class LoopDeps:
     image_uri: Optional[Callable[[str], str]] = None
     save_heatmap: Optional[Callable[[Any, int], str]] = None
     polish_fn: Optional[Callable[..., Any]] = None
+    on_round: Optional[Callable[[Dict[str, Any], Tuple[Dict[str, Any], ...]], None]] = None
+    should_stop: Optional[Callable[[], bool]] = None
     clock: Callable[[], float] = time.monotonic
 
 

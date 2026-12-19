@@ -17,22 +17,14 @@ from .dsl_types import (
     OP_SET_TRANSFORM,
     SceneIndex,
     Scope,
+    socket_arity,
+    world_corners,
 )
 from .dsl_validate import validate_edit
 
 DEFAULT_BBOX_HALF_EXTENT = 1.0
 
 JournalEntry = Tuple[Any, str, Any]
-
-
-def _socket_arity(input_socket: Any) -> int:
-    value = getattr(input_socket, "default_value", 0.0)
-    if isinstance(value, (int, float)):
-        return 1
-    try:
-        return len(value)
-    except TypeError:
-        return 1
 
 
 def _shape_key_bounds(obj: Any) -> Dict[str, Tuple[float, float]]:
@@ -57,27 +49,9 @@ def _material_index(obj: Any) -> Dict[str, Dict[str, Dict[str, int]]]:
         node_tree = getattr(material, "node_tree", None)
         if node_tree is not None:
             for node in node_tree.nodes:
-                nodes[node.name] = {inp.name: _socket_arity(inp) for inp in node.inputs}
+                nodes[node.name] = {inp.name: socket_arity(inp) for inp in node.inputs}
         result[material.name] = nodes
     return result
-
-
-def _world_corners(obj: Any) -> List[Tuple[float, float, float]]:
-    local = getattr(obj, "bound_box", None)
-    if not local:
-        local = [(0.0, 0.0, 0.0)]
-    matrix = getattr(obj, "matrix_world", None)
-    if matrix is None:
-        loc = tuple(float(v) for v in obj.location)
-        return [(p[0] + loc[0], p[1] + loc[1], p[2] + loc[2]) for p in local]
-    return [
-        (
-            float(matrix[0][0] * p[0] + matrix[0][1] * p[1] + matrix[0][2] * p[2] + matrix[0][3]),
-            float(matrix[1][0] * p[0] + matrix[1][1] * p[1] + matrix[1][2] * p[2] + matrix[1][3]),
-            float(matrix[2][0] * p[0] + matrix[2][1] * p[1] + matrix[2][2] * p[2] + matrix[2][3]),
-        )
-        for p in local
-    ]
 
 
 def index_from_ctx(ctx: Any) -> SceneIndex:
@@ -95,7 +69,7 @@ def index_from_ctx(ctx: Any) -> SceneIndex:
         if obj_type == "CAMERA":
             continue
         objects.append(obj.name)
-        corners.extend(_world_corners(obj))
+        corners.extend(world_corners(obj))
         bounds = _shape_key_bounds(obj)
         if bounds:
             shape_keys[obj.name] = bounds
@@ -144,12 +118,15 @@ def _set(target: Any, attr: str, value: Any, journal: List[JournalEntry]) -> Non
     setattr(target, attr, value)
 
 
-def _rollback(journal: List[JournalEntry]) -> None:
+def _rollback(journal: List[JournalEntry]) -> List[str]:
+    """Restore journaled attributes; returns descriptions of any restore failures."""
+    failures = []
     for target, attr, old in reversed(journal):
         try:
             setattr(target, attr, old)
-        except Exception:
-            pass
+        except Exception as exc:
+            failures.append("%s: %s: %s" % (type(target).__name__, attr, exc))
+    return failures
 
 
 def _apply_one(edit: Dict[str, Any], ctx: Any, journal: List[JournalEntry]) -> None:
@@ -212,6 +189,9 @@ def apply_edits(edits: Sequence[Any], ctx: Any, scope: Any = None) -> ApplyResul
         for edit in edits:
             _apply_one(edit, ctx, journal)
     except Exception as exc:
-        _rollback(journal)
-        return ApplyResult(ok=False, errors=("apply_failed: %s" % exc,), applied=0)
+        rollback_failures = _rollback(journal)
+        errors = ("apply_failed: %s" % exc,) + tuple(
+            "rollback_failed: %s" % item for item in rollback_failures
+        )
+        return ApplyResult(ok=False, errors=errors, applied=0)
     return ApplyResult(ok=True, applied=len(edits))

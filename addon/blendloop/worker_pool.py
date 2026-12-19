@@ -195,9 +195,11 @@ class WorkerPool:
         slot.terminate()
         try:
             replacement = self._spawn_slot(slot.index)
-        except Exception:
-            self._queue.put(slot)
-            return
+        except Exception as exc:
+            with self._all_lock:
+                if slot in self._all_slots:
+                    self._all_slots.remove(slot)
+            raise WorkerError("worker %d respawn failed: %s" % (slot.index, exc)) from exc
         with self._all_lock:
             if slot in self._all_slots:
                 self._all_slots[self._all_slots.index(slot)] = replacement
@@ -234,11 +236,17 @@ class WorkerPool:
         """Run reset -> apply -> render on a warm worker; respawn on failure."""
         if self._closed:
             raise WorkerError("pool is shut down")
-        slot = self._queue.get()
+        try:
+            slot = self._queue.get(timeout=self._startup_timeout)
+        except queue.Empty:
+            raise WorkerError("no live workers available")
         try:
             result = self._run_job(slot, edits, scope, render_options)
-        except WorkerError:
-            self._recover(slot)
+        except WorkerError as exc:
+            try:
+                self._recover(slot)
+            except WorkerError as respawn_exc:
+                raise WorkerError("%s; %s" % (exc, respawn_exc)) from respawn_exc
             raise
         except Exception:
             self._queue.put(slot)

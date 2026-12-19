@@ -330,3 +330,9 @@ def test_parse_error_is_none_on_success():
     transport = MockTransport([recorded_response()])
     _c, telemetry = fireworks_client.propose(make_prefix(), [], transport, api_key="k")
     assert telemetry["parse_error"] is None
+
+
+def test_cache_hit_pct_helper():
+    assert fireworks_client.cache_hit_pct(600, 1000) == pytest.approx(60.0)
+    assert fireworks_client.cache_hit_pct(0, 0) == 0.0
+    assert fireworks_client.cache_hit_pct(50, 0) == 0.0

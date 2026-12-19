@@ -31,8 +31,9 @@ def draw_panel(layout, settings, state, strip, api_k_candidates=4):
     run_state = state["run"]
     if run_state is not None:
         result = run_state["result"]
-        if result.rounds:
-            col.label(text=ui_helpers.format_telemetry_pill(result.rounds[-1]))
+        pill_record = state.get("live_record") or (result.rounds[-1] if result.rounds else None)
+        if pill_record is not None:
+            col.label(text=ui_helpers.format_telemetry_pill(pill_record))
         col.separator()
         candidates = strip.candidates()
         grid = col.grid_flow(row_major=True, columns=2, even_columns=True, align=True)

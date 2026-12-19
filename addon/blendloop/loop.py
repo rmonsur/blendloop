@@ -12,7 +12,6 @@ wall-clock budget, max_rounds, or 3 consecutive rounds with < 0.5% improvement.
 
 import copy
 import dataclasses
-import json
 from collections import Counter
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -165,6 +164,9 @@ def run_loop(deps: LoopDeps, config: Any = None) -> LoopResult:
         if clock() - started >= cfg.wall_clock_budget_s:
             stop_reason = "budget"
             break
+        if deps.should_stop is not None and deps.should_stop():
+            stop_reason = "cancelled"
+            break
         leader = beam[0]
         if leader.heatmap_path is None:
             leader = dataclasses.replace(
@@ -232,6 +234,8 @@ def run_loop(deps: LoopDeps, config: Any = None) -> LoopResult:
         history = history[-prompt_builder.MAX_HISTORY_ITEMS :]
         improvement = (prev_best_v - beam[0].v) / max(abs(prev_best_v), STALL_MIN_DENOMINATOR)
         stall_count = stall_count + 1 if improvement < cfg.stall_threshold else 0
+        if deps.on_round is not None:
+            deps.on_round(rounds[-1], round_entries)
         round_idx += 1
         if cfg.state_path:
             _write_state(cfg.state_path, _state_payload(rounds, beam, cfg, stop_reason=None))

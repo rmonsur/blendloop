@@ -1,79 +1,23 @@
-"""BlendLoop 3D Viewport sidebar panel, operators and audit log (spec 5.1)."""
+"""BlendLoop 3D Viewport sidebar panel and operators (spec 5.1)."""
 
 import os
+import queue
 import tempfile
+import threading
 
 import bpy
 from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
 from bpy.types import Operator, Panel, PropertyGroup
 
-from . import panel_draw, runner, ui_helpers
+from . import panel_draw, runner
 from .daemon_baseline import capture_baseline, restore_baseline
 from .loop_types import K_CANDIDATES
-from .preview_strip import PreviewStrip
+from .panel_state import STATE as _STATE, api_key as _api_key, append_audit_line, apply_with_audit, reset_state
 from .ui_helpers import BUDGET_OPTIONS, DEFAULT_BUDGET_SECONDS
 
-AUDIT_TEXT_NAME = "BlendLoop_log"
-
-_STATE = {
-    "run": None,
-    "strip": PreviewStrip(),
-    "diff_lens": False,
-    "showing_before": False,
-    "baseline": None,
-    "last_applied_edits": None,
-    "status": "BlendLoop idle",
-    "error": "",
-}
-
-
-def reset_state():
-    _STATE["run"] = None
-    _STATE["baseline"] = None
-    _STATE["last_applied_edits"] = None
-    _STATE["showing_before"] = False
-    _STATE["diff_lens"] = False
-    _STATE["error"] = ""
-    _STATE["status"] = "BlendLoop idle"
-    _STATE["strip"].clear()
-
-
-def _prefs(context):
-    from .prefs import get_preferences
-
-    return get_preferences(context)
-
-
-def _api_key(context):
-    from .prefs import resolve_api_key
-
-    return resolve_api_key(_prefs(context))
-
-
-def append_audit_line(line):
-    text_block = bpy.data.texts.get(AUDIT_TEXT_NAME)
-    if text_block is None:
-        text_block = bpy.data.texts.new(AUDIT_TEXT_NAME)
-    text_block.write(line + "\n")
-    return text_block
-
-
-def _apply_with_audit(context, edits, event, status):
-    state = _STATE["run"]
-    applied = runner.apply_edits_to_scene(edits, state["scope"])
-    if not applied.ok:
-        raise ValueError("; ".join(applied.errors))
-    entry = ui_helpers.audit_log_entry(
-        state["result"].to_dict(),
-        edits,
-        state["scope"],
-        str(context.scene.blendloop_settings.constraint),
-        event=event,
-    )
-    append_audit_line(ui_helpers.audit_log_line(entry))
-    _STATE["last_applied_edits"] = [dict(edit) for edit in edits]
-    _STATE["showing_before"] = False
-    _STATE["status"] = status
+_RUN_QUEUE = queue.Queue()
+_RUN_CONTROL = {"cancel": False}
+TIMER_INTERVAL_S = 0.2
 
 
 class BlendLoopSettings(PropertyGroup):
@@ -146,33 +90,109 @@ class BLENDLOOP_OT_confirm_reference(Operator):
         return {"FINISHED"}
 
 
+def _finish_run_state(state):
+    _STATE["run"] = state
+    _STATE["baseline"] = capture_baseline(bpy)
+    _STATE["showing_before"] = False
+    _STATE["last_applied_edits"] = None
+    result = state["result"]
+    if result.filmstrip:
+        _STATE["strip"].load_round(result.filmstrip[-1], diff_lens=_STATE["diff_lens"], work_dir=state["work_dir"])
+    _STATE["status"] = "Done: %d rounds, V=%.3f" % (result.rounds_completed, result.best_v)
+
+
 class BLENDLOOP_OT_run(Operator):
     bl_idname = "blendloop.run"
     bl_label = "Run BlendLoop"
     bl_description = "Propose, render, verify and polish edits against the reference"
     bl_options = {"REGISTER"}
 
-    def execute(self, context):
+    def _prepare(self, context):
         settings = context.scene.blendloop_settings
         _STATE["error"] = ""
-        _STATE["status"] = "Running..."
+        _STATE["live_record"] = None
+        _STATE["status"] = "Preparing..."
+        return runner.prepare_run(context.scene, settings)
+
+    def invoke(self, context, event):
         try:
-            state = runner.run_loop_in_scene(context.scene, settings, api_key=_api_key(context))
+            prepared = self._prepare(context)
         except Exception as exc:
             _STATE["error"] = "%s: %s" % (type(exc).__name__, exc)
             _STATE["status"] = "Run failed"
             self.report({"ERROR"}, _STATE["error"])
             return {"CANCELLED"}
-        _STATE["run"] = state
-        _STATE["baseline"] = capture_baseline(bpy)
-        _STATE["showing_before"] = False
-        _STATE["last_applied_edits"] = None
-        result = state["result"]
-        if result.filmstrip:
-            _STATE["strip"].load_round(
-                result.filmstrip[-1], diff_lens=_STATE["diff_lens"], work_dir=state["work_dir"]
-            )
-        _STATE["status"] = "Done: %d rounds, V=%.3f" % (result.rounds_completed, result.best_v)
+        _STATE["status"] = "Running..."
+        api_key = _api_key(context)
+        _RUN_CONTROL["cancel"] = False
+        while not _RUN_QUEUE.empty():
+            try:
+                _RUN_QUEUE.get_nowait()
+            except queue.Empty:
+                break
+
+        def worker():
+            try:
+                state = runner.execute_run(
+                    prepared,
+                    api_key=api_key,
+                    on_round=lambda record, entries: _RUN_QUEUE.put(
+                        ("round", record, entries, prepared["work_dir"])
+                    ),
+                    should_stop=lambda: _RUN_CONTROL["cancel"],
+                )
+                _RUN_QUEUE.put(("done", state, None, None))
+            except Exception as exc:
+                _RUN_QUEUE.put(("error", "%s: %s" % (type(exc).__name__, exc), None, None))
+
+        threading.Thread(target=worker, name="BlendLoopRun", daemon=True).start()
+        self._timer = context.window_manager.event_timer_add(TIMER_INTERVAL_S, window=context.window)
+        context.window_manager.modal_handler_add(self)
+        return {"RUNNING_MODAL"}
+
+    def modal(self, context, event):
+        if event.type == "ESC":
+            _RUN_CONTROL["cancel"] = True
+            _STATE["status"] = "Cancelling..."
+            return {"RUNNING_MODAL"}
+        if event.type != "TIMER":
+            return {"RUNNING_MODAL"}
+        finished = False
+        while True:
+            try:
+                kind, payload, entries, work_dir = _RUN_QUEUE.get_nowait()
+            except queue.Empty:
+                break
+            if kind == "round":
+                _STATE["live_record"] = payload
+                _STATE["status"] = "Round %d: V=%.3f" % (payload["round_idx"], payload["v_score"])
+                _STATE["strip"].load_round(entries, diff_lens=_STATE["diff_lens"], work_dir=work_dir)
+            elif kind == "done":
+                _finish_run_state(payload)
+                finished = True
+            elif kind == "error":
+                _STATE["error"] = str(payload)
+                _STATE["status"] = "Run failed"
+                self.report({"ERROR"}, _STATE["error"])
+                finished = True
+        for area in context.screen.areas:
+            if area.type == "VIEW_3D":
+                area.tag_redraw()
+        if finished:
+            context.window_manager.event_timer_remove(self._timer)
+            return {"CANCELLED"} if _STATE["error"] else {"FINISHED"}
+        return {"RUNNING_MODAL"}
+
+    def execute(self, context):
+        try:
+            prepared = self._prepare(context)
+            state = runner.execute_run(prepared, api_key=_api_key(context))
+        except Exception as exc:
+            _STATE["error"] = "%s: %s" % (type(exc).__name__, exc)
+            _STATE["status"] = "Run failed"
+            self.report({"ERROR"}, _STATE["error"])
+            return {"CANCELLED"}
+        _finish_run_state(state)
         return {"FINISHED"}
 
 
@@ -187,14 +207,8 @@ class BLENDLOOP_OT_apply_winner(Operator):
         if not state:
             self.report({"ERROR"}, "Run BlendLoop first")
             return {"CANCELLED"}
-        result = state["result"]
         try:
-            _apply_with_audit(
-                context,
-                result.best_edits,
-                "apply_winner",
-                "Applied winner (V=%.3f)" % result.best_v,
-            )
+            apply_with_audit(context, state["result"].best_edits, "apply_winner", "Applied winner (V=%.3f)" % state["result"].best_v)
         except ValueError as exc:
             self.report({"ERROR"}, str(exc))
             return {"CANCELLED"}
@@ -216,9 +230,8 @@ class BLENDLOOP_OT_apply_candidate(Operator):
         if self.index > len(candidates):
             self.report({"ERROR"}, "No candidate %d" % self.index)
             return {"CANCELLED"}
-        edits = candidates[self.index - 1]["edits"]
         try:
-            _apply_with_audit(context, edits, "apply_candidate", "Applied candidate %d" % self.index)
+            apply_with_audit(context, candidates[self.index - 1]["edits"], "apply_candidate", "Applied candidate %d" % self.index)
         except ValueError as exc:
             self.report({"ERROR"}, str(exc))
             return {"CANCELLED"}
@@ -234,11 +247,7 @@ class BLENDLOOP_OT_toggle_diff_lens(Operator):
         _STATE["diff_lens"] = not _STATE["diff_lens"]
         state = _STATE["run"]
         if state and state["result"].filmstrip:
-            _STATE["strip"].load_round(
-                state["result"].filmstrip[-1],
-                diff_lens=_STATE["diff_lens"],
-                work_dir=state["work_dir"],
-            )
+            _STATE["strip"].load_round(state["result"].filmstrip[-1], diff_lens=_STATE["diff_lens"], work_dir=state["work_dir"])
         return {"FINISHED"}
 
 
@@ -286,10 +295,4 @@ class BLENDLOOP_PT_main(Panel):
     bl_category = "BlendLoop"
 
     def draw(self, context):
-        panel_draw.draw_panel(
-            self.layout,
-            context.scene.blendloop_settings,
-            _STATE,
-            _STATE["strip"],
-            api_k_candidates=K_CANDIDATES,
-        )
+        panel_draw.draw_panel(self.layout, context.scene.blendloop_settings, _STATE, _STATE["strip"], api_k_candidates=K_CANDIDATES)

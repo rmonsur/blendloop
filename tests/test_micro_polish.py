@@ -125,3 +125,8 @@ def test_micro_polish_is_token_free_no_client_import():
     assert "fireworks" not in source.lower()
     assert "urllib" not in source.lower()
     assert not any("fireworks" in name.lower() for name in vars(micro_polish))
+
+
+def test_step_fraction_rejects_unknown_kind():
+    with pytest.raises(ValueError):
+        micro_polish.step_fraction("bogus", 0)

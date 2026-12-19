@@ -109,6 +109,13 @@ def make_urllib_transport(timeout: float = DEFAULT_TIMEOUT_S) -> Transport:
     return transport
 
 
+def cache_hit_pct(cached_tokens: int, prompt_tokens: int) -> float:
+    """Percentage of prompt tokens served from the prompt cache (0 if no prompt)."""
+    if not prompt_tokens:
+        return 0.0
+    return 100.0 * float(cached_tokens) / float(prompt_tokens)
+
+
 def pricing_for(served_model: str) -> Tuple[Tuple[float, float, float], bool]:
     """Return ((input, cached, output) USD per 1M, known_model_flag)."""
     name = (served_model or "").lower()
@@ -273,10 +280,7 @@ def propose(
         invalid_count = 1
     telemetry = dict(last)
     telemetry.update(totals)
-    prompt_tokens = totals["prompt_tokens"]
-    telemetry["cache_hit_pct"] = (
-        100.0 * totals["cached_tokens"] / prompt_tokens if prompt_tokens else 0.0
-    )
+    telemetry["cache_hit_pct"] = cache_hit_pct(totals["cached_tokens"], totals["prompt_tokens"])
     telemetry["invalid_json_count"] = invalid_count
     telemetry["attempts"] = attempts
     telemetry["parse_error"] = final_parse_error
