@@ -1,8 +1,9 @@
-"""Fake BlendLoop render daemon for tests: same newline-delimited JSON-RPC
-protocol as addon/blendloop/worker_daemon.py, but with no Blender dependency.
+"""Fake BlendLoop render daemon for tests: same hardened newline-delimited
+JSON-RPC protocol as addon/blendloop/worker_daemon.py, with no Blender dep.
 
-CLI: python fake_daemon.py --port <p> [--log <path>]
-Env: FAKE_RENDER_DELAY (seconds per render, default 0)
+CLI: python fake_daemon.py --port <p> [--log <path>] [--out-dir <dir>]
+Env: BLENDLOOP_WORKER_TOKEN (required), BLENDLOOP_WORKER_NONCE,
+     BLENDLOOP_OUT_DIR (fallback for --out-dir), FAKE_RENDER_DELAY
 
 Special apply markers (test-only, never sent by production code):
   {"op": "crash"}                 -> process exits immediately (simulates crash)
@@ -16,6 +17,10 @@ import signal
 import socket
 import sys
 import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
+from blendloop import worker_guard  # noqa: E402
 
 RENDER_DELAY_ENV = "FAKE_RENDER_DELAY"
 
@@ -28,9 +33,12 @@ def log_line(log_path, entry):
 
 
 class FakeDaemon:
-    def __init__(self, port, log_path):
+    def __init__(self, port, log_path, out_dir, token, nonce):
         self.port = port
         self.log_path = log_path
+        self.out_dir = out_dir
+        self.token = token
+        self.nonce = nonce
         self.render_delay = float(os.environ.get(RENDER_DELAY_ENV, "0"))
         self.state = {"edits": []}
         self.stop = False
@@ -41,11 +49,20 @@ class FakeDaemon:
 
     def handle(self, request):
         request_id = request.get("id")
+        if not worker_guard.tokens_match(self.token, request.get("token")):
+            return {"id": request_id, "ok": False, "error": "unauthorized"}, True
         method = request.get("method")
         params = request.get("params") or {}
+        if not isinstance(params, dict):
+            return {"id": request_id, "ok": False, "error": "invalid_params: expected object"}, False
         self.log({"method": method, "params": params})
         if method == "ping":
-            result = {"pong": True, "pid": os.getpid(), "engines": ["FAKE"]}
+            result = {
+                "pong": True,
+                "pid": os.getpid(),
+                "nonce": self.nonce,
+                "engines": ["FAKE"],
+            }
         elif method == "reset":
             self.state = {"edits": []}
             result = {"reset": True}
@@ -61,7 +78,28 @@ class FakeDaemon:
             self.state = {"edits": list(edits)}
             result = {"applied": len(edits)}
         elif method == "render":
-            prefix = params["out_prefix"]
+            try:
+                prefix = worker_guard.validate_out_prefix(params.get("out_prefix"), self.out_dir)
+                width = worker_guard.clamp_int(
+                    params.get("width", worker_guard.DEFAULT_DIMENSION),
+                    worker_guard.MIN_DIMENSION,
+                    worker_guard.MAX_DIMENSION,
+                    "width",
+                )
+                height = worker_guard.clamp_int(
+                    params.get("height", worker_guard.DEFAULT_DIMENSION),
+                    worker_guard.MIN_DIMENSION,
+                    worker_guard.MAX_DIMENSION,
+                    "height",
+                )
+                worker_guard.clamp_int(
+                    params.get("samples", worker_guard.DEFAULT_SAMPLES),
+                    worker_guard.MIN_SAMPLES,
+                    worker_guard.MAX_SAMPLES,
+                    "samples",
+                )
+            except ValueError as exc:
+                return {"id": request_id, "ok": False, "error": "ValueError: %s" % exc}, False
             time.sleep(self.render_delay)
             rgb_path = prefix + "_rgb.png"
             depth_path = prefix + "_depth.npy"
@@ -74,8 +112,8 @@ class FakeDaemon:
                 "depth_path": depth_path,
                 "render_ms": self.render_delay * 1000.0,
                 "engine": "FAKE",
-                "width": int(params.get("width", 256)),
-                "height": int(params.get("height", 256)),
+                "width": width,
+                "height": height,
             }
         elif method == "shutdown":
             self.stop = True
@@ -84,29 +122,54 @@ class FakeDaemon:
             return {"id": request_id, "ok": False, "error": "unknown_method: %r" % (method,)}, False
         return {"id": request_id, "ok": True, "result": result}, False
 
+    def _send(self, conn, response):
+        try:
+            conn.sendall((json.dumps(response) + "\n").encode("utf-8"))
+            return True
+        except OSError:
+            return False
+
     def serve_connection(self, conn):
-        conn.settimeout(0.5)
+        conn.settimeout(worker_guard.CONNECTION_POLL_S)
         buffer = b""
+        last_data = time.time()
         while not self.stop:
             try:
                 chunk = conn.recv(65536)
             except socket.timeout:
+                now = time.time()
+                if buffer and now - last_data > worker_guard.PARTIAL_READ_TIMEOUT_S:
+                    self._send(conn, {"id": None, "ok": False, "error": "request_timeout"})
+                    return
+                if not buffer and now - last_data > worker_guard.IDLE_TIMEOUT_S:
+                    return
                 continue
             except OSError:
                 return
             if not chunk:
                 return
+            last_data = time.time()
             buffer += chunk
+            if len(buffer) > worker_guard.MAX_REQUEST_BYTES:
+                self._send(conn, {"id": None, "ok": False, "error": "request_too_large"})
+                return
             while b"\n" in buffer:
                 line, buffer = buffer.split(b"\n", 1)
                 if not line.strip():
                     continue
-                response, should_exit = self.handle(json.loads(line.decode("utf-8")))
                 try:
-                    conn.sendall((json.dumps(response) + "\n").encode("utf-8"))
-                except OSError:
-                    return
-                if should_exit:
+                    request = json.loads(line.decode("utf-8"))
+                except (ValueError, UnicodeDecodeError) as exc:
+                    response, should_exit = {"id": None, "ok": False, "error": "invalid_json: %s" % exc}, False
+                else:
+                    if not isinstance(request, dict):
+                        response, should_exit = (
+                            {"id": None, "ok": False, "error": "invalid_request: expected object"},
+                            False,
+                        )
+                    else:
+                        response, should_exit = self.handle(request)
+                if not self._send(conn, response) or should_exit:
                     return
 
     def run(self):
@@ -114,7 +177,7 @@ class FakeDaemon:
         self.server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.server.bind(("127.0.0.1", self.port))
         self.server.listen(1)
-        self.server.settimeout(0.5)
+        self.server.settimeout(worker_guard.CONNECTION_POLL_S)
 
         def _stop(signum, frame):
             self.stop = True
@@ -134,7 +197,10 @@ class FakeDaemon:
             except OSError:
                 break
             try:
-                self.serve_connection(conn)
+                try:
+                    self.serve_connection(conn)
+                except Exception:
+                    pass
             finally:
                 try:
                     conn.close()
@@ -150,8 +216,18 @@ def main(argv):
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--log", default=None)
+    parser.add_argument("--out-dir", default=None)
     args = parser.parse_args(argv)
-    FakeDaemon(args.port, args.log).run()
+    token = os.environ.get(worker_guard.TOKEN_ENV, "")
+    if not token:
+        sys.stderr.write("fake_daemon: %s is required\n" % worker_guard.TOKEN_ENV)
+        return 2
+    out_dir = args.out_dir or os.environ.get(worker_guard.OUT_DIR_ENV)
+    if not out_dir:
+        sys.stderr.write("fake_daemon: --out-dir or %s is required\n" % worker_guard.OUT_DIR_ENV)
+        return 2
+    nonce = os.environ.get(worker_guard.NONCE_ENV, "")
+    FakeDaemon(args.port, args.log, out_dir, token, nonce).run()
     return 0
 
 

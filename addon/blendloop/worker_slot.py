@@ -1,4 +1,8 @@
-"""One warm worker slot: process handle + newline-delimited JSON-RPC socket."""
+"""One warm worker slot: process handle + authenticated newline-JSON socket.
+
+Every request carries the per-session auth token; connect() verifies the ping
+response's pid and per-worker nonce so a hijacked port is rejected.
+"""
 
 import itertools
 import json
@@ -6,6 +10,8 @@ import socket
 import threading
 import time
 from typing import Any, Dict, Optional
+
+from .worker_guard import tokens_match
 
 SHUTDOWN_GRACE_S = 5.0
 CONNECT_RETRY_S = 0.05
@@ -22,12 +28,23 @@ class WorkerTimeoutError(WorkerError):
 class WorkerSlot:
     """One warm worker: process handle + persistent newline-JSON socket."""
 
-    def __init__(self, index: int, proc: Any, host: str, port: int, timeout: float):
+    def __init__(
+        self,
+        index: int,
+        proc: Any,
+        host: str,
+        port: int,
+        timeout: float,
+        token: str,
+        nonce: str,
+    ):
         self.index = index
         self.proc = proc
         self.host = host
         self.port = port
         self.timeout = timeout
+        self.token = token
+        self.nonce = nonce
         self.sock = None
         self.buffer = b""
         self._ids = itertools.count(1)
@@ -35,6 +52,10 @@ class WorkerSlot:
 
     def is_alive(self) -> bool:
         return self.proc is not None and self.proc.poll() is None
+
+    def _handshake_ok(self, pong: Dict[str, Any]) -> bool:
+        expected_pid = getattr(self.proc, "pid", None)
+        return pong.get("pid") == expected_pid and tokens_match(self.nonce, pong.get("nonce"))
 
     def connect(self, startup_timeout: float) -> "WorkerSlot":
         deadline = time.time() + startup_timeout
@@ -52,12 +73,19 @@ class WorkerSlot:
             self.sock = sock
             self.buffer = b""
             try:
-                self.request("ping", {})
-                return self
+                pong = self.request("ping", {})
             except WorkerError as exc:
                 last_error = exc
                 self.close()
                 time.sleep(CONNECT_RETRY_S)
+                continue
+            if not self._handshake_ok(pong):
+                self.close()
+                raise WorkerError(
+                    "worker %d identity handshake failed on port %d (possible port hijack)"
+                    % (self.index, self.port)
+                )
+            return self
         raise WorkerError("worker %d failed to start on port %d: %s" % (self.index, self.port, last_error))
 
     def _read_line(self) -> bytes:
@@ -70,7 +98,7 @@ class WorkerSlot:
         return line
 
     def request(self, method: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-        payload = {"id": next(self._ids), "method": method}
+        payload = {"id": next(self._ids), "method": method, "token": self.token}
         if params is not None:
             payload["params"] = params
         data = (json.dumps(payload) + "\n").encode("utf-8")

@@ -75,31 +75,54 @@ at the 1/3 and 2/3 splits `(96,96,96)` and optional object wireframes
 `bench/PROTOCOL.md` for lines like `W_PIX = 1.0` (or a markdown table row
 `| W_PIX | 1.0 |`) and fails if the constants drift or are missing.
 
-## Daemon JSON-RPC protocol (newline-delimited JSON over TCP, `127.0.0.1`)
+## Daemon JSON-RPC protocol (newline-delimited JSON over TCP, `127.0.0.1` only)
 
-`worker_pool` spawns `blender -b <scene.blend> --python worker_daemon.py -- --port <p> --host 127.0.0.1`.
-Request: `{"id": <int|str>, "method": "<name>", "params": {...}}` (one line).
+`worker_pool` spawns
+`blender -b <scene.blend> --python worker_daemon.py -- --port <p> --out-dir <work_dir>`
+with env `BLENDLOOP_WORKER_TOKEN` (per-pool-session random hex, required),
+`BLENDLOOP_WORKER_NONCE` (per-worker random hex), `BLENDLOOP_OUT_DIR`. The
+daemon always binds `127.0.0.1` (no `--host` option).
+
+Request: `{"id": <int|str>, "method": "<name>", "params": {...}, "token": "<token>"}` (one line).
 Response: `{"id": <id>, "ok": true, "result": {...}}` or
 `{"id": <id>, "ok": false, "error": "<Type>: <message>"}` (one line).
 
 | Method | Params | Result |
 | :--- | :--- | :--- |
-| `ping` | `{}` | `{"pong": true, "pid": int, "engines": [str, ...]}` |
+| `ping` | `{}` | `{"pong": true, "pid": int, "nonce": str, "engines": [str, ...]}` |
 | `reset` | `{}` | `{"reset": true}` — restores baseline transforms, light colour/energy, shape-key values, material node inputs |
 | `apply` | `{"edits": [...], "scope": {...}?}` | `{"applied": int}`; `scope` has the `dsl.Scope` fields |
 | `render` | `{"out_prefix": str, "width": 256, "height": 256, "mode": "workbench"\|"eevee", "samples": 8}` | `{"rgb_path", "depth_path", "render_ms", "engine", "width", "height"}` |
 | `shutdown` | `{}` | `{"shutdown": true}`, then the process exits |
 
 Per-candidate cycle: `reset` -> `apply` -> `render`. `render` writes
-`<out_prefix>_rgb.png` (256x256 RGB PNG) and `<out_prefix>_depth.npy` (float32
-`(H, W)`, row 0 = top, background `~1e10`, foreground in metres). Engine IDs
+`<out_prefix>_rgb.png` (RGB PNG) and `<out_prefix>_depth.npy` (float32 `(H, W)`, row 0 = top, background `~1e10`, foreground in metres). Engine IDs
 are discovered from bpy at runtime (`RenderSettings.bl_rna` enum + a dynamic
 probe); `"mode"` is matched by substring (`WORKBENCH`, `EEVEE`, shortest match
 preferred). Depth uses the compositor Z pass: `scene.compositing_node_group`
 on Blender 5.x, legacy `scene.node_tree` on 3.6.
 
-`tests/fake_daemon.py` implements the same protocol for socket tests without
-Blender (supports test-only `{"op": "crash"}` and `{"op": "sleep", "seconds": N}` markers).
+Security guards (`worker_guard.py`, shared by daemon and fake daemon):
+
+- Every request must carry the exact `token` (constant-time compare); a missing
+  or wrong token returns `{"ok": false, "error": "unauthorized"}` and closes
+  the connection. `ping` returns the worker's `nonce`; `WorkerSlot.connect`
+  rejects a mismatch of `pid` or `nonce` (port-hijack TOCTOU guard) and
+  terminates the child.
+- `out_prefix` must resolve (`realpath`, so symlinks are followed) inside the
+  daemon's `--out-dir` root; traversal, glob metacharacters (`* ? [ ]`), empty
+  / overlong (>512) / non-string values and missing parent dirs are rejected.
+- `width`/`height` are clamped to `16..2048`, `samples` to `1..1024`; non-integer
+  values are rejected.
+- Request lines are capped at 1 MiB (`request_too_large` + close); malformed
+  JSON returns `invalid_json` and non-object requests `invalid_request` without
+  killing the daemon; idle connections close after 300 s, partial lines after
+  15 s; exceptions in one connection never terminate the daemon.
+
+`tests/fake_daemon.py` implements the same hardened protocol for socket tests
+without Blender (test-only `{"op": "crash"}` and `{"op": "sleep", "seconds": N}`
+markers). `WorkerPool.spawn(..., process_factory=...)` factories take
+`(index, port, env)` where `env` is the dict of env vars to give the child.
 
 ## Live Blender 5.3.1 integration check
 

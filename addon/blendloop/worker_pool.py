@@ -16,6 +16,7 @@ import dataclasses
 import itertools
 import os
 import queue
+import secrets
 import shutil
 import socket
 import subprocess
@@ -25,6 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional
 
+from .worker_guard import NONCE_ENV, OUT_DIR_ENV, TOKEN_ENV
 from .worker_slot import WorkerError, WorkerTimeoutError, WorkerSlot
 
 HOST = "127.0.0.1"
@@ -68,8 +70,9 @@ def _scope_to_dict(scope: Any) -> Dict[str, Any]:
     return dataclasses.asdict(scope)
 
 
-def _default_process_factory(blender_bin: str, scene_path: str, daemon_path: str, work_dir: Optional[str]):
-    def factory(index: int, port: int) -> Any:
+def _default_process_factory(blender_bin: str, scene_path: str, daemon_path: str):
+    def factory(index: int, port: int, env: Dict[str, str]) -> Any:
+        out_dir = env.get(OUT_DIR_ENV, "")
         cmd = [
             blender_bin,
             "-b",
@@ -79,14 +82,18 @@ def _default_process_factory(blender_bin: str, scene_path: str, daemon_path: str
             "--",
             "--port",
             str(port),
-            "--host",
-            HOST,
+            "--out-dir",
+            out_dir,
         ]
-        if work_dir:
-            log_path = os.path.join(work_dir, "worker_%d.log" % index)
+        child_env = dict(os.environ)
+        child_env.update(env)
+        if out_dir:
+            log_path = os.path.join(out_dir, "worker_%d.log" % index)
             with open(log_path, "ab") as log_handle:
-                return subprocess.Popen(cmd, stdout=log_handle, stderr=subprocess.STDOUT)
-        return subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return subprocess.Popen(
+                    cmd, env=child_env, stdout=log_handle, stderr=subprocess.STDOUT
+                )
+        return subprocess.Popen(cmd, env=child_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     return factory
 
@@ -97,8 +104,7 @@ class WorkerPool:
     def __init__(
         self,
         n: int,
-        process_factory: Callable[[int, int], Any],
-        host: str = HOST,
+        process_factory: Callable[[int, int, Dict[str, str]], Any],
         timeout: float = JOB_TIMEOUT_S,
         startup_timeout: float = STARTUP_TIMEOUT_S,
         work_dir: Optional[str] = None,
@@ -107,12 +113,13 @@ class WorkerPool:
             raise ValueError("pool needs at least one worker")
         self._n = int(n)
         self._factory = process_factory
-        self._host = host
+        self._host = HOST
         self._timeout = float(timeout)
         self._startup_timeout = float(startup_timeout)
         self._owns_work_dir = work_dir is None
         self._work_dir = tempfile.mkdtemp(prefix="blendloop_pool_") if work_dir is None else work_dir
         os.makedirs(self._work_dir, exist_ok=True)
+        self._token = secrets.token_hex(16)
         self._queue = queue.Queue()
         self._all_lock = threading.Lock()
         self._all_slots = []
@@ -137,9 +144,8 @@ class WorkerPool:
         daemon_path: Optional[str] = None,
         timeout: float = JOB_TIMEOUT_S,
         work_dir: Optional[str] = None,
-        process_factory: Optional[Callable[[int, int], Any]] = None,
+        process_factory: Optional[Callable[[int, int, Dict[str, str]], Any]] = None,
         startup_timeout: float = STARTUP_TIMEOUT_S,
-        host: str = HOST,
     ) -> "WorkerPool":
         count = default_worker_count() if n is None else int(n)
         if process_factory is None:
@@ -148,11 +154,10 @@ class WorkerPool:
             daemon = daemon_path or os.path.join(
                 os.path.dirname(os.path.abspath(__file__)), "worker_daemon.py"
             )
-            process_factory = _default_process_factory(blender_bin, scene_path, daemon, work_dir)
+            process_factory = _default_process_factory(blender_bin, scene_path, daemon)
         return cls(
             count,
             process_factory,
-            host=host,
             timeout=timeout,
             startup_timeout=startup_timeout,
             work_dir=work_dir,
@@ -160,8 +165,14 @@ class WorkerPool:
 
     def _spawn_slot(self, index: int) -> WorkerSlot:
         port = find_free_port()
-        proc = self._factory(index, port)
-        slot = WorkerSlot(index, proc, self._host, port, self._timeout)
+        nonce = secrets.token_hex(16)
+        env = {
+            TOKEN_ENV: self._token,
+            NONCE_ENV: nonce,
+            OUT_DIR_ENV: self._work_dir,
+        }
+        proc = self._factory(index, port, env)
+        slot = WorkerSlot(index, proc, self._host, port, self._timeout, self._token, nonce)
         try:
             return slot.connect(self._startup_timeout)
         except Exception:
