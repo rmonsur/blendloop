@@ -1,0 +1,356 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "placement_0049",
+  "task_family": "placement",
+  "edit_description": "Move the in-scope objects so the rendered scene matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/placement_0049_start.png",
+    "goal": "assets/placement_0049_goal.png",
+    "final": "assets/placement_0049_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 5188.75562492758,
+      "tps": 789.3992887855782,
+      "prompt_tokens": 42069,
+      "cached_tokens": 23344,
+      "cache_hit_pct": 55.489790582138866,
+      "completion_tokens": 8192,
+      "est_usd": 0.019473283,
+      "render_ms": 0.0,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 1,
+      "v_score": 1.1537479451170907,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [],
+            "rationale": "initial scene"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0049_r0_candidate.png",
+      "heatmap": "assets/placement_0049_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4894.41725006327,
+      "tps": 836.8718461727085,
+      "prompt_tokens": 43483,
+      "cached_tokens": 42352,
+      "cache_hit_pct": 97.39898351079732,
+      "completion_tokens": 8192,
+      "est_usd": 0.013008589000000001,
+      "render_ms": 0.0,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 1,
+      "v_score": 1.1537479451170907,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [],
+            "rationale": "initial scene"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0049_r1_candidate.png",
+      "heatmap": "assets/placement_0049_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 2984.40512502566,
+      "tps": 313.6303419905005,
+      "prompt_tokens": 44929,
+      "cached_tokens": 43782,
+      "cache_hit_pct": 97.44708317567718,
+      "completion_tokens": 5032,
+      "est_usd": 0.008284599,
+      "render_ms": 524.1487910971045,
+      "polish_ms": 4480.293957982212,
+      "V_before_polish": 1.147302066461299,
+      "V_after_polish": 1.147119913894739,
+      "invalid_json_count": 3,
+      "v_score": 1.147119913894739,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "object": "red_couch",
+                "op": "set_transform",
+                "location": [
+                  1.1199999999999999,
+                  1.02,
+                  0.2693240064382553
+                ]
+              },
+              {
+                "object": "blue_couch",
+                "op": "set_transform",
+                "location": [
+                  0.2,
+                  0.2,
+                  0
+                ]
+              }
+            ],
+            "rationale": "Nudge the red and blue couches individually toward the red lobes at the top-right and top-left. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0049_r2_candidate.png",
+      "heatmap": "assets/placement_0049_r2_heatmap.png"
+    },
+    {
+      "round_idx": 3,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 5556.846374645829,
+      "tps": 737.1087346752613,
+      "prompt_tokens": 46525,
+      "cached_tokens": 24774,
+      "cache_hit_pct": 53.24879097259538,
+      "completion_tokens": 8192,
+      "est_usd": 0.020618043,
+      "render_ms": 0.0,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 1,
+      "v_score": 1.147119913894739,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "object": "red_couch",
+                "op": "set_transform",
+                "location": [
+                  1.1199999999999999,
+                  1.02,
+                  0.2693240064382553
+                ]
+              },
+              {
+                "object": "blue_couch",
+                "op": "set_transform",
+                "location": [
+                  0.2,
+                  0.2,
+                  0
+                ]
+              }
+            ],
+            "rationale": "Nudge the red and blue couches individually toward the red lobes at the top-right and top-left. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0049_r3_candidate.png",
+      "heatmap": "assets/placement_0049_r3_heatmap.png"
+    },
+    {
+      "round_idx": 4,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 5430.2567089907825,
+      "tps": 754.2921485126703,
+      "prompt_tokens": 48239,
+      "cached_tokens": 46958,
+      "cache_hit_pct": 97.3444723149319,
+      "completion_tokens": 8192,
+      "est_usd": 0.013097081,
+      "render_ms": 0.0,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 1,
+      "v_score": 1.147119913894739,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "object": "red_couch",
+                "op": "set_transform",
+                "location": [
+                  1.1199999999999999,
+                  1.02,
+                  0.2693240064382553
+                ]
+              },
+              {
+                "object": "blue_couch",
+                "op": "set_transform",
+                "location": [
+                  0.2,
+                  0.2,
+                  0
+                ]
+              }
+            ],
+            "rationale": "Nudge the red and blue couches individually toward the red lobes at the top-right and top-left. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0049_r4_candidate.png",
+      "heatmap": "assets/placement_0049_r4_heatmap.png"
+    },
+    {
+      "round_idx": 5,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4927.490042056888,
+      "tps": 831.2548508551022,
+      "prompt_tokens": 50071,
+      "cached_tokens": 48732,
+      "cache_hit_pct": 97.3257973677378,
+      "completion_tokens": 8192,
+      "est_usd": 0.013131249000000001,
+      "render_ms": 0.0,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 1,
+      "v_score": 1.147119913894739,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "object": "red_couch",
+                "op": "set_transform",
+                "location": [
+                  1.1199999999999999,
+                  1.02,
+                  0.2693240064382553
+                ]
+              },
+              {
+                "object": "blue_couch",
+                "op": "set_transform",
+                "location": [
+                  0.2,
+                  0.2,
+                  0
+                ]
+              }
+            ],
+            "rationale": "Nudge the red and blue couches individually toward the red lobes at the top-right and top-left. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0049_r5_candidate.png",
+      "heatmap": "assets/placement_0049_r5_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 1.147119913894739,
+    "est_usd_total": 0.087612844,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 6
+    },
+    "rounds_completed": 6
+  },
+  "param_errors": {
+    "start": {
+      "position_error_m": 6.785889391429765,
+      "rotation_error_deg": 0,
+      "total": 6.785889391429765,
+      "missing": []
+    },
+    "final": {
+      "position_error_m": 8.136351665721646,
+      "rotation_error_deg": 0,
+      "total": 8.136351665721646,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 1.1990103575807538,
+  "success": false,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {
+    "S2b": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.1990103575807538,
+      "success": false,
+      "est_usd_total": 0.087612844,
+      "final_param_error": 8.136351665721646,
+      "best_edits": [
+        {
+          "object": "red_couch",
+          "op": "set_transform",
+          "location": [
+            1.1199999999999999,
+            1.02,
+            0.2693240064382553
+          ]
+        },
+        {
+          "object": "blue_couch",
+          "op": "set_transform",
+          "location": [
+            0.2,
+            0.2,
+            0
+          ]
+        }
+      ]
+    },
+    "S2a": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.0,
+      "success": false,
+      "est_usd_total": 0.03889424700000001,
+      "final_param_error": 6.785889525852738
+    }
+  },
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement49",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement49/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement49/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement49/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement49/renders/goal/render1.png",
+    "blender_instance_id": "placement49"
+  },
+  "blender_instance_id": "placement49",
+  "best_edits": [
+    {
+      "object": "red_couch",
+      "op": "set_transform",
+      "location": [
+        1.1199999999999999,
+        1.02,
+        0.2693240064382553
+      ]
+    },
+    {
+      "object": "blue_couch",
+      "op": "set_transform",
+      "location": [
+        0.2,
+        0.2,
+        0
+      ]
+    }
+  ],
+  "stop_reason": "stall",
+  "start_v": 1.1537479451170907
+}

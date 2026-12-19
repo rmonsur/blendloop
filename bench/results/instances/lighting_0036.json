@@ -1,0 +1,291 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "lighting_0036",
+  "task_family": "lighting",
+  "edit_description": "Adjust the in-scope lights so the rendered scene matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/lighting_0036_start.png",
+    "goal": "assets/lighting_0036_goal.png",
+    "final": "assets/lighting_0036_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3212.9386248998344,
+      "tps": 291.63333302988684,
+      "prompt_tokens": 56193,
+      "cached_tokens": 2512,
+      "cache_hit_pct": 4.470307689569875,
+      "completion_tokens": 937,
+      "est_usd": 0.021553459,
+      "render_ms": 7020.930457860231,
+      "polish_ms": 9045.377625152469,
+      "V_before_polish": 1.2574335144400075,
+      "V_after_polish": 1.245957888784887,
+      "invalid_json_count": 0,
+      "v_score": 1.245957888784887,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "corner lamp",
+                "energy": 138.82714843749997,
+                "op": "set_light",
+                "color": [
+                  1.0,
+                  0.9,
+                  0.6
+                ]
+              },
+              {
+                "light": "floor light",
+                "energy": 113.0296875,
+                "op": "set_light",
+                "color": [
+                  1.0,
+                  0.85,
+                  0.6
+                ]
+              }
+            ],
+            "rationale": "Keep corner lamp energy but shift hue warm and raise floor light for the bright warm reference. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0036_r0_candidate.png",
+      "heatmap": "assets/lighting_0036_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 2886.208957992494,
+      "tps": 320.1431405169947,
+      "prompt_tokens": 114020,
+      "cached_tokens": 112790,
+      "cache_hit_pct": 98.92124188738818,
+      "completion_tokens": 2931,
+      "est_usd": 0.00564728,
+      "render_ms": 1336.7267912253737,
+      "polish_ms": 9201.432374771684,
+      "V_before_polish": 1.2401139730608726,
+      "V_after_polish": 1.2368817783442292,
+      "invalid_json_count": 1,
+      "v_score": 1.2368817783442292,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "corner lamp",
+                "energy": 230.38242187499995,
+                "op": "set_light",
+                "color": [
+                  1.0,
+                  0.88,
+                  0.65
+                ]
+              },
+              {
+                "light": "floor light",
+                "energy": 113.0296875,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Stronger warm corner lamp plus moderate floor light to fill Q4/Q5/Q8. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0036_r1_candidate.png",
+      "heatmap": "assets/lighting_0036_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3392.6842911168933,
+      "tps": 221.94814942598376,
+      "prompt_tokens": 115680,
+      "cached_tokens": 114412,
+      "cache_hit_pct": 98.90387275242047,
+      "completion_tokens": 3296,
+      "est_usd": 0.006220384,
+      "render_ms": 1317.9889996536076,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 1,
+      "v_score": 1.2368817783442292,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "corner lamp",
+                "energy": 230.38242187499995,
+                "op": "set_light",
+                "color": [
+                  1.0,
+                  0.88,
+                  0.65
+                ]
+              },
+              {
+                "light": "floor light",
+                "energy": 113.0296875,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Stronger warm corner lamp plus moderate floor light to fill Q4/Q5/Q8. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0036_r2_candidate.png",
+      "heatmap": "assets/lighting_0036_r2_heatmap.png"
+    },
+    {
+      "round_idx": 3,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4445.659915916622,
+      "tps": 219.31502149079054,
+      "prompt_tokens": 117521,
+      "cached_tokens": 116178,
+      "cache_hit_pct": 98.85722551714161,
+      "completion_tokens": 5071,
+      "est_usd": 0.008923371,
+      "render_ms": 0.0,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 1,
+      "v_score": 1.2368817783442292,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "corner lamp",
+                "energy": 230.38242187499995,
+                "op": "set_light",
+                "color": [
+                  1.0,
+                  0.88,
+                  0.65
+                ]
+              },
+              {
+                "light": "floor light",
+                "energy": 113.0296875,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Stronger warm corner lamp plus moderate floor light to fill Q4/Q5/Q8. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0036_r3_candidate.png",
+      "heatmap": "assets/lighting_0036_r3_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 1.2368817783442292,
+    "est_usd_total": 0.042344494,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 4
+    },
+    "rounds_completed": 4
+  },
+  "param_errors": {
+    "start": {
+      "color_rgb_distance": 0.670820393249937,
+      "energy_rel_pct": 0.0,
+      "position_error_m": 0,
+      "rotation_error_deg": 0,
+      "total": 0.670820393249937,
+      "missing": []
+    },
+    "final": {
+      "color_rgb_distance": 0.3352610922848042,
+      "energy_rel_pct": 193.41210937499994,
+      "position_error_m": 0,
+      "rotation_error_deg": 0,
+      "total": 193.74737046728475,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 288.8215272177892,
+  "success": false,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {
+    "S2b": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 288.8215272177892,
+      "success": false,
+      "est_usd_total": 0.042344494,
+      "final_param_error": 193.74737046728475,
+      "best_edits": [
+        {
+          "light": "corner lamp",
+          "energy": 230.38242187499995,
+          "op": "set_light",
+          "color": [
+            1.0,
+            0.88,
+            0.65
+          ]
+        },
+        {
+          "light": "floor light",
+          "energy": 113.0296875,
+          "op": "set_light"
+        }
+      ]
+    },
+    "S2a": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 45.062923398347905,
+      "success": false,
+      "est_usd_total": 0.011434532,
+      "final_param_error": 30.229128805395447
+    }
+  },
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting36",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting36/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting36/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting36/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting36/renders/goal/render1.png",
+    "blender_instance_id": "lighting36"
+  },
+  "blender_instance_id": "lighting36",
+  "best_edits": [
+    {
+      "light": "corner lamp",
+      "energy": 230.38242187499995,
+      "op": "set_light",
+      "color": [
+        1.0,
+        0.88,
+        0.65
+      ]
+    },
+    {
+      "light": "floor light",
+      "energy": 113.0296875,
+      "op": "set_light"
+    }
+  ],
+  "stop_reason": "budget",
+  "start_v": 1.2797267615147543
+}

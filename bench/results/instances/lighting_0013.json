@@ -1,0 +1,306 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "lighting_0013",
+  "task_family": "lighting",
+  "edit_description": "Adjust the in-scope lights so the rendered scene matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/lighting_0013_start.png",
+    "goal": "assets/lighting_0013_goal.png",
+    "final": "assets/lighting_0013_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3067.1697915531695,
+      "tps": 201.81471586760364,
+      "prompt_tokens": 9061,
+      "cached_tokens": 8054,
+      "cache_hit_pct": 88.88643637567597,
+      "completion_tokens": 619,
+      "est_usd": 0.001362503,
+      "render_ms": 650.0101247802377,
+      "polish_ms": 1337.1281251311302,
+      "V_before_polish": 1.0369649583231428,
+      "V_after_polish": 1.0159003227623646,
+      "invalid_json_count": 0,
+      "v_score": 1.0159003227623646,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 229.92880859374995,
+                "color": [
+                  0.6,
+                  0.68,
+                  1.0
+                ]
+              }
+            ],
+            "rationale": "Stronger dim plus deeper blue to match the darker, bluer reference. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0013_r0_candidate.png",
+      "heatmap": "assets/lighting_0013_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 6981.324375141412,
+      "tps": 151.11745899625674,
+      "prompt_tokens": 9804,
+      "cached_tokens": 8876,
+      "cache_hit_pct": 90.53447572419421,
+      "completion_tokens": 1055,
+      "est_usd": 0.0019926320000000003,
+      "render_ms": 101.10716708004475,
+      "polish_ms": 1327.5045841000974,
+      "V_before_polish": 1.015070781366656,
+      "V_after_polish": 1.0133815110132458,
+      "invalid_json_count": 0,
+      "v_score": 1.0133815110132458,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 230.12656250000003,
+                "color": [
+                  0.55,
+                  0.65,
+                  1.0
+                ]
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 29.581249999999997,
+                "color": [
+                  0.6,
+                  0.68,
+                  1.0
+                ]
+              }
+            ],
+            "rationale": "Deepen top_area blue and add a small side fill to brighten the middle shelves. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0013_r1_candidate.png",
+      "heatmap": "assets/lighting_0013_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4276.015332899988,
+      "tps": 431.00874447755547,
+      "prompt_tokens": 10635,
+      "cached_tokens": 9618,
+      "cache_hit_pct": 90.43723554301833,
+      "completion_tokens": 1843,
+      "est_usd": 0.003213201,
+      "render_ms": 99.65591598302126,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.0133815110132458,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 230.12656250000003,
+                "color": [
+                  0.55,
+                  0.65,
+                  1.0
+                ]
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 29.581249999999997,
+                "color": [
+                  0.6,
+                  0.68,
+                  1.0
+                ]
+              }
+            ],
+            "rationale": "Deepen top_area blue and add a small side fill to brighten the middle shelves. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0013_r2_candidate.png",
+      "heatmap": "assets/lighting_0013_r2_heatmap.png"
+    },
+    {
+      "round_idx": 3,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3477.904084138572,
+      "tps": 243.5374810544236,
+      "prompt_tokens": 23163,
+      "cached_tokens": 18504,
+      "cache_hit_pct": 79.88602512627898,
+      "completion_tokens": 4943,
+      "est_usd": 0.009291153,
+      "render_ms": 115.03554228693247,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.0133815110132458,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 230.12656250000003,
+                "color": [
+                  0.55,
+                  0.65,
+                  1.0
+                ]
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 29.581249999999997,
+                "color": [
+                  0.6,
+                  0.68,
+                  1.0
+                ]
+              }
+            ],
+            "rationale": "Deepen top_area blue and add a small side fill to brighten the middle shelves. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0013_r3_candidate.png",
+      "heatmap": "assets/lighting_0013_r3_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 1.0133815110132458,
+    "est_usd_total": 0.015859489,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 4
+    },
+    "rounds_completed": 4
+  },
+  "param_errors": {
+    "start": {
+      "color_rgb_distance": 1.0216320276890305,
+      "energy_rel_pct": 0.0,
+      "position_error_m": 0.0,
+      "rotation_error_deg": 0,
+      "total": 1.0216320276890305,
+      "missing": []
+    },
+    "final": {
+      "color_rgb_distance": 0.9662675597980501,
+      "energy_rel_pct": 49.863671874999994,
+      "position_error_m": 0.0,
+      "rotation_error_deg": 0,
+      "total": 50.82993943479804,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 49.75366673828467,
+  "success": false,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {
+    "S2b": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 49.75366673828467,
+      "success": false,
+      "est_usd_total": 0.015859489,
+      "final_param_error": 50.82993943479804,
+      "best_edits": [
+        {
+          "op": "set_light",
+          "light": "top_area",
+          "energy": 230.12656250000003,
+          "color": [
+            0.55,
+            0.65,
+            1.0
+          ]
+        },
+        {
+          "op": "set_light",
+          "light": "side_area_1",
+          "energy": 29.581249999999997,
+          "color": [
+            0.6,
+            0.68,
+            1.0
+          ]
+        }
+      ]
+    },
+    "S2a": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 39.66665078996235,
+      "success": false,
+      "est_usd_total": 0.008776469,
+      "final_param_error": 40.52472087818192
+    }
+  },
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting13",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting13/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting13/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting13/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting13/renders/goal/render1.png",
+    "blender_instance_id": "lighting13"
+  },
+  "blender_instance_id": "lighting13",
+  "best_edits": [
+    {
+      "op": "set_light",
+      "light": "top_area",
+      "energy": 230.12656250000003,
+      "color": [
+        0.55,
+        0.65,
+        1.0
+      ]
+    },
+    {
+      "op": "set_light",
+      "light": "side_area_1",
+      "energy": 29.581249999999997,
+      "color": [
+        0.6,
+        0.68,
+        1.0
+      ]
+    }
+  ],
+  "stop_reason": "stall",
+  "start_v": 1.1759070311039401
+}

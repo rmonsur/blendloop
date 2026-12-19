@@ -1,0 +1,580 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "lighting_0011",
+  "task_family": "lighting",
+  "edit_description": "Adjust the in-scope lights so the rendered scene matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/lighting_0011_start.png",
+    "goal": "assets/lighting_0011_goal.png",
+    "final": "assets/lighting_0011_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 2744.904042221606,
+      "tps": 227.69466268633283,
+      "prompt_tokens": 9054,
+      "cached_tokens": 0,
+      "cache_hit_pct": 0.0,
+      "completion_tokens": 625,
+      "est_usd": 0.00433275,
+      "render_ms": 8117.419084068388,
+      "polish_ms": 1439.5819162018597,
+      "V_before_polish": 1.3936617951169425,
+      "V_after_polish": 1.353056498871561,
+      "invalid_json_count": 0,
+      "v_score": 1.353056498871561,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 1019.9375,
+                "color": [
+                  1.0,
+                  0.92,
+                  0.82
+                ]
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 509.92500000000007,
+                "color": [
+                  1.0,
+                  0.92,
+                  0.82
+                ]
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_2",
+                "energy": 510.125,
+                "color": [
+                  1.0,
+                  0.92,
+                  0.82
+                ]
+              }
+            ],
+            "rationale": "Warm-tinted area lights at moderate energy to match the warm wood tone in the reference. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0011_r0_candidate.png",
+      "heatmap": "assets/lighting_0011_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3365.298875141889,
+      "tps": 229.10297973682734,
+      "prompt_tokens": 9868,
+      "cached_tokens": 8868,
+      "cache_hit_pct": 89.86623429266315,
+      "completion_tokens": 771,
+      "est_usd": 0.001593576,
+      "render_ms": 109.78337470442057,
+      "polish_ms": 1368.5845830477774,
+      "V_before_polish": 1.2068481789023093,
+      "V_after_polish": 1.1615322758230056,
+      "invalid_json_count": 0,
+      "v_score": 1.1615322758230056,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 475.93749999999983,
+                "color": [
+                  1.0,
+                  0.97,
+                  0.94
+                ]
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 237.925,
+                "color": [
+                  1.0,
+                  0.97,
+                  0.94
+                ]
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_2",
+                "energy": 238.125,
+                "color": [
+                  1.0,
+                  0.97,
+                  0.94
+                ]
+              }
+            ],
+            "rationale": "Aggressive 45 percent reduction with near-neutral colour in case the reference is much dimmer than the last round. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0011_r1_candidate.png",
+      "heatmap": "assets/lighting_0011_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3132.5187501497567,
+      "tps": 249.95859959739013,
+      "prompt_tokens": 10803,
+      "cached_tokens": 9682,
+      "cache_hit_pct": 89.62325280014811,
+      "completion_tokens": 783,
+      "est_usd": 0.001662649,
+      "render_ms": 101.59950004890561,
+      "polish_ms": 1376.505209133029,
+      "V_before_polish": 1.0210703643291137,
+      "V_after_polish": 1.0144237576533515,
+      "invalid_json_count": 0,
+      "v_score": 1.0144237576533515,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 225.375
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 131.9375
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_2",
+                "energy": 132.125
+              }
+            ],
+            "rationale": "Stronger ~45% reduction to test a darker match. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0011_r2_candidate.png",
+      "heatmap": "assets/lighting_0011_r2_heatmap.png"
+    },
+    {
+      "round_idx": 3,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3705.5569579824805,
+      "tps": 175.68209243083447,
+      "prompt_tokens": 11812,
+      "cached_tokens": 10618,
+      "cache_hit_pct": 89.89163562478835,
+      "completion_tokens": 651,
+      "est_usd": 0.001498576,
+      "render_ms": 102.34329104423523,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.0144237576533515,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 225.375
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 131.9375
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_2",
+                "energy": 132.125
+              }
+            ],
+            "rationale": "Stronger ~45% reduction to test a darker match. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0011_r3_candidate.png",
+      "heatmap": "assets/lighting_0011_r3_heatmap.png"
+    },
+    {
+      "round_idx": 4,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3837.9828752949834,
+      "tps": 218.6044146785088,
+      "prompt_tokens": 12774,
+      "cached_tokens": 11626,
+      "cache_hit_pct": 91.0129951463911,
+      "completion_tokens": 839,
+      "est_usd": 0.001770382,
+      "render_ms": 139.39374964684248,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.0144237576533515,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 225.375
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 131.9375
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_2",
+                "energy": 132.125
+              }
+            ],
+            "rationale": "Stronger ~45% reduction to test a darker match. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0011_r4_candidate.png",
+      "heatmap": "assets/lighting_0011_r4_heatmap.png"
+    },
+    {
+      "round_idx": 5,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4022.182875312865,
+      "tps": 374.4235522565234,
+      "prompt_tokens": 13691,
+      "cached_tokens": 12588,
+      "cache_hit_pct": 91.94361259221387,
+      "completion_tokens": 1506,
+      "est_usd": 0.002760741,
+      "render_ms": 107.0896671153605,
+      "polish_ms": 1387.1314581483603,
+      "V_before_polish": 1.0006359551478483,
+      "V_after_polish": 0.9877422386024468,
+      "invalid_json_count": 0,
+      "v_score": 0.9877422386024468,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 320.1124999999999
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 80.525
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_2",
+                "energy": 80.86250000000003
+              }
+            ],
+            "rationale": "Shift energy from the low side lights to the high top light so the far floor (red Q4/Q6) brightens and the near floor (blue Q7/Q8) dims. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0011_r5_candidate.png",
+      "heatmap": "assets/lighting_0011_r5_heatmap.png"
+    },
+    {
+      "round_idx": 6,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4510.174042079598,
+      "tps": 225.49018962715485,
+      "prompt_tokens": 14614,
+      "cached_tokens": 13506,
+      "cache_hit_pct": 92.41822909538799,
+      "completion_tokens": 1017,
+      "est_usd": 0.002035542,
+      "render_ms": 117.70820803940296,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 0.9877422386024468,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 320.1124999999999
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 80.525
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_2",
+                "energy": 80.86250000000003
+              }
+            ],
+            "rationale": "Shift energy from the low side lights to the high top light so the far floor (red Q4/Q6) brightens and the near floor (blue Q7/Q8) dims. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0011_r6_candidate.png",
+      "heatmap": "assets/lighting_0011_r6_heatmap.png"
+    },
+    {
+      "round_idx": 7,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3761.7828748188913,
+      "tps": 166.14462365271154,
+      "prompt_tokens": 31138,
+      "cached_tokens": 16938,
+      "cache_hit_pct": 54.39655726122423,
+      "completion_tokens": 1676,
+      "est_usd": 0.007957566,
+      "render_ms": 106.94412514567375,
+      "polish_ms": 1350.9805840440094,
+      "V_before_polish": 0.9864278200822939,
+      "V_after_polish": 0.9765592702954811,
+      "invalid_json_count": 0,
+      "v_score": 0.9765592702954811,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 360.1124999999999
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 59.275000000000006
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_2",
+                "energy": 59.612500000000004
+              }
+            ],
+            "rationale": "Milder rebalance of top versus side energy toward the Q4/Q6 red residual. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0011_r7_candidate.png",
+      "heatmap": "assets/lighting_0011_r7_heatmap.png"
+    },
+    {
+      "round_idx": 8,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3917.156415991485,
+      "tps": 135.04694319593642,
+      "prompt_tokens": 16484,
+      "cached_tokens": 15358,
+      "cache_hit_pct": 93.16913370541131,
+      "completion_tokens": 529,
+      "est_usd": 0.0013232559999999999,
+      "render_ms": 109.84466737136245,
+      "polish_ms": 1380.1622921600938,
+      "V_before_polish": 0.9690239189156575,
+      "V_after_polish": 0.965356795260663,
+      "invalid_json_count": 0,
+      "v_score": 0.965356795260663,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 400.1124999999999
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 33.775000000000006
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_2",
+                "energy": 34.112500000000004
+              }
+            ],
+            "rationale": "Continue the winning gradient: raise top_area and cut side lights further to reduce the blue floor lobe in Q7/Q8. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0011_r8_candidate.png",
+      "heatmap": "assets/lighting_0011_r8_heatmap.png"
+    },
+    {
+      "round_idx": 9,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4012.691625393927,
+      "tps": 142.04929090309622,
+      "prompt_tokens": 17427,
+      "cached_tokens": 15358,
+      "cache_hit_pct": 88.12761806392379,
+      "completion_tokens": 570,
+      "est_usd": 0.0017383809999999998,
+      "render_ms": 0.0,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 0.965356795260663,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 400.1124999999999
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 33.775000000000006
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_2",
+                "energy": 34.112500000000004
+              }
+            ],
+            "rationale": "Continue the winning gradient: raise top_area and cut side lights further to reduce the blue floor lobe in Q7/Q8. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0011_r9_candidate.png",
+      "heatmap": "assets/lighting_0011_r9_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 0.965356795260663,
+    "est_usd_total": 0.026673419,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 10
+    },
+    "rounds_completed": 10
+  },
+  "param_errors": {
+    "start": {
+      "color_rgb_distance": 0.0,
+      "energy_rel_pct": 100.0,
+      "position_error_m": 0.0,
+      "rotation_error_deg": 0,
+      "total": 100.0,
+      "missing": []
+    },
+    "final": {
+      "color_rgb_distance": 0.0,
+      "energy_rel_pct": 16.99999999999998,
+      "position_error_m": 0.0,
+      "rotation_error_deg": 0,
+      "total": 16.99999999999998,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 0.1699999999999998,
+  "success": true,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {
+    "S2b": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.1699999999999998,
+      "success": true,
+      "est_usd_total": 0.026673419,
+      "final_param_error": 16.99999999999998,
+      "best_edits": [
+        {
+          "op": "set_light",
+          "light": "top_area",
+          "energy": 400.1124999999999
+        },
+        {
+          "op": "set_light",
+          "light": "side_area_1",
+          "energy": 33.775000000000006
+        },
+        {
+          "op": "set_light",
+          "light": "side_area_2",
+          "energy": 34.112500000000004
+        }
+      ]
+    },
+    "S2a": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 30001.0,
+      "success": false,
+      "est_usd_total": 0.01511938,
+      "final_param_error": 3000100.0
+    }
+  },
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting11",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting11/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting11/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting11/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting11/renders/goal/render1.png",
+    "blender_instance_id": "lighting11"
+  },
+  "blender_instance_id": "lighting11",
+  "best_edits": [
+    {
+      "op": "set_light",
+      "light": "top_area",
+      "energy": 400.1124999999999
+    },
+    {
+      "op": "set_light",
+      "light": "side_area_1",
+      "energy": 33.775000000000006
+    },
+    {
+      "op": "set_light",
+      "light": "side_area_2",
+      "energy": 34.112500000000004
+    }
+  ],
+  "stop_reason": "budget",
+  "start_v": 1.4319253943250785
+}

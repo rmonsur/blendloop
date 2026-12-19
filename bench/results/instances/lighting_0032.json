@@ -1,0 +1,310 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "lighting_0032",
+  "task_family": "lighting",
+  "edit_description": "Adjust the in-scope lights so the rendered scene matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/lighting_0032_start.png",
+    "goal": "assets/lighting_0032_goal.png",
+    "final": "assets/lighting_0032_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3019.956916105002,
+      "tps": 516.2325302344792,
+      "prompt_tokens": 26970,
+      "cached_tokens": 2484,
+      "cache_hit_pct": 9.210233592880979,
+      "completion_tokens": 1559,
+      "est_usd": 0.011538138000000002,
+      "render_ms": 5795.046292245388,
+      "polish_ms": 6714.613374788314,
+      "V_before_polish": 1.1783995683760473,
+      "V_after_polish": 1.1780990916858662,
+      "invalid_json_count": 0,
+      "v_score": 1.1780990916858662,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "top light",
+                "energy": 40.142382812499996,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Energy-only step: reduce top light by about 30 percent to darken the over-bright bed and floor. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0032_r0_candidate.png",
+      "heatmap": "assets/lighting_0032_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4874.315542168915,
+      "tps": 616.4968135532051,
+      "prompt_tokens": 27697,
+      "cached_tokens": 26784,
+      "cache_hit_pct": 96.70361410983139,
+      "completion_tokens": 3005,
+      "est_usd": 0.005037363,
+      "render_ms": 1046.6113328002393,
+      "polish_ms": 6789.576707873493,
+      "V_before_polish": 1.1685521058963664,
+      "V_after_polish": 1.1685521058963664,
+      "invalid_json_count": 0,
+      "v_score": 1.1685521058963664,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "wall light",
+                "energy": 12,
+                "op": "set_light",
+                "location": [
+                  -1.4,
+                  -0.4,
+                  2.3
+                ]
+              }
+            ],
+            "rationale": "Bring the warm wall light into the room near the lamp fixture to fill the red residual on the left wall."
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0032_r1_candidate.png",
+      "heatmap": "assets/lighting_0032_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 2954.522625077516,
+      "tps": 196.98613747617873,
+      "prompt_tokens": 28471,
+      "cached_tokens": 27512,
+      "cache_hit_pct": 96.63166028590496,
+      "completion_tokens": 582,
+      "est_usd": 0.001425209,
+      "render_ms": 1058.042749762535,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.1685521058963664,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "wall light",
+                "energy": 12,
+                "op": "set_light",
+                "location": [
+                  -1.4,
+                  -0.4,
+                  2.3
+                ]
+              }
+            ],
+            "rationale": "Bring the warm wall light into the room near the lamp fixture to fill the red residual on the left wall."
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0032_r2_candidate.png",
+      "heatmap": "assets/lighting_0032_r2_heatmap.png"
+    },
+    {
+      "round_idx": 3,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3290.565500035882,
+      "tps": 446.42782524279835,
+      "prompt_tokens": 29291,
+      "cached_tokens": 28286,
+      "cache_hit_pct": 96.56891195247687,
+      "completion_tokens": 1469,
+      "est_usd": 0.002778377,
+      "render_ms": 1193.1142075918615,
+      "polish_ms": 6570.623124949634,
+      "V_before_polish": 1.1685472798825594,
+      "V_after_polish": 1.168401282248156,
+      "invalid_json_count": 0,
+      "v_score": 1.168401282248156,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "wall light",
+                "energy": 51.8625,
+                "op": "set_light",
+                "location": [
+                  -1.7500000000000002,
+                  -0.49,
+                  2.35
+                ],
+                "color": [
+                  1.0,
+                  0.78,
+                  0.5
+                ]
+              }
+            ],
+            "rationale": "Stronger warm wall light at the lamp to lift the Q1/Q4 red lobe more aggressively. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0032_r3_candidate.png",
+      "heatmap": "assets/lighting_0032_r3_heatmap.png"
+    },
+    {
+      "round_idx": 4,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3221.1048332974315,
+      "tps": 410.4181851935176,
+      "prompt_tokens": 30143,
+      "cached_tokens": 29106,
+      "cache_hit_pct": 96.55973194439837,
+      "completion_tokens": 1322,
+      "est_usd": 0.002575617,
+      "render_ms": 982.803416904062,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.168401282248156,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "wall light",
+                "energy": 51.8625,
+                "op": "set_light",
+                "location": [
+                  -1.7500000000000002,
+                  -0.49,
+                  2.35
+                ],
+                "color": [
+                  1.0,
+                  0.78,
+                  0.5
+                ]
+              }
+            ],
+            "rationale": "Stronger warm wall light at the lamp to lift the Q1/Q4 red lobe more aggressively. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0032_r4_candidate.png",
+      "heatmap": "assets/lighting_0032_r4_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 1.168401282248156,
+    "est_usd_total": 0.023354704,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 5
+    },
+    "rounds_completed": 5
+  },
+  "param_errors": {
+    "start": {
+      "color_rgb_distance": 0.619331364453132,
+      "energy_rel_pct": 32.0,
+      "position_error_m": 0,
+      "rotation_error_deg": 0,
+      "total": 32.61933136445313,
+      "missing": []
+    },
+    "final": {
+      "color_rgb_distance": 0.753862267949648,
+      "energy_rel_pct": 79.725,
+      "position_error_m": 0,
+      "rotation_error_deg": 0,
+      "total": 80.47886226794964,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 2.4672137319053498,
+  "success": false,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {
+    "S2b": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 2.4672137319053498,
+      "success": false,
+      "est_usd_total": 0.023354704,
+      "final_param_error": 80.47886226794964,
+      "best_edits": [
+        {
+          "light": "wall light",
+          "energy": 51.8625,
+          "op": "set_light",
+          "location": [
+            -1.7500000000000002,
+            -0.49,
+            2.35
+          ],
+          "color": [
+            1.0,
+            0.78,
+            0.5
+          ]
+        }
+      ]
+    },
+    "S2a": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.3543794035687258,
+      "success": false,
+      "est_usd_total": 0.030600253999999997,
+      "final_param_error": 76.6840563036288
+    }
+  },
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting32",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting32/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting32/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting32/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting32/renders/goal/render1.png",
+    "blender_instance_id": "lighting32"
+  },
+  "blender_instance_id": "lighting32",
+  "best_edits": [
+    {
+      "light": "wall light",
+      "energy": 51.8625,
+      "op": "set_light",
+      "location": [
+        -1.7500000000000002,
+        -0.49,
+        2.35
+      ],
+      "color": [
+        1.0,
+        0.78,
+        0.5
+      ]
+    }
+  ],
+  "stop_reason": "stall",
+  "start_v": 1.2091577859058222
+}

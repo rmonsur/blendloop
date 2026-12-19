@@ -1,0 +1,208 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "placement_0011",
+  "task_family": "placement",
+  "edit_description": "Move the in-scope objects so the rendered scene matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/placement_0011_start.png",
+    "goal": "assets/placement_0011_goal.png",
+    "final": "assets/placement_0011_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3967.2840829007328,
+      "tps": 501.854658853735,
+      "prompt_tokens": 5499,
+      "cached_tokens": 2510,
+      "cache_hit_pct": 45.644662665939265,
+      "completion_tokens": 1991,
+      "est_usd": 0.004124945,
+      "render_ms": 2553.6585417576134,
+      "polish_ms": 16573.388625402004,
+      "V_before_polish": 1.403123946860195,
+      "V_after_polish": 1.4030806350470932,
+      "invalid_json_count": 0,
+      "v_score": 1.4030806350470932,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "object": "Soccer Ball",
+                "location": [
+                  0.13,
+                  -0.09,
+                  0.01
+                ],
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Alternative center placement offset the opposite way to test silhouette alignment. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0011_r0_candidate.png",
+      "heatmap": "assets/placement_0011_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 5256.912374868989,
+      "tps": 571.4380963169211,
+      "prompt_tokens": 6225,
+      "cached_tokens": 5314,
+      "cache_hit_pct": 85.36546184738955,
+      "completion_tokens": 3004,
+      "est_usd": 0.004884823,
+      "render_ms": 2538.5045409202576,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.4030806350470932,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "object": "Soccer Ball",
+                "location": [
+                  0.13,
+                  -0.09,
+                  0.01
+                ],
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Alternative center placement offset the opposite way to test silhouette alignment. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0011_r1_candidate.png",
+      "heatmap": "assets/placement_0011_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 5379.847792442888,
+      "tps": 341.0877167524401,
+      "prompt_tokens": 14037,
+      "cached_tokens": 12846,
+      "cache_hit_pct": 91.5152810429579,
+      "completion_tokens": 5931,
+      "est_usd": 0.009433047,
+      "render_ms": 1379.7353329136968,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 3,
+      "v_score": 1.4030806350470932,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "object": "Soccer Ball",
+                "location": [
+                  0.13,
+                  -0.09,
+                  0.01
+                ],
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Alternative center placement offset the opposite way to test silhouette alignment. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0011_r2_candidate.png",
+      "heatmap": "assets/placement_0011_r2_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 1.4030806350470932,
+    "est_usd_total": 0.018442815,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 3
+    },
+    "rounds_completed": 3
+  },
+  "param_errors": {
+    "start": {
+      "position_error_m": 1.7269916039170543,
+      "rotation_error_deg": 0,
+      "total": 1.7269916039170543,
+      "missing": []
+    },
+    "final": {
+      "position_error_m": 0.1584297951775486,
+      "rotation_error_deg": 0,
+      "total": 0.1584297951775486,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 0.09173744378270748,
+  "success": true,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {
+    "S2b": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.09173744378270748,
+      "success": true,
+      "est_usd_total": 0.018442815,
+      "final_param_error": 0.1584297951775486,
+      "best_edits": [
+        {
+          "object": "Soccer Ball",
+          "location": [
+            0.13,
+            -0.09,
+            0.01
+          ],
+          "op": "set_transform"
+        }
+      ]
+    },
+    "S2a": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.070917826031971,
+      "success": true,
+      "est_usd_total": 0.014702118,
+      "final_param_error": 0.12247448713915891
+    }
+  },
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement11",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement11/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement11/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement11/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement11/renders/goal/render1.png",
+    "blender_instance_id": "placement11"
+  },
+  "blender_instance_id": "placement11",
+  "best_edits": [
+    {
+      "object": "Soccer Ball",
+      "location": [
+        0.13,
+        -0.09,
+        0.01
+      ],
+      "op": "set_transform"
+    }
+  ],
+  "stop_reason": "stall",
+  "start_v": 1.4090426254159063
+}

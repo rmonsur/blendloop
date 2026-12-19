@@ -1,0 +1,256 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "lighting_0012",
+  "task_family": "lighting",
+  "edit_description": "Adjust the in-scope lights so the rendered scene matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/lighting_0012_start.png",
+    "goal": "assets/lighting_0012_goal.png",
+    "final": "assets/lighting_0012_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3781.4393751323223,
+      "tps": 433.6972875421577,
+      "prompt_tokens": 9061,
+      "cached_tokens": 2638,
+      "cache_hit_pct": 29.11378435051319,
+      "completion_tokens": 1640,
+      "est_usd": 0.0048870910000000005,
+      "render_ms": 572.3034162074327,
+      "polish_ms": 1337.1396251022816,
+      "V_before_polish": 0.9864718131443098,
+      "V_after_polish": 0.9863943619106044,
+      "invalid_json_count": 0,
+      "v_score": 0.9863943619106044,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 340.14238281249993,
+                "color": [
+                  1.0,
+                  0.72,
+                  0.95
+                ]
+              }
+            ],
+            "rationale": "Tint top_area magenta and trim energy to match the purple floor and cut the blue excess in Q7-Q9. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0012_r0_candidate.png",
+      "heatmap": "assets/lighting_0012_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3487.4055827967823,
+      "tps": 304.23762731638277,
+      "prompt_tokens": 9803,
+      "cached_tokens": 2638,
+      "cache_hit_pct": 26.910129552177906,
+      "completion_tokens": 1061,
+      "est_usd": 0.004296841,
+      "render_ms": 108.63075032830238,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 0.9863943619106044,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 340.14238281249993,
+                "color": [
+                  1.0,
+                  0.72,
+                  0.95
+                ]
+              }
+            ],
+            "rationale": "Tint top_area magenta and trim energy to match the purple floor and cut the blue excess in Q7-Q9. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0012_r1_candidate.png",
+      "heatmap": "assets/lighting_0012_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3607.580333016813,
+      "tps": 223.97283647577595,
+      "prompt_tokens": 21242,
+      "cached_tokens": 20028,
+      "cache_hit_pct": 94.28490725920346,
+      "completion_tokens": 2062,
+      "est_usd": 0.0036884459999999997,
+      "render_ms": 99.77104235440493,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 0.9863943619106044,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 340.14238281249993,
+                "color": [
+                  1.0,
+                  0.72,
+                  0.95
+                ]
+              }
+            ],
+            "rationale": "Tint top_area magenta and trim energy to match the purple floor and cut the blue excess in Q7-Q9. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0012_r2_candidate.png",
+      "heatmap": "assets/lighting_0012_r2_heatmap.png"
+    },
+    {
+      "round_idx": 3,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3265.132083091885,
+      "tps": 192.33525138294607,
+      "prompt_tokens": 11440,
+      "cached_tokens": 10410,
+      "cache_hit_pct": 90.9965034965035,
+      "completion_tokens": 628,
+      "est_usd": 0.0014011199999999998,
+      "render_ms": 98.17437501624227,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 0.9863943619106044,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 340.14238281249993,
+                "color": [
+                  1.0,
+                  0.72,
+                  0.95
+                ]
+              }
+            ],
+            "rationale": "Tint top_area magenta and trim energy to match the purple floor and cut the blue excess in Q7-Q9. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0012_r3_candidate.png",
+      "heatmap": "assets/lighting_0012_r3_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 0.9863943619106044,
+    "est_usd_total": 0.014273498,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 4
+    },
+    "rounds_completed": 4
+  },
+  "param_errors": {
+    "start": {
+      "color_rgb_distance": 0.5,
+      "energy_rel_pct": 0.0,
+      "position_error_m": 0.0,
+      "rotation_error_deg": 0,
+      "total": 0.5,
+      "missing": []
+    },
+    "final": {
+      "color_rgb_distance": 0.22561028345356954,
+      "energy_rel_pct": 14.964404296875017,
+      "position_error_m": 0.0,
+      "rotation_error_deg": 0,
+      "total": 15.190014580328587,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 30.380029160657173,
+  "success": false,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {
+    "S2b": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 30.380029160657173,
+      "success": false,
+      "est_usd_total": 0.014273498,
+      "final_param_error": 15.190014580328587,
+      "best_edits": [
+        {
+          "op": "set_light",
+          "light": "top_area",
+          "energy": 340.14238281249993,
+          "color": [
+            1.0,
+            0.72,
+            0.95
+          ]
+        }
+      ]
+    },
+    "S2a": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.425205832509386,
+      "success": true,
+      "est_usd_total": 0.011270249,
+      "final_param_error": 0.212602916254693
+    }
+  },
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting12",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting12/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting12/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting12/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting12/renders/goal/render1.png",
+    "blender_instance_id": "lighting12"
+  },
+  "blender_instance_id": "lighting12",
+  "best_edits": [
+    {
+      "op": "set_light",
+      "light": "top_area",
+      "energy": 340.14238281249993,
+      "color": [
+        1.0,
+        0.72,
+        0.95
+      ]
+    }
+  ],
+  "stop_reason": "stall",
+  "start_v": 1.0331530568481309
+}

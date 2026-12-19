@@ -1,0 +1,256 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "lighting_0040",
+  "task_family": "lighting",
+  "edit_description": "Adjust the in-scope lights so the rendered scene matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/lighting_0040_start.png",
+    "goal": "assets/lighting_0040_goal.png",
+    "final": "assets/lighting_0040_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3522.698000073433,
+      "tps": 226.24704132553686,
+      "prompt_tokens": 56184,
+      "cached_tokens": 2512,
+      "cache_hit_pct": 4.471023779011818,
+      "completion_tokens": 797,
+      "est_usd": 0.021340084,
+      "render_ms": 3375.463332980871,
+      "polish_ms": 11176.220249850303,
+      "V_before_polish": 1.237464278423054,
+      "V_after_polish": 1.235866074330971,
+      "invalid_json_count": 0,
+      "v_score": 1.235866074330971,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "corner lamp",
+                "energy": 239.7541015625,
+                "op": "set_light",
+                "color": [
+                  1.0,
+                  0.82,
+                  0.45
+                ]
+              }
+            ],
+            "rationale": "Replace the magenta corner lamp wash with a warm amber tone and cut its energy so the blue excess in Q3/Q5 clears. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0040_r0_candidate.png",
+      "heatmap": "assets/lighting_0040_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3467.354000080377,
+      "tps": 414.72546499915086,
+      "prompt_tokens": 56925,
+      "cached_tokens": 55998,
+      "cache_hit_pct": 98.37154150197628,
+      "completion_tokens": 1438,
+      "est_usd": 0.002896611,
+      "render_ms": 1935.4686252772808,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.235866074330971,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "corner lamp",
+                "energy": 239.7541015625,
+                "op": "set_light",
+                "color": [
+                  1.0,
+                  0.82,
+                  0.45
+                ]
+              }
+            ],
+            "rationale": "Replace the magenta corner lamp wash with a warm amber tone and cut its energy so the blue excess in Q3/Q5 clears. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0040_r1_candidate.png",
+      "heatmap": "assets/lighting_0040_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 2625.795792322606,
+      "tps": 253.25655633402658,
+      "prompt_tokens": 115487,
+      "cached_tokens": 114272,
+      "cache_hit_pct": 98.94793353364447,
+      "completion_tokens": 4761,
+      "est_usd": 0.008397029,
+      "render_ms": 1888.5411666706204,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.235866074330971,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "corner lamp",
+                "energy": 239.7541015625,
+                "op": "set_light",
+                "color": [
+                  1.0,
+                  0.82,
+                  0.45
+                ]
+              }
+            ],
+            "rationale": "Replace the magenta corner lamp wash with a warm amber tone and cut its energy so the blue excess in Q3/Q5 clears. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0040_r2_candidate.png",
+      "heatmap": "assets/lighting_0040_r2_heatmap.png"
+    },
+    {
+      "round_idx": 3,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 5087.308667134494,
+      "tps": 653.1940987712334,
+      "prompt_tokens": 58560,
+      "cached_tokens": 57532,
+      "cache_hit_pct": 98.24453551912568,
+      "completion_tokens": 3323,
+      "est_usd": 0.005772724,
+      "render_ms": 1945.5186249688268,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.235866074330971,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "corner lamp",
+                "energy": 239.7541015625,
+                "op": "set_light",
+                "color": [
+                  1.0,
+                  0.82,
+                  0.45
+                ]
+              }
+            ],
+            "rationale": "Replace the magenta corner lamp wash with a warm amber tone and cut its energy so the blue excess in Q3/Q5 clears. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0040_r3_candidate.png",
+      "heatmap": "assets/lighting_0040_r3_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 1.235866074330971,
+    "est_usd_total": 0.038406448,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 4
+    },
+    "rounds_completed": 4
+  },
+  "param_errors": {
+    "start": {
+      "color_rgb_distance": 0.8297259759663212,
+      "energy_rel_pct": 1350.0,
+      "position_error_m": 0,
+      "rotation_error_deg": 0,
+      "total": 1350.8297259759663,
+      "missing": []
+    },
+    "final": {
+      "color_rgb_distance": 0.33323807579381204,
+      "energy_rel_pct": 1089.7541015625,
+      "position_error_m": 0,
+      "rotation_error_deg": 0,
+      "total": 1090.0873396382938,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 0.806976126358718,
+  "success": true,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {
+    "S2b": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.806976126358718,
+      "success": true,
+      "est_usd_total": 0.038406448,
+      "final_param_error": 1090.0873396382938,
+      "best_edits": [
+        {
+          "light": "corner lamp",
+          "energy": 239.7541015625,
+          "op": "set_light",
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ]
+        }
+      ]
+    },
+    "S2a": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.0432426092630842,
+      "success": false,
+      "est_usd_total": 0.034772544,
+      "final_param_error": 2400.3236068096708
+    }
+  },
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting40",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting40/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting40/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting40/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting40/renders/goal/render1.png",
+    "blender_instance_id": "lighting40"
+  },
+  "blender_instance_id": "lighting40",
+  "best_edits": [
+    {
+      "light": "corner lamp",
+      "energy": 239.7541015625,
+      "op": "set_light",
+      "color": [
+        1.0,
+        0.82,
+        0.45
+      ]
+    }
+  ],
+  "stop_reason": "stall",
+  "start_v": 1.324054054058093
+}

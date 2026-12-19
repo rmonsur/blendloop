@@ -20,3 +20,10 @@ __pycache__/
 # Packaged add-on artifacts
 dist/
 *.zip
+
+# Voxel demo scratch files (committed outputs live in demo/voxel_diorama/out/*.png|json)
+demo/voxel_diorama/out/tmp/
+
+# Bench run working data (logs hold model I/O; .work holds temp renders)
+bench/results/logs/
+bench/results/.work/

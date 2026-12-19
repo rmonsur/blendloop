@@ -1,0 +1,246 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "placement_0012",
+  "task_family": "placement",
+  "edit_description": "Move the in-scope objects so the rendered scene matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/placement_0012_start.png",
+    "goal": "assets/placement_0012_goal.png",
+    "final": "assets/placement_0012_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3575.968834105879,
+      "tps": 435.40647925957273,
+      "prompt_tokens": 5492,
+      "cached_tokens": 2948,
+      "cache_hit_pct": 53.67807720320466,
+      "completion_tokens": 1557,
+      "est_usd": 0.003310136,
+      "render_ms": 2384.561290964484,
+      "polish_ms": 16677.3093752563,
+      "V_before_polish": 1.4031129231298496,
+      "V_after_polish": 1.403069704260646,
+      "invalid_json_count": 0,
+      "v_score": 1.403069704260646,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "object": "Soccer Ball",
+                "location": [
+                  0.13,
+                  -0.09,
+                  0.01
+                ],
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Place the ball near centre but slightly toward the camera to match the reference's lower-in-frame ball position. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0012_r0_candidate.png",
+      "heatmap": "assets/placement_0012_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4202.6691660285,
+      "tps": 454.2351359538479,
+      "prompt_tokens": 6219,
+      "cached_tokens": 5306,
+      "cache_hit_pct": 85.31918314841614,
+      "completion_tokens": 1909,
+      "est_usd": 0.003243017,
+      "render_ms": 2769.9595419690013,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.403069704260646,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "object": "Soccer Ball",
+                "location": [
+                  0.13,
+                  -0.09,
+                  0.01
+                ],
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Place the ball near centre but slightly toward the camera to match the reference's lower-in-frame ball position. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0012_r1_candidate.png",
+      "heatmap": "assets/placement_0012_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3419.393958058208,
+      "tps": 178.9790844537668,
+      "prompt_tokens": 6987,
+      "cached_tokens": 6034,
+      "cache_hit_pct": 86.36038356948619,
+      "completion_tokens": 612,
+      "est_usd": 0.001317613,
+      "render_ms": 2182.723875157535,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.403069704260646,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "object": "Soccer Ball",
+                "location": [
+                  0.13,
+                  -0.09,
+                  0.01
+                ],
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Place the ball near centre but slightly toward the camera to match the reference's lower-in-frame ball position. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0012_r2_candidate.png",
+      "heatmap": "assets/placement_0012_r2_heatmap.png"
+    },
+    {
+      "round_idx": 3,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 5865.793624892831,
+      "tps": 495.0736738633652,
+      "prompt_tokens": 15681,
+      "cached_tokens": 14412,
+      "cache_hit_pct": 91.90740386454945,
+      "completion_tokens": 4027,
+      "est_usd": 0.006617259,
+      "render_ms": 2567.217584233731,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.403069704260646,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "object": "Soccer Ball",
+                "location": [
+                  0.13,
+                  -0.09,
+                  0.01
+                ],
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Place the ball near centre but slightly toward the camera to match the reference's lower-in-frame ball position. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0012_r3_candidate.png",
+      "heatmap": "assets/placement_0012_r3_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 1.403069704260646,
+    "est_usd_total": 0.014488025,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 4
+    },
+    "rounds_completed": 4
+  },
+  "param_errors": {
+    "start": {
+      "position_error_m": 1.0231813133555556,
+      "rotation_error_deg": 0,
+      "total": 1.0231813133555556,
+      "missing": []
+    },
+    "final": {
+      "position_error_m": 0.1584297951775486,
+      "rotation_error_deg": 0,
+      "total": 0.1584297951775486,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 0.1548403915411366,
+  "success": true,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {
+    "S2b": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.1548403915411366,
+      "success": true,
+      "est_usd_total": 0.014488025,
+      "final_param_error": 0.1584297951775486,
+      "best_edits": [
+        {
+          "object": "Soccer Ball",
+          "location": [
+            0.13,
+            -0.09,
+            0.01
+          ],
+          "op": "set_transform"
+        }
+      ]
+    },
+    "S2a": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.06910864974073745,
+      "success": true,
+      "est_usd_total": 0.037972403999999994,
+      "final_param_error": 0.07071067811865475
+    }
+  },
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement12",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement12/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement12/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement12/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement12/renders/goal/render1.png",
+    "blender_instance_id": "placement12"
+  },
+  "blender_instance_id": "placement12",
+  "best_edits": [
+    {
+      "object": "Soccer Ball",
+      "location": [
+        0.13,
+        -0.09,
+        0.01
+      ],
+      "op": "set_transform"
+    }
+  ],
+  "stop_reason": "stall",
+  "start_v": 1.4105231730142642
+}

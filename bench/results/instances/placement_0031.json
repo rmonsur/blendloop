@@ -1,0 +1,246 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "placement_0031",
+  "task_family": "placement",
+  "edit_description": "Move the in-scope objects so the rendered scene matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/placement_0031_start.png",
+    "goal": "assets/placement_0031_goal.png",
+    "final": "assets/placement_0031_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3932.774499990046,
+      "tps": 355.2199598536697,
+      "prompt_tokens": 27530,
+      "cached_tokens": 2510,
+      "cache_hit_pct": 9.117326552851434,
+      "completion_tokens": 1397,
+      "est_usd": 0.01149557,
+      "render_ms": 1077.1029577590525,
+      "polish_ms": 7136.402292177081,
+      "V_before_polish": 1.3264526663212246,
+      "V_after_polish": 1.317581218813194,
+      "invalid_json_count": 0,
+      "v_score": 1.317581218813194,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  1.0300000000000002,
+                  -1.31,
+                  1.3299999999999998
+                ],
+                "op": "set_transform",
+                "object": "sofa"
+              }
+            ],
+            "rationale": "Shift sofa 1.0 m along -X so the beanbag moves from the right edge toward the bottom-centre red residual lobe in Q8. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0031_r0_candidate.png",
+      "heatmap": "assets/placement_0031_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4027.986917179078,
+      "tps": 352.28515612800675,
+      "prompt_tokens": 28274,
+      "cached_tokens": 27344,
+      "cache_hit_pct": 96.71075900120252,
+      "completion_tokens": 1419,
+      "est_usd": 0.002668658,
+      "render_ms": 651.6219167970121,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.317581218813194,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  1.0300000000000002,
+                  -1.31,
+                  1.3299999999999998
+                ],
+                "op": "set_transform",
+                "object": "sofa"
+              }
+            ],
+            "rationale": "Shift sofa 1.0 m along -X so the beanbag moves from the right edge toward the bottom-centre red residual lobe in Q8. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0031_r1_candidate.png",
+      "heatmap": "assets/placement_0031_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3645.581957884133,
+      "tps": 195.30489458896687,
+      "prompt_tokens": 29068,
+      "cached_tokens": 28088,
+      "cache_hit_pct": 96.62859501857713,
+      "completion_tokens": 712,
+      "est_usd": 0.001632116,
+      "render_ms": 626.5704580582678,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.317581218813194,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  1.0300000000000002,
+                  -1.31,
+                  1.3299999999999998
+                ],
+                "op": "set_transform",
+                "object": "sofa"
+              }
+            ],
+            "rationale": "Shift sofa 1.0 m along -X so the beanbag moves from the right edge toward the bottom-centre red residual lobe in Q8. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0031_r2_candidate.png",
+      "heatmap": "assets/placement_0031_r2_heatmap.png"
+    },
+    {
+      "round_idx": 3,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4509.056374896318,
+      "tps": 389.4384664996294,
+      "prompt_tokens": 29912,
+      "cached_tokens": 28882,
+      "cache_hit_pct": 96.55656592671838,
+      "completion_tokens": 1756,
+      "est_usd": 0.0032224239999999998,
+      "render_ms": 594.5275421254337,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.317581218813194,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  1.0300000000000002,
+                  -1.31,
+                  1.3299999999999998
+                ],
+                "op": "set_transform",
+                "object": "sofa"
+              }
+            ],
+            "rationale": "Shift sofa 1.0 m along -X so the beanbag moves from the right edge toward the bottom-centre red residual lobe in Q8. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0031_r3_candidate.png",
+      "heatmap": "assets/placement_0031_r3_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 1.317581218813194,
+    "est_usd_total": 0.019018768,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 4
+    },
+    "rounds_completed": 4
+  },
+  "param_errors": {
+    "start": {
+      "position_error_m": 1.412744113418987,
+      "rotation_error_deg": 0,
+      "total": 1.412744113418987,
+      "missing": []
+    },
+    "final": {
+      "position_error_m": 0.8238009043452186,
+      "rotation_error_deg": 0,
+      "total": 0.8238009043452186,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 0.5831211020596894,
+  "success": true,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {
+    "S2b": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.5831211020596894,
+      "success": true,
+      "est_usd_total": 0.019018768,
+      "final_param_error": 0.8238009043452186,
+      "best_edits": [
+        {
+          "location": [
+            1.0300000000000002,
+            -1.31,
+            1.3299999999999998
+          ],
+          "op": "set_transform",
+          "object": "sofa"
+        }
+      ]
+    },
+    "S2a": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.6035558224447399,
+      "success": true,
+      "est_usd_total": 0.037660620000000006,
+      "final_param_error": 0.8526700419975028
+    }
+  },
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement31",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement31/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement31/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement31/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement31/renders/goal/render1.png",
+    "blender_instance_id": "placement31"
+  },
+  "blender_instance_id": "placement31",
+  "best_edits": [
+    {
+      "location": [
+        1.0300000000000002,
+        -1.31,
+        1.3299999999999998
+      ],
+      "op": "set_transform",
+      "object": "sofa"
+    }
+  ],
+  "stop_reason": "stall",
+  "start_v": 1.3281286180525993
+}

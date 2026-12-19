@@ -1,0 +1,158 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "placement_0020",
+  "task_family": "placement",
+  "edit_description": "Move the in-scope objects so the rendered scene matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/placement_0020_start.png",
+    "goal": "assets/placement_0020_goal.png",
+    "final": "assets/placement_0020_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4041.4400417357683,
+      "tps": 395.8984875383211,
+      "prompt_tokens": 13145,
+      "cached_tokens": 2522,
+      "cache_hit_pct": 19.186002282236593,
+      "completion_tokens": 5696,
+      "est_usd": 0.012545279,
+      "render_ms": 285.3750833310187,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.2138854502028316,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [],
+            "rationale": "initial scene"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0020_r0_candidate.png",
+      "heatmap": "assets/placement_0020_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 6003.901333082467,
+      "tps": 682.223070094503,
+      "prompt_tokens": 14561,
+      "cached_tokens": 13428,
+      "cache_hit_pct": 92.21894100679899,
+      "completion_tokens": 8192,
+      "est_usd": 0.012806871000000001,
+      "render_ms": 0.0,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 1,
+      "v_score": 1.2138854502028316,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [],
+            "rationale": "initial scene"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0020_r1_candidate.png",
+      "heatmap": "assets/placement_0020_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 5172.646665945649,
+      "tps": 631.9782136911859,
+      "prompt_tokens": 7978,
+      "cached_tokens": 7068,
+      "cache_hit_pct": 88.5936324893457,
+      "completion_tokens": 3269,
+      "est_usd": 0.005294226,
+      "render_ms": 38.221416994929314,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.2138854502028316,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [],
+            "rationale": "initial scene"
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0020_r2_candidate.png",
+      "heatmap": "assets/placement_0020_r2_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 1.2138854502028316,
+    "est_usd_total": 0.030646376,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 3
+    },
+    "rounds_completed": 3
+  },
+  "param_errors": {
+    "start": {
+      "position_error_m": 0.7702596964660685,
+      "rotation_error_deg": 0,
+      "total": 0.7702596964660685,
+      "missing": []
+    },
+    "final": {
+      "position_error_m": 0.7702596964660685,
+      "rotation_error_deg": 0,
+      "total": 0.7702596964660685,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 1.0,
+  "success": false,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {
+    "S2b": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.0,
+      "success": false,
+      "est_usd_total": 0.030646376,
+      "final_param_error": 0.7702596964660685,
+      "best_edits": []
+    },
+    "S2a": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.31433291727788004,
+      "success": true,
+      "est_usd_total": 0.021030263,
+      "final_param_error": 0.24211798675026192
+    }
+  },
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement20",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement20/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement20/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement20/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement20/renders/goal/render1.png",
+    "blender_instance_id": "placement20"
+  },
+  "blender_instance_id": "placement20",
+  "best_edits": [],
+  "stop_reason": "stall",
+  "start_v": 1.2138854502028316
+}

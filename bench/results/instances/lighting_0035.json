@@ -1,0 +1,292 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "lighting_0035",
+  "task_family": "lighting",
+  "edit_description": "Adjust the in-scope lights so the rendered scene matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/lighting_0035_start.png",
+    "goal": "assets/lighting_0035_goal.png",
+    "final": "assets/lighting_0035_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3150.462708901614,
+      "tps": 570.709818249796,
+      "prompt_tokens": 26975,
+      "cached_tokens": 2644,
+      "cache_hit_pct": 9.801668211306765,
+      "completion_tokens": 1798,
+      "est_usd": 0.011839633,
+      "render_ms": 1536.3454166799784,
+      "polish_ms": 6483.3202091977,
+      "V_before_polish": 1.1615004095085248,
+      "V_after_polish": 1.1613210329979284,
+      "invalid_json_count": 0,
+      "v_score": 1.1613210329979284,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "wall light",
+                "energy": 51.8625,
+                "op": "set_light",
+                "location": [
+                  -1.800000000000001,
+                  -0.49,
+                  2.35
+                ],
+                "color": [
+                  1.0,
+                  0.82,
+                  0.55
+                ]
+              },
+              {
+                "light": "top light",
+                "energy": 45,
+                "op": "set_light",
+                "color": [
+                  1.0,
+                  0.9,
+                  0.75
+                ]
+              }
+            ],
+            "rationale": "Turn on the wall lamp at its fixture position with warm light to fill the red Q1/Q4 residual, and warm/dim the purple top light that over-brightens Q3/Q6/Q9. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0035_r0_candidate.png",
+      "heatmap": "assets/lighting_0035_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 2474.3576659820974,
+      "tps": 413.03648783303845,
+      "prompt_tokens": 27762,
+      "cached_tokens": 26790,
+      "cache_hit_pct": 96.4988113248325,
+      "completion_tokens": 1022,
+      "est_usd": 0.00208503,
+      "render_ms": 1007.7288751490414,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.1613210329979284,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "wall light",
+                "energy": 51.8625,
+                "op": "set_light",
+                "location": [
+                  -1.800000000000001,
+                  -0.49,
+                  2.35
+                ],
+                "color": [
+                  1.0,
+                  0.82,
+                  0.55
+                ]
+              },
+              {
+                "light": "top light",
+                "energy": 45,
+                "op": "set_light",
+                "color": [
+                  1.0,
+                  0.9,
+                  0.75
+                ]
+              }
+            ],
+            "rationale": "Turn on the wall lamp at its fixture position with warm light to fill the red Q1/Q4 residual, and warm/dim the purple top light that over-brightens Q3/Q6/Q9. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0035_r1_candidate.png",
+      "heatmap": "assets/lighting_0035_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3157.9329590313137,
+      "tps": 312.8628798703396,
+      "prompt_tokens": 28646,
+      "cached_tokens": 27576,
+      "cache_hit_pct": 96.2647490050967,
+      "completion_tokens": 988,
+      "est_usd": 0.002076282,
+      "render_ms": 1070.6986663863063,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.1613210329979284,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "wall light",
+                "energy": 51.8625,
+                "op": "set_light",
+                "location": [
+                  -1.800000000000001,
+                  -0.49,
+                  2.35
+                ],
+                "color": [
+                  1.0,
+                  0.82,
+                  0.55
+                ]
+              },
+              {
+                "light": "top light",
+                "energy": 45,
+                "op": "set_light",
+                "color": [
+                  1.0,
+                  0.9,
+                  0.75
+                ]
+              }
+            ],
+            "rationale": "Turn on the wall lamp at its fixture position with warm light to fill the red Q1/Q4 residual, and warm/dim the purple top light that over-brightens Q3/Q6/Q9. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0035_r2_candidate.png",
+      "heatmap": "assets/lighting_0035_r2_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 1.1613210329979284,
+    "est_usd_total": 0.016000945,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 3
+    },
+    "rounds_completed": 3
+  },
+  "param_errors": {
+    "start": {
+      "color_rgb_distance": 0.5849918934795727,
+      "energy_rel_pct": 64.0,
+      "position_error_m": 0,
+      "rotation_error_deg": 0,
+      "total": 64.58499189347957,
+      "missing": []
+    },
+    "final": {
+      "color_rgb_distance": 0.6660821133707564,
+      "energy_rel_pct": 73.725,
+      "position_error_m": 0,
+      "rotation_error_deg": 0,
+      "total": 74.39108211337076,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 1.15183233646703,
+  "success": false,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {
+    "S2b": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.15183233646703,
+      "success": false,
+      "est_usd_total": 0.016000945,
+      "final_param_error": 74.39108211337076,
+      "best_edits": [
+        {
+          "light": "wall light",
+          "energy": 51.8625,
+          "op": "set_light",
+          "location": [
+            -1.800000000000001,
+            -0.49,
+            2.35
+          ],
+          "color": [
+            1.0,
+            0.82,
+            0.55
+          ]
+        },
+        {
+          "light": "top light",
+          "energy": 45,
+          "op": "set_light",
+          "color": [
+            1.0,
+            0.9,
+            0.75
+          ]
+        }
+      ]
+    },
+    "S2a": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.6876696148895773,
+      "success": true,
+      "est_usd_total": 0.0075283369999999995,
+      "final_param_error": 85.67331343103805
+    }
+  },
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting35",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting35/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting35/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting35/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting35/renders/goal/render1.png",
+    "blender_instance_id": "lighting35"
+  },
+  "blender_instance_id": "lighting35",
+  "best_edits": [
+    {
+      "light": "wall light",
+      "energy": 51.8625,
+      "op": "set_light",
+      "location": [
+        -1.800000000000001,
+        -0.49,
+        2.35
+      ],
+      "color": [
+        1.0,
+        0.82,
+        0.55
+      ]
+    },
+    {
+      "light": "top light",
+      "energy": 45,
+      "op": "set_light",
+      "color": [
+        1.0,
+        0.9,
+        0.75
+      ]
+    }
+  ],
+  "stop_reason": "stall",
+  "start_v": 1.1642908490006318
+}

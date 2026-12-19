@@ -1,0 +1,407 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "lighting_0017",
+  "task_family": "lighting",
+  "edit_description": "Adjust the in-scope lights so the rendered scene matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/lighting_0017_start.png",
+    "goal": "assets/lighting_0017_goal.png",
+    "final": "assets/lighting_0017_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3969.7842500172555,
+      "tps": 485.92061394561057,
+      "prompt_tokens": 9059,
+      "cached_tokens": 8054,
+      "cache_hit_pct": 88.90606027155314,
+      "completion_tokens": 1929,
+      "est_usd": 0.003326753,
+      "render_ms": 580.2843328565359,
+      "polish_ms": 1372.3857910372317,
+      "V_before_polish": 1.0790978616873574,
+      "V_after_polish": 1.0716298941318358,
+      "invalid_json_count": 0,
+      "v_score": 1.0716298941318358,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 213.39970141887662
+              }
+            ],
+            "rationale": "Energy-only reduction of top_area to test whether the dominant error is the too-bright floor/background. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0017_r0_candidate.png",
+      "heatmap": "assets/lighting_0017_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4412.013000342995,
+      "tps": 529.2368811738484,
+      "prompt_tokens": 19628,
+      "cached_tokens": 18478,
+      "cache_hit_pct": 94.14102302832688,
+      "completion_tokens": 4165,
+      "est_usd": 0.006808096,
+      "render_ms": 104.81979232281446,
+      "polish_ms": 1347.3354168236256,
+      "V_before_polish": 1.0229731268220557,
+      "V_after_polish": 1.0220827829209356,
+      "invalid_json_count": 0,
+      "v_score": 1.0220827829209356,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 81.77656249999998
+              },
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 169.83125
+              }
+            ],
+            "rationale": "Add modest front fill while trimming the top light that over-brightens Q6/Q9 and the shelf top. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0017_r1_candidate.png",
+      "heatmap": "assets/lighting_0017_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3793.296749703586,
+      "tps": 314.76577731317775,
+      "prompt_tokens": 21205,
+      "cached_tokens": 18444,
+      "cache_hit_pct": 86.97948597029003,
+      "completion_tokens": 5290,
+      "est_usd": 0.009099483,
+      "render_ms": 113.24162501841784,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.0220827829209356,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 81.77656249999998
+              },
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 169.83125
+              }
+            ],
+            "rationale": "Add modest front fill while trimming the top light that over-brightens Q6/Q9 and the shelf top. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0017_r2_candidate.png",
+      "heatmap": "assets/lighting_0017_r2_heatmap.png"
+    },
+    {
+      "round_idx": 3,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4727.865290828049,
+      "tps": 492.8228400500638,
+      "prompt_tokens": 22906,
+      "cached_tokens": 21626,
+      "cache_hit_pct": 94.41194446869815,
+      "completion_tokens": 6426,
+      "est_usd": 0.010270382,
+      "render_ms": 116.40566680580378,
+      "polish_ms": 1312.2029169462621,
+      "V_before_polish": 1.0097476216224923,
+      "V_after_polish": 1.0034519653560432,
+      "invalid_json_count": 0,
+      "v_score": 1.0034519653560432,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 127.62656249999999
+              },
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 139.83125
+              }
+            ],
+            "rationale": "Boost the front light while trimming the top light that over-brightens Q2/Q5. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0017_r3_candidate.png",
+      "heatmap": "assets/lighting_0017_r3_heatmap.png"
+    },
+    {
+      "round_idx": 4,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4513.18591600284,
+      "tps": 331.91630654708825,
+      "prompt_tokens": 12286,
+      "cached_tokens": 11236,
+      "cache_hit_pct": 91.45368712355527,
+      "completion_tokens": 1498,
+      "est_usd": 0.002719402,
+      "render_ms": 100.55929096415639,
+      "polish_ms": 1282.5516662560403,
+      "V_before_polish": 0.9845759119589781,
+      "V_after_polish": 0.9844951719199772,
+      "invalid_json_count": 0,
+      "v_score": 0.9844951719199772,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 180.12656250000003
+              },
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 99.83125000000001
+              }
+            ],
+            "rationale": "Continue the winning trend: lift the front fill light to close the red Q7 floor residual and drop the overhead light that over-brightens the top shelf and right shadow. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0017_r4_candidate.png",
+      "heatmap": "assets/lighting_0017_r4_heatmap.png"
+    },
+    {
+      "round_idx": 5,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3947.664082981646,
+      "tps": 226.96966640668595,
+      "prompt_tokens": 13157,
+      "cached_tokens": 12100,
+      "cache_hit_pct": 91.96625370525196,
+      "completion_tokens": 896,
+      "est_usd": 0.001825075,
+      "render_ms": 100.59024998918176,
+      "polish_ms": 1293.2363748550415,
+      "V_before_polish": 0.9788706114247155,
+      "V_after_polish": 0.9762387664660127,
+      "invalid_json_count": 0,
+      "v_score": 0.9762387664660127,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 195.12656250000003
+              },
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 67.83125000000001
+              }
+            ],
+            "rationale": "Hold front fill near current value and lower top_area more to darken the top shelf face. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0017_r5_candidate.png",
+      "heatmap": "assets/lighting_0017_r5_heatmap.png"
+    },
+    {
+      "round_idx": 6,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3694.6012498810887,
+      "tps": 210.30686329817266,
+      "prompt_tokens": 14029,
+      "cached_tokens": 12972,
+      "cache_hit_pct": 92.46560695701761,
+      "completion_tokens": 777,
+      "est_usd": 0.001652679,
+      "render_ms": 120.54454209282994,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 0.9762387664660127,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 195.12656250000003
+              },
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 67.83125000000001
+              }
+            ],
+            "rationale": "Hold front fill near current value and lower top_area more to darken the top shelf face. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0017_r6_candidate.png",
+      "heatmap": "assets/lighting_0017_r6_heatmap.png"
+    },
+    {
+      "round_idx": 7,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3992.708624806255,
+      "tps": 301.5496779603905,
+      "prompt_tokens": 14904,
+      "cached_tokens": 9604,
+      "cache_hit_pct": 64.43907675791733,
+      "completion_tokens": 1204,
+      "est_usd": 0.003860728,
+      "render_ms": 110.00299965962768,
+      "polish_ms": 1278.1486250460148,
+      "V_before_polish": 0.9755265468652806,
+      "V_after_polish": 0.9727556088529976,
+      "invalid_json_count": 0,
+      "v_score": 0.9727556088529976,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 41.617187500000014
+              },
+              {
+                "op": "set_light",
+                "light": "side_area_1",
+                "energy": 204.83125
+              }
+            ],
+            "rationale": "Conservative step along the same direction in case the optimum is near. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0017_r7_candidate.png",
+      "heatmap": "assets/lighting_0017_r7_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 0.9727556088529976,
+    "est_usd_total": 0.039562598000000004,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 8
+    },
+    "rounds_completed": 8
+  },
+  "param_errors": {
+    "start": {
+      "color_rgb_distance": 0.0,
+      "energy_rel_pct": 200.0,
+      "position_error_m": 0.0,
+      "rotation_error_deg": 0,
+      "total": 200.0,
+      "missing": []
+    },
+    "final": {
+      "color_rgb_distance": 0.0,
+      "energy_rel_pct": 161.612109375,
+      "position_error_m": 0.0,
+      "rotation_error_deg": 0,
+      "total": 161.612109375,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 0.808060546875,
+  "success": true,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {
+    "S2b": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.808060546875,
+      "success": true,
+      "est_usd_total": 0.039562598000000004,
+      "final_param_error": 161.612109375,
+      "best_edits": [
+        {
+          "op": "set_light",
+          "light": "top_area",
+          "energy": 41.617187500000014
+        },
+        {
+          "op": "set_light",
+          "light": "side_area_1",
+          "energy": 204.83125
+        }
+      ]
+    },
+    "S2a": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.999900009999,
+      "success": false,
+      "est_usd_total": 0.036613556000000005,
+      "final_param_error": 2000100.0
+    }
+  },
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting17",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting17/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting17/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting17/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting17/renders/goal/render1.png",
+    "blender_instance_id": "lighting17"
+  },
+  "blender_instance_id": "lighting17",
+  "best_edits": [
+    {
+      "op": "set_light",
+      "light": "top_area",
+      "energy": 41.617187500000014
+    },
+    {
+      "op": "set_light",
+      "light": "side_area_1",
+      "energy": 204.83125
+    }
+  ],
+  "stop_reason": "budget",
+  "start_v": 1.1856343946881271
+}

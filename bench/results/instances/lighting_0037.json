@@ -1,0 +1,256 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "lighting_0037",
+  "task_family": "lighting",
+  "edit_description": "Adjust the in-scope lights so the rendered scene matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/lighting_0037_start.png",
+    "goal": "assets/lighting_0037_goal.png",
+    "final": "assets/lighting_0037_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 2242.2508751042187,
+      "tps": 245.289234182788,
+      "prompt_tokens": 112434,
+      "cached_tokens": 58516,
+      "cache_hit_pct": 52.044755145240764,
+      "completion_tokens": 1251,
+      "est_usd": 0.022505362,
+      "render_ms": 2056.7950000986457,
+      "polish_ms": 9907.66958380118,
+      "V_before_polish": 1.2330296539903518,
+      "V_after_polish": 1.2327687528357616,
+      "invalid_json_count": 1,
+      "v_score": 1.2327687528357616,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "corner lamp",
+                "energy": 250.12656250000003,
+                "op": "set_light"
+              },
+              {
+                "light": "floor light",
+                "energy": 152.83125,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Moderate corner lamp boost plus floor light increase to brighten the lower-centre Q8 region. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0037_r0_candidate.png",
+      "heatmap": "assets/lighting_0037_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 2267.829957883805,
+      "tps": 330.271675526731,
+      "prompt_tokens": 56938,
+      "cached_tokens": 56006,
+      "cache_hit_pct": 98.36313182760195,
+      "completion_tokens": 749,
+      "est_usd": 0.001865042,
+      "render_ms": 1876.9601667299867,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.2327687528357616,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "corner lamp",
+                "energy": 250.12656250000003,
+                "op": "set_light"
+              },
+              {
+                "light": "floor light",
+                "energy": 152.83125,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Moderate corner lamp boost plus floor light increase to brighten the lower-centre Q8 region. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0037_r1_candidate.png",
+      "heatmap": "assets/lighting_0037_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 2517.258542124182,
+      "tps": 375.80565689598194,
+      "prompt_tokens": 115532,
+      "cached_tokens": 114308,
+      "cache_hit_pct": 98.94055326662743,
+      "completion_tokens": 3823,
+      "est_usd": 0.006993656,
+      "render_ms": 2035.9821249730885,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.2327687528357616,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "corner lamp",
+                "energy": 250.12656250000003,
+                "op": "set_light"
+              },
+              {
+                "light": "floor light",
+                "energy": 152.83125,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Moderate corner lamp boost plus floor light increase to brighten the lower-centre Q8 region. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0037_r2_candidate.png",
+      "heatmap": "assets/lighting_0037_r2_heatmap.png"
+    },
+    {
+      "round_idx": 3,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 5305.112165864557,
+      "tps": 503.8536257912258,
+      "prompt_tokens": 117252,
+      "cached_tokens": 115972,
+      "cache_hit_pct": 98.90833418619725,
+      "completion_tokens": 4203,
+      "est_usd": 0.007596304,
+      "render_ms": 1439.5611672662199,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 1,
+      "v_score": 1.2327687528357616,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "corner lamp",
+                "energy": 250.12656250000003,
+                "op": "set_light"
+              },
+              {
+                "light": "floor light",
+                "energy": 152.83125,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Moderate corner lamp boost plus floor light increase to brighten the lower-centre Q8 region. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0037_r3_candidate.png",
+      "heatmap": "assets/lighting_0037_r3_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 1.2327687528357616,
+    "est_usd_total": 0.038960364,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 4
+    },
+    "rounds_completed": 4
+  },
+  "param_errors": {
+    "start": {
+      "color_rgb_distance": 0.41622776601683803,
+      "energy_rel_pct": 150.0,
+      "position_error_m": 0,
+      "rotation_error_deg": 0,
+      "total": 150.41622776601685,
+      "missing": []
+    },
+    "final": {
+      "color_rgb_distance": 0.41622776601683803,
+      "energy_rel_pct": 252.95781250000005,
+      "position_error_m": 0,
+      "rotation_error_deg": 0,
+      "total": 253.3740402660169,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 1.6844860692834172,
+  "success": false,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {
+    "S2b": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.6844860692834172,
+      "success": false,
+      "est_usd_total": 0.038960364,
+      "final_param_error": 253.3740402660169,
+      "best_edits": [
+        {
+          "light": "corner lamp",
+          "energy": 250.12656250000003,
+          "op": "set_light"
+        },
+        {
+          "light": "floor light",
+          "energy": 152.83125,
+          "op": "set_light"
+        }
+      ]
+    },
+    "S2a": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 2.496672471197438,
+      "success": false,
+      "est_usd_total": 0.012822206,
+      "final_param_error": 500.373678655589
+    }
+  },
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting37",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting37/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting37/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting37/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting37/renders/goal/render1.png",
+    "blender_instance_id": "lighting37"
+  },
+  "blender_instance_id": "lighting37",
+  "best_edits": [
+    {
+      "light": "corner lamp",
+      "energy": 250.12656250000003,
+      "op": "set_light"
+    },
+    {
+      "light": "floor light",
+      "energy": 152.83125,
+      "op": "set_light"
+    }
+  ],
+  "stop_reason": "stall",
+  "start_v": 1.3746256525665461
+}

@@ -1,0 +1,334 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "lighting_0034",
+  "task_family": "lighting",
+  "edit_description": "Adjust the in-scope lights so the rendered scene matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/lighting_0034_start.png",
+    "goal": "assets/lighting_0034_goal.png",
+    "final": "assets/lighting_0034_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3419.855082873255,
+      "tps": 158.7786578207251,
+      "prompt_tokens": 26972,
+      "cached_tokens": 2644,
+      "cache_hit_pct": 9.802758416135251,
+      "completion_tokens": 543,
+      "est_usd": 0.009956008,
+      "render_ms": 1478.9414163678885,
+      "polish_ms": 6634.166124742478,
+      "V_before_polish": 1.33691471494344,
+      "V_after_polish": 1.3172732475363922,
+      "invalid_json_count": 0,
+      "v_score": 1.3172732475363922,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "wall light",
+                "energy": 135.89570806935643,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Raise wall light energy to cut the red residual across Q1-Q4. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0034_r0_candidate.png",
+      "heatmap": "assets/lighting_0034_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3782.319040969014,
+      "tps": 338.68110704691196,
+      "prompt_tokens": 27697,
+      "cached_tokens": 26786,
+      "cache_hit_pct": 96.7108351084955,
+      "completion_tokens": 1281,
+      "est_usd": 0.002450627,
+      "render_ms": 1199.6154999360442,
+      "polish_ms": 7375.872791744769,
+      "V_before_polish": 1.245674151433693,
+      "V_after_polish": 1.2101251740169419,
+      "invalid_json_count": 0,
+      "v_score": 1.2101251740169419,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "top light",
+                "energy": 16.552945312500004,
+                "op": "set_light",
+                "color": [
+                  1.0,
+                  0.93,
+                  0.82
+                ]
+              },
+              {
+                "light": "wall light",
+                "energy": 97.18375000000002,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Warm ceiling fill plus reduced wall light to rebalance brightness from bottom toward the top. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0034_r1_candidate.png",
+      "heatmap": "assets/lighting_0034_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4315.421625040472,
+      "tps": 458.35614034154764,
+      "prompt_tokens": 28496,
+      "cached_tokens": 27512,
+      "cache_hit_pct": 96.54688377316114,
+      "completion_tokens": 1978,
+      "est_usd": 0.003528584,
+      "render_ms": 1509.917207993567,
+      "polish_ms": 7798.826124984771,
+      "V_before_polish": 1.2065659455685753,
+      "V_after_polish": 1.1907070692537203,
+      "invalid_json_count": 0,
+      "v_score": 1.1907070692537203,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "top light",
+                "energy": 28.495312500000004,
+                "op": "set_light"
+              },
+              {
+                "light": "wall light",
+                "energy": 52.93281250000001,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Moderate top-light increase with wall-light reduction to rebalance upper vs lower halves. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0034_r2_candidate.png",
+      "heatmap": "assets/lighting_0034_r2_heatmap.png"
+    },
+    {
+      "round_idx": 3,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 2630.9822499752045,
+      "tps": 282.4040337052834,
+      "prompt_tokens": 29353,
+      "cached_tokens": 28310,
+      "cache_hit_pct": 96.44670050761421,
+      "completion_tokens": 743,
+      "est_usd": 0.0017037950000000001,
+      "render_ms": 1356.6997908055782,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.1907070692537203,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "top light",
+                "energy": 28.495312500000004,
+                "op": "set_light"
+              },
+              {
+                "light": "wall light",
+                "energy": 52.93281250000001,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Moderate top-light increase with wall-light reduction to rebalance upper vs lower halves. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0034_r3_candidate.png",
+      "heatmap": "assets/lighting_0034_r3_heatmap.png"
+    },
+    {
+      "round_idx": 4,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 2747.8450830094516,
+      "tps": 379.57016079585605,
+      "prompt_tokens": 30232,
+      "cached_tokens": 29168,
+      "cache_hit_pct": 96.48055041016141,
+      "completion_tokens": 1043,
+      "est_usd": 0.002167676,
+      "render_ms": 1417.0615831390023,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.1907070692537203,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "top light",
+                "energy": 28.495312500000004,
+                "op": "set_light"
+              },
+              {
+                "light": "wall light",
+                "energy": 52.93281250000001,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Moderate top-light increase with wall-light reduction to rebalance upper vs lower halves. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0034_r4_candidate.png",
+      "heatmap": "assets/lighting_0034_r4_heatmap.png"
+    },
+    {
+      "round_idx": 5,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4947.339625097811,
+      "tps": 480.2581144715783,
+      "prompt_tokens": 31097,
+      "cached_tokens": 30046,
+      "cache_hit_pct": 96.62025275750072,
+      "completion_tokens": 2376,
+      "est_usd": 0.0041684470000000005,
+      "render_ms": 1148.4168330207467,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.1907070692537203,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "top light",
+                "energy": 28.495312500000004,
+                "op": "set_light"
+              },
+              {
+                "light": "wall light",
+                "energy": 52.93281250000001,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Moderate top-light increase with wall-light reduction to rebalance upper vs lower halves. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0034_r5_candidate.png",
+      "heatmap": "assets/lighting_0034_r5_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 1.1907070692537203,
+    "est_usd_total": 0.023975137,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 6
+    },
+    "rounds_completed": 6
+  },
+  "param_errors": {
+    "start": {
+      "color_rgb_distance": 0.6322604548664782,
+      "energy_rel_pct": 120.0,
+      "position_error_m": 0,
+      "rotation_error_deg": 0,
+      "total": 120.63226045486648,
+      "missing": []
+    },
+    "final": {
+      "color_rgb_distance": 0.6322604548664782,
+      "energy_rel_pct": 108.87500000000001,
+      "position_error_m": 0,
+      "rotation_error_deg": 0,
+      "total": 109.5072604548665,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 0.9077775716209653,
+  "success": true,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {
+    "S2b": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.9077775716209653,
+      "success": true,
+      "est_usd_total": 0.023975137,
+      "final_param_error": 109.5072604548665,
+      "best_edits": [
+        {
+          "light": "top light",
+          "energy": 28.495312500000004,
+          "op": "set_light"
+        },
+        {
+          "light": "wall light",
+          "energy": 52.93281250000001,
+          "op": "set_light"
+        }
+      ]
+    },
+    "S2a": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.634872371705495,
+      "success": true,
+      "est_usd_total": 0.012715088999999999,
+      "final_param_error": 95.63226044247205
+    }
+  },
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting34",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting34/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting34/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting34/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting34/renders/goal/render1.png",
+    "blender_instance_id": "lighting34"
+  },
+  "blender_instance_id": "lighting34",
+  "best_edits": [
+    {
+      "light": "top light",
+      "energy": 28.495312500000004,
+      "op": "set_light"
+    },
+    {
+      "light": "wall light",
+      "energy": 52.93281250000001,
+      "op": "set_light"
+    }
+  ],
+  "stop_reason": "stall",
+  "start_v": 1.378562418916013
+}

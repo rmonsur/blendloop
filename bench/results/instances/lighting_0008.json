@@ -1,0 +1,290 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "lighting_0008",
+  "task_family": "lighting",
+  "edit_description": "Adjust the in-scope lights so the rendered scene matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/lighting_0008_start.png",
+    "goal": "assets/lighting_0008_goal.png",
+    "final": "assets/lighting_0008_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3082.0338330231607,
+      "tps": 257.94655187811037,
+      "prompt_tokens": 10592,
+      "cached_tokens": 2484,
+      "cache_hit_pct": 23.451661631419938,
+      "completion_tokens": 795,
+      "est_usd": 0.004250388,
+      "render_ms": 5939.541375264525,
+      "polish_ms": 2739.875083323568,
+      "V_before_polish": 1.1505630682054804,
+      "V_after_polish": 1.1196076299168243,
+      "invalid_json_count": 0,
+      "v_score": 1.1196076299168243,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "light": "front_area",
+                "energy": 19.31551890563965,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Energy-only reduction of front_area to address the negative luma_delta across all quadrants. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0008_r0_candidate.png",
+      "heatmap": "assets/lighting_0008_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3436.0086671076715,
+      "tps": 331.78030396518693,
+      "prompt_tokens": 11323,
+      "cached_tokens": 10406,
+      "cache_hit_pct": 91.90143954782302,
+      "completion_tokens": 1140,
+      "est_usd": 0.002126717,
+      "render_ms": 441.3323327898979,
+      "polish_ms": 2650.606875307858,
+      "V_before_polish": 1.1173220316953494,
+      "V_after_polish": 1.081706037465611,
+      "invalid_json_count": 0,
+      "v_score": 1.081706037465611,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "color": [
+                  1.0,
+                  0.35,
+                  0.75
+                ],
+                "light": "front_area",
+                "energy": 12.392461693878174,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Recolour front_area from orange to pink to remove the warm yellow tint. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0008_r1_candidate.png",
+      "heatmap": "assets/lighting_0008_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3897.308708168566,
+      "tps": 416.1846344377001,
+      "prompt_tokens": 12104,
+      "cached_tokens": 11138,
+      "cache_hit_pct": 92.01916721744878,
+      "completion_tokens": 1622,
+      "est_usd": 0.002873216,
+      "render_ms": 419.5251245982945,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.081706037465611,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "color": [
+                  1.0,
+                  0.35,
+                  0.75
+                ],
+                "light": "front_area",
+                "energy": 12.392461693878174,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Recolour front_area from orange to pink to remove the warm yellow tint. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0008_r2_candidate.png",
+      "heatmap": "assets/lighting_0008_r2_heatmap.png"
+    },
+    {
+      "round_idx": 3,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 5742.304709274322,
+      "tps": 625.7069559887674,
+      "prompt_tokens": 12936,
+      "cached_tokens": 11918,
+      "cache_hit_pct": 92.13048855905998,
+      "completion_tokens": 3593,
+      "est_usd": 0.0058546760000000005,
+      "render_ms": 386.8548749014735,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.081706037465611,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "color": [
+                  1.0,
+                  0.35,
+                  0.75
+                ],
+                "light": "front_area",
+                "energy": 12.392461693878174,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Recolour front_area from orange to pink to remove the warm yellow tint. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0008_r3_candidate.png",
+      "heatmap": "assets/lighting_0008_r3_heatmap.png"
+    },
+    {
+      "round_idx": 4,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4270.049208775163,
+      "tps": 332.3146714758895,
+      "prompt_tokens": 13782,
+      "cached_tokens": 12750,
+      "cache_hit_pct": 92.51197213757075,
+      "completion_tokens": 1419,
+      "est_usd": 0.00260475,
+      "render_ms": 376.0221670381725,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.081706037465611,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "color": [
+                  1.0,
+                  0.35,
+                  0.75
+                ],
+                "light": "front_area",
+                "energy": 12.392461693878174,
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Recolour front_area from orange to pink to remove the warm yellow tint. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0008_r4_candidate.png",
+      "heatmap": "assets/lighting_0008_r4_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 1.081706037465611,
+    "est_usd_total": 0.017709747,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 5
+    },
+    "rounds_completed": 5
+  },
+  "param_errors": {
+    "start": {
+      "color_rgb_distance": 2.645664224614303,
+      "energy_rel_pct": 497.0452446906741,
+      "position_error_m": 0.0,
+      "rotation_error_deg": 0,
+      "total": 499.6909089152884,
+      "missing": []
+    },
+    "final": {
+      "color_rgb_distance": 1.9046372763322374,
+      "energy_rel_pct": 147.29881527126662,
+      "position_error_m": 0.0,
+      "rotation_error_deg": 0,
+      "total": 149.20345254759886,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 0.2985914890296574,
+  "success": true,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {
+    "S2b": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.2985914890296574,
+      "success": true,
+      "est_usd_total": 0.017709747,
+      "final_param_error": 149.20345254759886,
+      "best_edits": [
+        {
+          "color": [
+            1.0,
+            0.35,
+            0.75
+          ],
+          "light": "front_area",
+          "energy": 12.392461693878174,
+          "op": "set_light"
+        }
+      ]
+    },
+    "S2a": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.24037828757626536,
+      "success": true,
+      "est_usd_total": 0.024363144,
+      "final_param_error": 242.62722678214283
+    }
+  },
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting8",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting8/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting8/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting8/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting8/renders/goal/render1.png",
+    "blender_instance_id": "lighting8"
+  },
+  "blender_instance_id": "lighting8",
+  "best_edits": [
+    {
+      "color": [
+        1.0,
+        0.35,
+        0.75
+      ],
+      "light": "front_area",
+      "energy": 12.392461693878174,
+      "op": "set_light"
+    }
+  ],
+  "stop_reason": "stall",
+  "start_v": 1.1926812907607767
+}

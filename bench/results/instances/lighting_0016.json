@@ -1,0 +1,295 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "lighting_0016",
+  "task_family": "lighting",
+  "edit_description": "Adjust the in-scope lights so the rendered scene matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/lighting_0016_start.png",
+    "goal": "assets/lighting_0016_goal.png",
+    "final": "assets/lighting_0016_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 2996.0100422613323,
+      "tps": 246.3276122542538,
+      "prompt_tokens": 9055,
+      "cached_tokens": 2856,
+      "cache_hit_pct": 31.54058531198233,
+      "completion_tokens": 738,
+      "est_usd": 0.003451617,
+      "render_ms": 452.3977907374501,
+      "polish_ms": 1356.1537498608232,
+      "V_before_polish": 1.0224691139194038,
+      "V_after_polish": 0.9720062871226401,
+      "invalid_json_count": 0,
+      "v_score": 0.9720062871226401,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_point",
+                "energy": 452.75156250000003
+              },
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 297.33124999999995
+              }
+            ],
+            "rationale": "Combined boost of point and top area lights to close the large positive luma_delta across Q4-Q9. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0016_r0_candidate.png",
+      "heatmap": "assets/lighting_0016_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3127.3188339546323,
+      "tps": 268.9204537986037,
+      "prompt_tokens": 19664,
+      "cached_tokens": 18492,
+      "cache_hit_pct": 94.03986981285598,
+      "completion_tokens": 1730,
+      "est_usd": 0.003163944,
+      "render_ms": 109.06112473458052,
+      "polish_ms": 1325.0974155962467,
+      "V_before_polish": 0.9662678678587012,
+      "V_after_polish": 0.9662288345348242,
+      "invalid_json_count": 0,
+      "v_score": 0.9662288345348242,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_point",
+                "energy": 415.12656250000003
+              },
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 290.12656250000003
+              }
+            ],
+            "rationale": "Lower the point light to cut the blue excess under the rack and compensate with more area fill. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0016_r1_candidate.png",
+      "heatmap": "assets/lighting_0016_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3489.694125019014,
+      "tps": 298.02038881970304,
+      "prompt_tokens": 10617,
+      "cached_tokens": 9622,
+      "cache_hit_pct": 90.62823773193934,
+      "completion_tokens": 1040,
+      "est_usd": 0.002000479,
+      "render_ms": 103.45837473869324,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 0.9662288345348242,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_point",
+                "energy": 415.12656250000003
+              },
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 290.12656250000003
+              }
+            ],
+            "rationale": "Lower the point light to cut the blue excess under the rack and compensate with more area fill. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0016_r2_candidate.png",
+      "heatmap": "assets/lighting_0016_r2_heatmap.png"
+    },
+    {
+      "round_idx": 3,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3315.0982917286456,
+      "tps": 211.75842711859525,
+      "prompt_tokens": 11486,
+      "cached_tokens": 10432,
+      "cache_hit_pct": 90.82361135295142,
+      "completion_tokens": 702,
+      "est_usd": 0.001521274,
+      "render_ms": 112.40800004452467,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 0.9662288345348242,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_point",
+                "energy": 415.12656250000003
+              },
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 290.12656250000003
+              }
+            ],
+            "rationale": "Lower the point light to cut the blue excess under the rack and compensate with more area fill. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0016_r3_candidate.png",
+      "heatmap": "assets/lighting_0016_r3_heatmap.png"
+    },
+    {
+      "round_idx": 4,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3823.6838332377374,
+      "tps": 249.49761580893895,
+      "prompt_tokens": 12355,
+      "cached_tokens": 11300,
+      "cache_hit_pct": 91.46094698502631,
+      "completion_tokens": 954,
+      "est_usd": 0.0019057249999999998,
+      "render_ms": 111.89974984154105,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 0.9662288345348242,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "top_point",
+                "energy": 415.12656250000003
+              },
+              {
+                "op": "set_light",
+                "light": "top_area",
+                "energy": 290.12656250000003
+              }
+            ],
+            "rationale": "Lower the point light to cut the blue excess under the rack and compensate with more area fill. (polished)"
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0016_r4_candidate.png",
+      "heatmap": "assets/lighting_0016_r4_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 0.9662288345348242,
+    "est_usd_total": 0.012043039,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 5
+    },
+    "rounds_completed": 5
+  },
+  "param_errors": {
+    "start": {
+      "color_rgb_distance": 0.0,
+      "energy_rel_pct": 200.0,
+      "position_error_m": 0.0,
+      "rotation_error_deg": 0,
+      "total": 200.0,
+      "missing": []
+    },
+    "final": {
+      "color_rgb_distance": 0.0,
+      "energy_rel_pct": 131.25,
+      "position_error_m": 0.0,
+      "rotation_error_deg": 0,
+      "total": 131.25,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 0.65625,
+  "success": true,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {
+    "S2b": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.65625,
+      "success": true,
+      "est_usd_total": 0.012043039,
+      "final_param_error": 131.25,
+      "best_edits": [
+        {
+          "op": "set_light",
+          "light": "top_point",
+          "energy": 415.12656250000003
+        },
+        {
+          "op": "set_light",
+          "light": "top_area",
+          "energy": 290.12656250000003
+        }
+      ]
+    },
+    "S2a": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 2.999800019998,
+      "success": false,
+      "est_usd_total": 0.018355803999999996,
+      "final_param_error": 3000100.0
+    }
+  },
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting16",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting16/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting16/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting16/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting16/renders/goal/render1.png",
+    "blender_instance_id": "lighting16"
+  },
+  "blender_instance_id": "lighting16",
+  "best_edits": [
+    {
+      "op": "set_light",
+      "light": "top_point",
+      "energy": 415.12656250000003
+    },
+    {
+      "op": "set_light",
+      "light": "top_area",
+      "energy": 290.12656250000003
+    }
+  ],
+  "stop_reason": "stall",
+  "start_v": 1.174743828679774
+}
