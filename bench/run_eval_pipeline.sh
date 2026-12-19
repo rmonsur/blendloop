@@ -22,19 +22,45 @@ INSTANCES_FILE="$SCRIPT_DIR/eval_instances.txt"
 BUDGET="${BUDGET:-60}"
 EVAL_RENDER_DIR="$CLONE_DIR/eval_renders/blendloop_results"
 # Logs contain model I/O and upstream error bodies: private 0700 dir, 0600
-# files (umask 077 above). Default lives under the results dir; an explicit
-# EVAL_LOG_DIR must be an existing non-symlink directory owned by this user.
+# files (umask 077 above). Default lives under the results dir; EVAL_LOG_DIR
+# may override. Both paths are validated identically and unconditionally:
+# no symlink components, directory owned by this user, chmod 700 must succeed.
+mkdir -p "$RESULTS_DIR" || exit 1
 LOG_DIR="${EVAL_LOG_DIR:-$RESULTS_DIR/logs}"
-if [ -n "${EVAL_LOG_DIR:-}" ]; then
-  if [ ! -d "$LOG_DIR" ] || [ -L "$LOG_DIR" ] || [ "$(stat -f %u "$LOG_DIR" 2>/dev/null)" != "$(id -u)" ]; then
-    echo "error: EVAL_LOG_DIR must be an existing non-symlink directory owned by $(id -u): $LOG_DIR" >&2
+case "$LOG_DIR" in
+  /*) LOG_ABS="$LOG_DIR" ;;
+  *) LOG_ABS="$PWD/$LOG_DIR" ;;
+esac
+COMPONENT_PATH=""
+_old_ifs="$IFS"
+IFS='/'
+for _part in $LOG_ABS; do
+  [ -z "$_part" ] && continue
+  COMPONENT_PATH="$COMPONENT_PATH/$_part"
+  if [ -L "$COMPONENT_PATH" ]; then
+    echo "error: symlink component in log path: $COMPONENT_PATH" >&2
     exit 1
   fi
-else
-  mkdir -p "$LOG_DIR"
-  chmod 700 "$LOG_DIR"
+done
+IFS="$_old_ifs"
+if [ ! -e "$LOG_ABS" ]; then
+  mkdir -p "$LOG_ABS" || { echo "error: cannot create log dir: $LOG_ABS" >&2; exit 1; }
 fi
-mkdir -p "$RESULTS_DIR"
+if [ -L "$LOG_ABS" ] || [ ! -d "$LOG_ABS" ]; then
+  echo "error: log dir must be a non-symlink directory: $LOG_ABS" >&2
+  exit 1
+fi
+if [ "$(stat -f %u "$LOG_ABS" 2>/dev/null)" != "$(id -u)" ]; then
+  echo "error: log dir is not owned by uid $(id -u): $LOG_ABS" >&2
+  exit 1
+fi
+chmod 700 "$LOG_ABS" || { echo "error: cannot chmod 700 log dir: $LOG_ABS" >&2; exit 1; }
+LOG_RESOLVED="$(cd "$LOG_ABS" && pwd -P)" || { echo "error: cannot resolve log dir" >&2; exit 1; }
+if [ "$LOG_RESOLVED" != "$LOG_ABS" ]; then
+  echo "error: log dir resolves through a symlink: $LOG_ABS -> $LOG_RESOLVED" >&2
+  exit 1
+fi
+LOG_DIR="$LOG_ABS"
 
 log() { printf '[eval %s] %s\n' "$(date +%H:%M:%S)" "$*"; }
 wants() { case ",$STEPS," in *",$1,"*) return 0;; *) return 1;; esac; }
