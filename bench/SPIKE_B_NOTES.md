@@ -261,10 +261,17 @@ PATH="$PWD/../.venv/bin:$PATH" PYTHONPATH=<mock_site> SPIKE_MOCK_FIREWORKS=1 \
   --tree_dims 1x1 --info_saving_dir_path info_saved/spike_mock
 ```
 
-Results so far: geometry1-3 and material1-3 fail as expected without Infinigen
-(`ModuleNotFoundError: No module named 'infinigen'` in their start.py — confirms
-P2 classification); blendshape1-3 and placement1-3 complete (renders + scripts +
-thought_process); lighting1-3 use the 1 GB blends and are slow (~2-3 min/frame).
+Result: exit 0, `info_saved/spike_mock/intermediate_metadata_12-19-21-48-32.json`
+written (top keys `output_dir_name`, `generator_type`, `verifier_type`,
+`tree_dims`, then `geometry`, `material`, `blendshape`, `placement`, `lighting`).
+blendshape1-3, placement1-3 and lighting1-3 all completed (scripts + renders +
+thought_process + proposals in the metadata; lighting1-3 used the 1 GB blends at
+~1.5-2 min/frame). geometry1-3 failed as expected without Infinigen
+(`ModuleNotFoundError: No module named 'infinigen'` in start.py — confirms P2);
+material1-2 failed the same way, material3 succeeded (its start.py does not import
+infinigen). Proposal names are `0_<objectid>.py`; `selected_edit_path` is
+`system/outputs_<ts>/<instance>/instance0/tune_leap_d1_b1/scripts/0_<id>.py`.
+The only thing not exercised is the real HTTP call to Fireworks (missing key).
 
 For the live run, replace the mock env with a real key:
 
