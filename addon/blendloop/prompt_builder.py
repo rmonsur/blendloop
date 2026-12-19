@@ -1,0 +1,125 @@
+"""Prompt building for BlendLoop's VLM rounds (spec 5.7). Pure stdlib, no bpy.
+
+Cache-friendly prefix order:
+    msg 0 system: versioned role + DSL schema + conventions + examples (hashed)
+    msg 1 user:   static scene JSON + reference image (data URI)
+    msg 2+ user:  per-round render + signed residual heatmap + quadrant JSON + history
+"""
+
+import base64
+import hashlib
+import json
+import os
+from typing import Any, Dict, List, Optional, Tuple
+
+DEFAULT_PROMPTS_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    "prompts",
+)
+SYSTEM_PROMPT_FILENAME = "generator_system.md"
+EXAMPLES_DIRNAME = "examples"
+MAX_HISTORY_ITEMS = 3
+
+
+def text_part(text: str) -> Dict[str, Any]:
+    return {"type": "text", "text": text}
+
+
+def image_part(data_uri: str) -> Dict[str, Any]:
+    return {"type": "image_url", "image_url": {"url": data_uri}}
+
+
+def image_bytes_data_uri(data: bytes, mime: str = "image/jpeg") -> str:
+    encoded = base64.b64encode(data).decode("ascii")
+    return "data:%s;base64,%s" % (mime, encoded)
+
+
+def image_file_data_uri(path: str) -> str:
+    with open(path, "rb") as handle:
+        data = handle.read()
+    mime = "image/png" if path.lower().endswith(".png") else "image/jpeg"
+    return image_bytes_data_uri(data, mime)
+
+
+def load_system_prompt(prompts_dir: Optional[str] = None) -> Tuple[str, str]:
+    """Load generator_system.md + examples/*.md -> (static prefix text, sha256)."""
+    root = prompts_dir or DEFAULT_PROMPTS_DIR
+    chunks: List[str] = []
+    with open(os.path.join(root, SYSTEM_PROMPT_FILENAME), "r", encoding="utf-8") as handle:
+        chunks.append(handle.read().strip())
+    examples_dir = os.path.join(root, EXAMPLES_DIRNAME)
+    if os.path.isdir(examples_dir):
+        for name in sorted(os.listdir(examples_dir)):
+            if name.endswith(".md"):
+                with open(os.path.join(examples_dir, name), "r", encoding="utf-8") as handle:
+                    chunks.append(handle.read().strip())
+    text = "\n\n".join(chunks) + "\n"
+    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    return text, digest
+
+
+def build_prefix(
+    system_text: str,
+    scene_dict: Dict[str, Any],
+    reference_image_uri: str,
+    task_text: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Static prefix shared by every round of a run (kept byte-identical)."""
+    static_parts: List[Dict[str, Any]] = []
+    if task_text:
+        static_parts.append(text_part("TASK: %s" % task_text))
+    scene_json = json.dumps(scene_dict, separators=(",", ":"), sort_keys=True)
+    static_parts.append(text_part("SCENE STATE (JSON):\n%s" % scene_json))
+    static_parts.append(image_part(reference_image_uri))
+    return {
+        "system": system_text,
+        "static_user": static_parts,
+        "system_hash": hashlib.sha256(system_text.encode("utf-8")).hexdigest(),
+    }
+
+
+def make_round_message(
+    round_idx: int,
+    candidate_render_uri: str,
+    heatmap_uri: str,
+    quadrant_errors: Dict[str, Any],
+    top_history: Optional[List[Dict[str, Any]]] = None,
+    note: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Dynamic per-round user message appended after the static prefix."""
+    history = list(top_history or [])[-MAX_HISTORY_ITEMS:]
+    header = "ROUND %d\nQuadrant errors (JSON): %s\nTop-%d history (JSON): %s" % (
+        int(round_idx),
+        json.dumps(quadrant_errors or {}, separators=(",", ":"), sort_keys=True),
+        MAX_HISTORY_ITEMS,
+        json.dumps(history, separators=(",", ":"), sort_keys=True),
+    )
+    if note:
+        header += "\nNOTE: %s" % note
+    return {
+        "role": "user",
+        "content": [
+            text_part(header),
+            text_part("Current best candidate render:"),
+            image_part(candidate_render_uri),
+            text_part(
+                "Signed spatial residual heatmap (red = reference brighter, "
+                "blue = candidate brighter, grey = matched):"
+            ),
+            image_part(heatmap_uri),
+        ],
+    }
+
+
+def correction_message(error_text: str) -> Dict[str, Any]:
+    """User message fed back after an invalid JSON or DSL validation failure."""
+    return {
+        "role": "user",
+        "content": [
+            text_part(
+                "Your previous reply was rejected: %s\n"
+                'Reply again with strict JSON only, matching the schema (a single object '
+                'with a "candidates" array of 4 items).' % error_text
+            )
+        ],
+    }
