@@ -1,0 +1,76 @@
+"""Baseline scene-state capture/restore for the Blender daemon.
+
+Takes the bpy module as an argument (no top-level bpy import) so the logic
+stays testable outside Blender.
+"""
+
+
+def _shape_key_blocks(obj):
+    data = getattr(obj, "data", None)
+    shape_keys = getattr(data, "shape_keys", None)
+    blocks = getattr(shape_keys, "key_blocks", None)
+    return blocks if blocks is not None else ()
+
+
+def _iter_material_sockets(bpy):
+    for obj in bpy.data.objects:
+        data = getattr(obj, "data", None)
+        for material in getattr(data, "materials", ()) or ():
+            if material is None or not getattr(material, "use_nodes", False):
+                continue
+            node_tree = getattr(material, "node_tree", None)
+            if node_tree is None:
+                continue
+            for node in node_tree.nodes:
+                for socket in node.inputs:
+                    yield (obj.name, material.name, node.name, socket.name), socket
+
+
+def _socket_value(socket):
+    value = socket.default_value
+    if isinstance(value, int):
+        return int(value)
+    if isinstance(value, float):
+        return float(value)
+    return tuple(float(v) for v in value)
+
+
+def capture_baseline(bpy):
+    objects = {}
+    lights = {}
+    shape_keys = {}
+    for obj in bpy.data.objects:
+        objects[obj.name] = (tuple(obj.location), tuple(obj.rotation_euler), tuple(obj.scale))
+        if obj.type == "LIGHT" and obj.data is not None:
+            lights[obj.name] = (tuple(obj.data.color), float(obj.data.energy))
+        for block in _shape_key_blocks(obj):
+            shape_keys[(obj.name, block.name)] = float(block.value)
+    material_inputs = {}
+    for key, socket in _iter_material_sockets(bpy):
+        try:
+            material_inputs[key] = _socket_value(socket)
+        except (AttributeError, TypeError, ValueError):
+            continue
+    return {
+        "objects": objects,
+        "lights": lights,
+        "shape_keys": shape_keys,
+        "material_inputs": material_inputs,
+    }
+
+
+def restore_baseline(baseline, bpy):
+    for obj in bpy.data.objects:
+        saved = baseline["objects"].get(obj.name)
+        if saved is not None:
+            obj.location, obj.rotation_euler, obj.scale = saved
+        light = baseline["lights"].get(obj.name)
+        if light is not None and obj.data is not None:
+            obj.data.color, obj.data.energy = light
+        for block in _shape_key_blocks(obj):
+            value = baseline["shape_keys"].get((obj.name, block.name))
+            if value is not None:
+                block.value = value
+    for key, socket in _iter_material_sockets(bpy):
+        if key in baseline["material_inputs"]:
+            socket.default_value = baseline["material_inputs"][key]

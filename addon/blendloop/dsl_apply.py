@@ -88,8 +88,11 @@ def index_from_ctx(ctx: Any) -> SceneIndex:
     materials = {}
     corners = []
     for obj in ctx.objects:
-        if getattr(obj, "type", None) == "LIGHT":
+        obj_type = getattr(obj, "type", None)
+        if obj_type == "LIGHT":
             lights.append(obj.name)
+            continue
+        if obj_type == "CAMERA":
             continue
         objects.append(obj.name)
         corners.extend(_world_corners(obj))

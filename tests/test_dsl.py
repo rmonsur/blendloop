@@ -614,3 +614,17 @@ def test_apply_edits_rolls_back_on_mid_apply_failure():
     assert result.applied == 0
     assert any("apply_failed" in e for e in result.errors), result.errors
     assert tuple(ctx.objects["Chair"].location) == before_chair
+
+
+def test_apply_edits_rejects_camera_as_transform_target():
+    ctx = make_ctx()
+    camera = FakeObject(
+        "Camera",
+        type="CAMERA",
+        bound_box=box_corners(0.2, 0.2, 0.2),
+        matrix_world=translation_matrix(0.0, 0.0, 0.0),
+    )
+    ctx.objects.add(camera)
+    result = dsl.apply_edits([{"op": "set_transform", "object": "Camera", "location": [0.0, 0.0, 0.0]}], ctx)
+    assert result.ok is False
+    assert any("unknown_object: Camera" in e for e in result.errors), result.errors

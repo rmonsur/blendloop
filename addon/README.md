@@ -1,0 +1,120 @@
+# BlendLoop add-on engine (`addon/blendloop/`)
+
+Phase 1 engine modules (Agent 1). Pure Python 3.10/3.13 + numpy; only
+`worker_daemon.py` (and later `panel.py` / `prefs.py`) import `bpy` at top level.
+All other modules take bpy-dependent data/callables at their seams and are
+tested in `.venv` with `python -m pytest`.
+
+## Modules and seams
+
+| Module | Public seam |
+| :--- | :--- |
+| `dsl.py` (+ `dsl_types.py`, `dsl_validate.py`, `dsl_apply.py`) | `validate(candidate_json, scene_index, scope) -> ValidationResult`; `validate_with_retry(raw_text, scene_index, scope, retry_fn=None) -> (valid_candidates, invalid_count)`; `apply_edits(edits, ctx, scope=None) -> ApplyResult`; `index_from_ctx(ctx) -> SceneIndex` |
+| `verifier.py` | `score(candidate, reference, boxes=None) -> VerifierResult(V, heatmap_rgb, quadrant_errors, terms)`; `Frame(rgb, depth=None, mask=None)` |
+| `scene_state.py` (+ `scene_types.py`, `projection.py`) | `extract_scene(scene_like) -> SceneSnapshot`; `project_bboxes(snapshot, camera) -> list[BBox2D]`; `make_camera_projector(camera_state)`; `scene_index_from_snapshot(snapshot) -> dsl.SceneIndex` |
+| `worker_pool.py` (+ `worker_slot.py`) | `WorkerPool.spawn(n=None, scene_path=..., ...)`; `.submit(edits, scope=None, render_options=None) -> RenderResult`; `.submit_many(...)`; `.shutdown()` |
+| `worker_daemon.py` (+ `worker_engines.py`, `daemon_baseline.py`) | Blender subprocess daemon (protocol below) |
+
+### Data shapes
+
+`SceneSnapshot.to_dict()` / `.to_json()` (compact JSON):
+
+```json
+{
+  "objects": [{
+    "name": "Chair", "location": [x, y, z], "rotation_euler_deg": [rx, ry, rz],
+    "scale": [sx, sy, sz], "dimensions": [dx, dy, dz], "parent": "Rig" | null,
+    "shape_keys": [{"name": "Smile", "value": 0.3, "min": -0.5, "max": 1.5}],
+    "materials": {"Glaze": {"Principled BSDF": {"Base Color": 4, "Roughness": 1}}},
+    "bbox_world_corners": [[x, y, z], ...8 corners...],
+    "bbox_world_min": [x, y, z], "bbox_world_max": [x, y, z]
+  }],
+  "lights": [{"name": "KeyLight", "type": "AREA", "color": [r, g, b], "energy": 850.0,
+              "location": [x, y, z], "rotation_euler_deg": [rx, ry, rz], "size": 1.5}],
+  "camera": {"location": [...], "rotation_euler_deg": [...], "lens_mm": 50.0, "sensor_width": 36.0} | null,
+  "bbox_min": [...], "bbox_max": [...]
+}
+```
+
+`materials[obj][material][node][input]` is the socket arity (1 = scalar socket,
+3/4 = vector/colour socket); `dsl` enforces arity and type per socket.
+
+`dsl.SceneIndex` is the subset the validator needs: `objects`, `lights`,
+`shape_keys` (`obj -> key -> (min, max)`), `materials` (same arity shape),
+`bbox_min`, `bbox_max`. Location edits must lie inside the scene bbox + 50%
+margin per axis.
+
+`BBox2D(object, u0, v0, u1, v1, quadrant, visible)`: normalized screen coords
+matching `bpy_extras.object_utils.world_to_camera_view` on a square frame
+(u right, v up, both in `[0, 1]`, clamped to frame). `visible=False` and
+`quadrant=None` (coords `None`) for objects behind the camera or fully
+off-frame. Quadrants `Q1..Q9` are row-major from the top-left of the image:
+`Q1` = top-left (high v), `Q5` = centre, `Q9` = bottom-right. `verifier.score`
+uses the exact same quadrant naming for `quadrant_errors` (row-major from
+array row 0 = top).
+
+`VerifierResult`: `V` (lower is better), `heatmap_rgb` uint8 `(H, W, 3)`,
+`quadrant_errors = {"Q1": {"l2": float, "luma_delta": float}, ...}` with
+`luma_delta = mean_luma(R_cell) - mean_luma(C_cell)` (positive = candidate too
+dark, matching the red channel), and `terms` = weighted contributions
+`{"pix", "edge", "lum", "hist", "sil"}` summing to `V`.
+
+`Frame(rgb, depth=None, mask=None)`: `rgb` float `[0,1]` or uint8 `(H,W,3|4)`;
+candidate silhouette comes from `mask` or `depth` (finite, `0 < depth < 1e6`);
+reference silhouette comes from `mask`, else `depth`, else `EdgeMask(R)` (Sobel
+magnitude > 0.1). If the candidate has no depth/mask the silhouette term is 0.
+Heatmap: `(64,64,64)` neutral for `|R-C| < 0.05`, red `(64+round(191*d),64,64)`
+for `R > C`, blue `(64,64,64+round(191*d))` for `C > R`, plus 1px grid lines
+at the 1/3 and 2/3 splits `(96,96,96)` and optional object wireframes
+`(224,224,224)` when `boxes` is passed. Labels are not rasterized; the
+`quadrant_errors` JSON carries the text labels.
+
+**Verifier weights (placeholders until Agent 2 freezes `bench/PROTOCOL.md`):**
+`W_PIX = 1.0`, `W_EDGE = 0.5`, `W_LUM = 1.0`, `W_HIST = 0.5`, `W_SIL = 1.0`.
+`tests/test_verifier.py::test_weights_frozen_match_protocol_constants` parses
+`bench/PROTOCOL.md` for lines like `W_PIX = 1.0` (or a markdown table row
+`| W_PIX | 1.0 |`) and fails if the constants drift or are missing.
+
+## Daemon JSON-RPC protocol (newline-delimited JSON over TCP, `127.0.0.1`)
+
+`worker_pool` spawns `blender -b <scene.blend> --python worker_daemon.py -- --port <p> --host 127.0.0.1`.
+Request: `{"id": <int|str>, "method": "<name>", "params": {...}}` (one line).
+Response: `{"id": <id>, "ok": true, "result": {...}}` or
+`{"id": <id>, "ok": false, "error": "<Type>: <message>"}` (one line).
+
+| Method | Params | Result |
+| :--- | :--- | :--- |
+| `ping` | `{}` | `{"pong": true, "pid": int, "engines": [str, ...]}` |
+| `reset` | `{}` | `{"reset": true}` — restores baseline transforms, light colour/energy, shape-key values, material node inputs |
+| `apply` | `{"edits": [...], "scope": {...}?}` | `{"applied": int}`; `scope` has the `dsl.Scope` fields |
+| `render` | `{"out_prefix": str, "width": 256, "height": 256, "mode": "workbench"\|"eevee", "samples": 8}` | `{"rgb_path", "depth_path", "render_ms", "engine", "width", "height"}` |
+| `shutdown` | `{}` | `{"shutdown": true}`, then the process exits |
+
+Per-candidate cycle: `reset` -> `apply` -> `render`. `render` writes
+`<out_prefix>_rgb.png` (256x256 RGB PNG) and `<out_prefix>_depth.npy` (float32
+`(H, W)`, row 0 = top, background `~1e10`, foreground in metres). Engine IDs
+are discovered from bpy at runtime (`RenderSettings.bl_rna` enum + a dynamic
+probe); `"mode"` is matched by substring (`WORKBENCH`, `EEVEE`, shortest match
+preferred). Depth uses the compositor Z pass: `scene.compositing_node_group`
+on Blender 5.x, legacy `scene.node_tree` on 3.6.
+
+`tests/fake_daemon.py` implements the same protocol for socket tests without
+Blender (supports test-only `{"op": "crash"}` and `{"op": "sleep", "seconds": N}` markers).
+
+## Live Blender 5.3.1 integration check
+
+Scene: temp `.blend` with `Chair` (cube + shape key `Smile` + `Glaze` material),
+`KeyLight` (area), `Camera`; pool of 4 real Blender daemons; 256x256 renders.
+
+- Pool spawn (4 workers): ~5.0 s
+- First Workbench render per process: ~240-470 ms (engine/shader init)
+- Warm Workbench render: 12-16 ms sequential; ~40-45 ms per worker when all 4
+  render in parallel (wall ~46-52 ms for 4 candidates, `submit_many`)
+- EEVEE 8 samples: ~475 ms first render in a fresh process (~100-186 ms warm)
+- `reset` -> `apply` (transform + light + shape key + material) -> `render`
+  changed 10,058 depth pixels; a following `reset` render matched the baseline
+  depth exactly (max diff 0.000000)
+- `shutdown` sends RPC shutdown + SIGTERM to all children: ~0.4 s
+
+Repro: create a temp scene and run `WorkerPool.spawn(n=4, scene_path=..., work_dir=...)`,
+`submit(edits)`, `submit([])` (reset), compare `np.load(depth_path)`.

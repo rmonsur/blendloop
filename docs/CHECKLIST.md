@@ -49,32 +49,34 @@ Skill references: `.claude/skills/tdd/SKILL.md`, `.claude/skills/codebase-design
 - [ ] Test `response_format` JSON schema + `usage.prompt_tokens_details.cached_tokens` via one script; record in notes
 
 ### Agent 1 - Engine modules (TDD, in `addon/blendloop/` + `tests/`)
-- [ ] `dsl.py` cycles:
-  - [ ] test: valid spec-sheet example passes `validate` (worked example as source of truth)
-  - [ ] test: unknown object/light/key/material name rejected with named error
-  - [ ] test: non-finite (NaN/inf) and out-of-bounds values rejected (location outside bbox+50%, scale, energy, color, shape-key min/max)
-  - [ ] test: edit outside user scope or violating locked-object constraint rejected
-  - [ ] test: `apply_edits` mutates nothing on validation failure; applies all-or-nothing (immutability of input edit set)
-  - [ ] test: 4 op families each apply correctly against a fake `ctx` mirroring bpy attribute surface
-  - [ ] test: invalid JSON -> retry-once-with-error-message flow returns `(retried_candidates, invalid_count)`
-- [ ] `verifier.py` cycles:
-  - [ ] test: identical candidate/reference -> V == 0 and all 9 quadrants zero
-  - [ ] test: pure luminance shift moves `w_lum` term by exact hand-computed amount
-  - [ ] test: heatmap red channel where R > C, blue where C > R, neutral grey where |d| < 0.05
-  - [ ] test: 3x3 quadrant table values match hand-computed L2/luma per cell
-  - [ ] test: silhouette IoU term: translated box silhouette lowers IoU predictably
-  - [ ] test: weights frozen from `bench/PROTOCOL.md` constants (fail if drifted)
-- [ ] `scene_state.py` cycles:
-  - [ ] test: snapshot serialization includes all spec fields (transforms, lights, shape keys, camera intrinsics)
-  - [ ] test: on-axis centered object projects to full-frame bbox / Q5 membership
-  - [ ] test: off-center object lands in expected quadrant; behind-camera object rejected/marked
-- [ ] `worker_pool.py` + `worker_daemon.py` cycles:
-  - [ ] test: fake daemon over real localhost socket answers newline-delimited JSON-RPC apply/render/reset
-  - [ ] test: pool renders 4 candidates in parallel (wall clock < 2x single, timing-based with generous margin)
-  - [ ] test: 15 s job timeout raises, dead worker respawns, pool survives
-  - [ ] test: clean SIGTERM shutdown of all children
-  - [ ] daemon protocol doc comment: request/response schema (used by Agent 3 mock + bench)
-- [ ] Live check inside Blender 5.3: spawn pool on a temp scene, render 256x256, restore baseline (manual/integration, record ms)
+- [x] `dsl.py` cycles:
+  - [x] test: valid spec-sheet example passes `validate` (worked example as source of truth)
+  - [x] test: unknown object/light/key/material name rejected with named error
+  - [x] test: non-finite (NaN/inf) and out-of-bounds values rejected (location outside bbox+50%, scale, energy, color, shape-key min/max)
+  - [x] test: edit outside user scope or violating locked-object constraint rejected
+  - [x] test: `apply_edits` mutates nothing on validation failure; applies all-or-nothing (immutability of input edit set)
+  - [x] test: 4 op families each apply correctly against a fake `ctx` mirroring bpy attribute surface
+  - [x] test: invalid JSON -> retry-once-with-error-message flow returns `(retried_candidates, invalid_count)`
+- [x] `verifier.py` cycles:
+  - [x] test: identical candidate/reference -> V == 0 and all 9 quadrants zero
+  - [x] test: pure luminance shift moves `w_lum` term by exact hand-computed amount
+  - [x] test: heatmap red channel where R > C, blue where C > R, neutral grey where |d| < 0.05
+  - [x] test: 3x3 quadrant table values match hand-computed L2/luma per cell
+  - [x] test: silhouette IoU term: translated box silhouette lowers IoU predictably
+  - [x] test: weights frozen from `bench/PROTOCOL.md` constants (fail if drifted)
+- [x] `scene_state.py` cycles:
+  - [x] test: snapshot serialization includes all spec fields (transforms, lights, shape keys, camera intrinsics)
+  - [x] test: on-axis centered object projects to full-frame bbox / Q5 membership
+  - [x] test: off-center object lands in expected quadrant; behind-camera object rejected/marked
+- [x] `worker_pool.py` + `worker_daemon.py` cycles:
+  - [x] test: fake daemon over real localhost socket answers newline-delimited JSON-RPC apply/render/reset
+  - [x] test: pool renders 4 candidates in parallel (wall clock < 2x single, timing-based with generous margin)
+  - [x] test: 15 s job timeout raises, dead worker respawns, pool survives
+  - [x] test: clean SIGTERM shutdown of all children
+  - [x] daemon protocol doc comment: request/response schema (used by Agent 3 mock + bench)
+- [x] Live check inside Blender 5.3: spawn pool on a temp scene, render 256x256, restore baseline (manual/integration, record ms)
+  - Notes (Blender 5.3.1, 10-core Apple Silicon, 256x256, temp scene with Cube+Area light+Camera+shape key+Principled material):
+    pool spawn (4 workers) ~5.0 s; first Workbench render per process ~240-470 ms (shader init); warm Workbench render 12-16 ms sequential, ~40-45 ms/worker when 4 render in parallel (wall ~46-52 ms for 4 candidates); EEVEE 8 samples ~475 ms first render in a fresh process (~100-186 ms warm); reset -> apply -> render restores baseline exactly (max depth diff 0.000000); SIGTERM shutdown of 4 workers ~0.4 s. Full protocol + shapes in `addon/README.md`.
 
 ### Agent 3 - Site skeleton (mock data, in `site/`) — DONE (commits df1479b..deeaef5)
 - [x] `build_site.py` + `templates/`: dark-mode, zero-login, zero-build-deps static output
