@@ -78,12 +78,32 @@ at the 1/3 and 2/3 splits `(96,96,96)` and optional object wireframes
 ## Daemon JSON-RPC protocol (newline-delimited JSON over TCP, `127.0.0.1` only)
 
 `worker_pool` spawns
-`blender -b <scene.blend> --python worker_daemon.py -- --port <p> --out-dir <work_dir>`
-with env `BLENDLOOP_WORKER_TOKEN` (per-pool-session random hex, required),
-`BLENDLOOP_WORKER_NONCE` (per-worker random hex), `BLENDLOOP_OUT_DIR`. The
-daemon always binds `127.0.0.1` (no `--host` option).
+`blender -b <scene.blend> --python worker_daemon.py -- --port <p> --secret-file <path>`.
+The daemon always binds `127.0.0.1` (no `--host` option).
 
-Request: `{"id": <int|str>, "method": "<name>", "params": {...}, "token": "<token>"}` (one line).
+**Secrets (per worker, not in env):** for every spawned worker the pool writes a
+fresh random `token` and `nonce` plus `out_dir` to a `0600` JSON file inside a
+`0700` pool-owned directory (`blendloop_secrets_*`), passes only that file path
+to the child, and the daemon reads and deletes the file immediately at startup
+(secrets live in memory only). Each worker and each respawn gets its own token
+and nonce. No secret is ever placed in the process environment or in the
+`.blend` file.
+
+**Handshake (per connection):** the daemon proves identity first by sending
+
+```json
+{"event": "challenge", "pid": 1234, "nonce": "<worker nonce>", "challenge": "<random hex>"}
+```
+
+The client checks `pid` against the spawned child and `nonce` against its own
+copy (port-hijack TOCTOU guard). The first request on the connection must carry
+`"proof": HMAC_SHA256(token, challenge)` (hex) instead of the raw token; the
+daemon verifies with `hmac.compare_digest`. A missing/wrong proof returns
+`{"ok": false, "error": "unauthorized"}` and closes the connection. Once
+authenticated, later requests on that connection need no proof. `ping` also
+returns `pid` + `nonce`, which the client re-checks.
+
+Request: `{"id": <int|str>, "method": "<name>", "params": {...}, "proof": "<hex>"?}` (one line).
 Response: `{"id": <id>, "ok": true, "result": {...}}` or
 `{"id": <id>, "ok": false, "error": "<Type>: <message>"}` (one line).
 
@@ -96,7 +116,8 @@ Response: `{"id": <id>, "ok": true, "result": {...}}` or
 | `shutdown` | `{}` | `{"shutdown": true}`, then the process exits |
 
 Per-candidate cycle: `reset` -> `apply` -> `render`. `render` writes
-`<out_prefix>_rgb.png` (RGB PNG) and `<out_prefix>_depth.npy` (float32 `(H, W)`, row 0 = top, background `~1e10`, foreground in metres). Engine IDs
+`<out_prefix>_rgb.png` (RGB PNG) and `<out_prefix>_depth.npy` (float32
+`(H, W)`, row 0 = top, background `~1e10`, foreground in metres). Engine IDs
 are discovered from bpy at runtime (`RenderSettings.bl_rna` enum + a dynamic
 probe); `"mode"` is matched by substring (`WORKBENCH`, `EEVEE`, shortest match
 preferred). Depth uses the compositor Z pass: `scene.compositing_node_group`
@@ -104,25 +125,31 @@ on Blender 5.x, legacy `scene.node_tree` on 3.6.
 
 Security guards (`worker_guard.py`, shared by daemon and fake daemon):
 
-- Every request must carry the exact `token` (constant-time compare); a missing
-  or wrong token returns `{"ok": false, "error": "unauthorized"}` and closes
-  the connection. `ping` returns the worker's `nonce`; `WorkerSlot.connect`
-  rejects a mismatch of `pid` or `nonce` (port-hijack TOCTOU guard) and
-  terminates the child.
+- **Threat model:** the token/nonce guards against other local processes
+  (unauthenticated localhost clients, port hijackers, stray connections) and
+  against accidental writes outside the output dir. It does **not** defend
+  against a same-UID attacker on the same machine: such a process could read
+  the pool's memory or the transient secret file, or signal the workers. Run
+  Blender under a dedicated OS user for stronger isolation.
 - `out_prefix` must resolve (`realpath`, so symlinks are followed) inside the
-  daemon's `--out-dir` root; traversal, glob metacharacters (`* ? [ ]`), empty
-  / overlong (>512) / non-string values and missing parent dirs are rejected.
+  daemon's `out_dir` root; traversal, glob metacharacters (`* ? [ ]`), empty /
+  overlong (>512) / non-string values and missing parent dirs are rejected.
 - `width`/`height` are clamped to `16..2048`, `samples` to `1..1024`; non-integer
   values are rejected.
 - Request lines are capped at 1 MiB (`request_too_large` + close); malformed
   JSON returns `invalid_json` and non-object requests `invalid_request` without
-  killing the daemon; idle connections close after 300 s, partial lines after
-  15 s; exceptions in one connection never terminate the daemon.
+  killing the daemon; exceptions in one connection never terminate the daemon.
+- Every connection has an absolute lifetime deadline
+  (`CONN_MAX_LIFETIME_S = 30 s`, refreshed only when a request completes) that
+  is checked on every poll regardless of received bytes, so a slowloris peer
+  dripping one byte at a time is still closed; a partial line also times out
+  after 15 s without new data. The pool reconnects/reshards on respawn as before.
 
 `tests/fake_daemon.py` implements the same hardened protocol for socket tests
 without Blender (test-only `{"op": "crash"}` and `{"op": "sleep", "seconds": N}`
-markers). `WorkerPool.spawn(..., process_factory=...)` factories take
-`(index, port, env)` where `env` is the dict of env vars to give the child.
+markers; `FAKE_MAX_LIFETIME_S` overrides the connection deadline).
+`WorkerPool.spawn(..., process_factory=...)` factories take
+`(index, port, secret_file)`.
 
 ## Live Blender 5.3.1 integration check
 

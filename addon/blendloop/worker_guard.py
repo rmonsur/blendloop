@@ -3,6 +3,7 @@
 No bpy import; importable from .venv and from inside Blender.
 """
 
+import hashlib
 import hmac
 import os
 
@@ -12,6 +13,7 @@ OUT_DIR_ENV = "BLENDLOOP_OUT_DIR"
 
 MAX_REQUEST_BYTES = 1024 * 1024
 IDLE_TIMEOUT_S = 300.0
+CONN_MAX_LIFETIME_S = 30.0
 PARTIAL_READ_TIMEOUT_S = 15.0
 CONNECTION_POLL_S = 0.5
 MIN_DIMENSION = 16
@@ -31,6 +33,13 @@ def tokens_match(expected, provided):
     if not isinstance(provided, str):
         return False
     return hmac.compare_digest(expected, provided)
+
+
+def hmac_proof(token, challenge):
+    """Hex HMAC-SHA256(token, challenge) used for the daemon identity handshake."""
+    return hmac.new(
+        str(token).encode("utf-8"), str(challenge).encode("utf-8"), hashlib.sha256
+    ).hexdigest()
 
 
 def validate_out_prefix(prefix, root):

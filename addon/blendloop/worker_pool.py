@@ -14,6 +14,7 @@ Public seam:
 
 import dataclasses
 import itertools
+import json
 import os
 import queue
 import secrets
@@ -26,7 +27,6 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional
 
-from .worker_guard import NONCE_ENV, OUT_DIR_ENV, TOKEN_ENV
 from .worker_slot import WorkerError, WorkerTimeoutError, WorkerSlot
 
 HOST = "127.0.0.1"
@@ -71,8 +71,7 @@ def _scope_to_dict(scope: Any) -> Dict[str, Any]:
 
 
 def _default_process_factory(blender_bin: str, scene_path: str, daemon_path: str):
-    def factory(index: int, port: int, env: Dict[str, str]) -> Any:
-        out_dir = env.get(OUT_DIR_ENV, "")
+    def factory(index: int, port: int, secret_file: str) -> Any:
         cmd = [
             blender_bin,
             "-b",
@@ -82,18 +81,20 @@ def _default_process_factory(blender_bin: str, scene_path: str, daemon_path: str
             "--",
             "--port",
             str(port),
-            "--out-dir",
-            out_dir,
+            "--secret-file",
+            secret_file,
         ]
-        child_env = dict(os.environ)
-        child_env.update(env)
+        out_dir = ""
+        try:
+            with open(secret_file, "r", encoding="utf-8") as handle:
+                out_dir = json.load(handle).get("out_dir", "")
+        except (OSError, ValueError):
+            pass
         if out_dir:
             log_path = os.path.join(out_dir, "worker_%d.log" % index)
             with open(log_path, "ab") as log_handle:
-                return subprocess.Popen(
-                    cmd, env=child_env, stdout=log_handle, stderr=subprocess.STDOUT
-                )
-        return subprocess.Popen(cmd, env=child_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return subprocess.Popen(cmd, stdout=log_handle, stderr=subprocess.STDOUT)
+        return subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     return factory
 
@@ -104,7 +105,7 @@ class WorkerPool:
     def __init__(
         self,
         n: int,
-        process_factory: Callable[[int, int, Dict[str, str]], Any],
+        process_factory: Callable[[int, int, str], Any],
         timeout: float = JOB_TIMEOUT_S,
         startup_timeout: float = STARTUP_TIMEOUT_S,
         work_dir: Optional[str] = None,
@@ -119,7 +120,8 @@ class WorkerPool:
         self._owns_work_dir = work_dir is None
         self._work_dir = tempfile.mkdtemp(prefix="blendloop_pool_") if work_dir is None else work_dir
         os.makedirs(self._work_dir, exist_ok=True)
-        self._token = secrets.token_hex(16)
+        self._secret_dir = tempfile.mkdtemp(prefix="blendloop_secrets_")
+        os.chmod(self._secret_dir, 0o700)
         self._queue = queue.Queue()
         self._all_lock = threading.Lock()
         self._all_slots = []
@@ -144,7 +146,7 @@ class WorkerPool:
         daemon_path: Optional[str] = None,
         timeout: float = JOB_TIMEOUT_S,
         work_dir: Optional[str] = None,
-        process_factory: Optional[Callable[[int, int, Dict[str, str]], Any]] = None,
+        process_factory: Optional[Callable[[int, int, str], Any]] = None,
         startup_timeout: float = STARTUP_TIMEOUT_S,
     ) -> "WorkerPool":
         count = default_worker_count() if n is None else int(n)
@@ -163,21 +165,31 @@ class WorkerPool:
             work_dir=work_dir,
         )
 
+    def _write_secret(self, index: int, token: str, nonce: str) -> str:
+        path = os.path.join(self._secret_dir, "worker_%d_%s.secret" % (index, secrets.token_hex(4)))
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump({"token": token, "nonce": nonce, "out_dir": self._work_dir}, handle)
+        return path
+
     def _spawn_slot(self, index: int) -> WorkerSlot:
         port = find_free_port()
+        token = secrets.token_hex(16)
         nonce = secrets.token_hex(16)
-        env = {
-            TOKEN_ENV: self._token,
-            NONCE_ENV: nonce,
-            OUT_DIR_ENV: self._work_dir,
-        }
-        proc = self._factory(index, port, env)
-        slot = WorkerSlot(index, proc, self._host, port, self._timeout, self._token, nonce)
+        secret_path = self._write_secret(index, token, nonce)
         try:
-            return slot.connect(self._startup_timeout)
-        except Exception:
-            slot.terminate()
-            raise
+            proc = self._factory(index, port, secret_path)
+            slot = WorkerSlot(index, proc, self._host, port, self._timeout, token, nonce)
+            try:
+                return slot.connect(self._startup_timeout)
+            except Exception:
+                slot.terminate()
+                raise
+        finally:
+            try:
+                os.remove(secret_path)
+            except OSError:
+                pass
 
     def _recover(self, slot: WorkerSlot) -> None:
         slot.terminate()
@@ -260,5 +272,6 @@ class WorkerPool:
                 except Exception:
                     pass
             slot.terminate()
+        shutil.rmtree(self._secret_dir, ignore_errors=True)
         if self._owns_work_dir:
             shutil.rmtree(self._work_dir, ignore_errors=True)

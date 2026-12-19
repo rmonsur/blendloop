@@ -1,9 +1,10 @@
 """Fake BlendLoop render daemon for tests: same hardened newline-delimited
 JSON-RPC protocol as addon/blendloop/worker_daemon.py, with no Blender dep.
 
-CLI: python fake_daemon.py --port <p> [--log <path>] [--out-dir <dir>]
-Env: BLENDLOOP_WORKER_TOKEN (required), BLENDLOOP_WORKER_NONCE,
-     BLENDLOOP_OUT_DIR (fallback for --out-dir), FAKE_RENDER_DELAY
+CLI: python fake_daemon.py --port <p> --secret-file <path> [--log <path>]
+Secret file JSON: {"token", "nonce", "out_dir"} (deleted at startup).
+Env: FAKE_RENDER_DELAY (seconds per render), FAKE_MAX_LIFETIME_S (connection
+deadline override for tests).
 
 Special apply markers (test-only, never sent by production code):
   {"op": "crash"}                 -> process exits immediately (simulates crash)
@@ -13,6 +14,7 @@ Special apply markers (test-only, never sent by production code):
 import argparse
 import json
 import os
+import secrets
 import signal
 import socket
 import sys
@@ -23,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
 from blendloop import worker_guard  # noqa: E402
 
 RENDER_DELAY_ENV = "FAKE_RENDER_DELAY"
+MAX_LIFETIME_ENV = "FAKE_MAX_LIFETIME_S"
 
 
 def log_line(log_path, entry):
@@ -40,6 +43,9 @@ class FakeDaemon:
         self.token = token
         self.nonce = nonce
         self.render_delay = float(os.environ.get(RENDER_DELAY_ENV, "0"))
+        self.max_lifetime = float(
+            os.environ.get(MAX_LIFETIME_ENV, str(worker_guard.CONN_MAX_LIFETIME_S))
+        )
         self.state = {"edits": []}
         self.stop = False
         self.server = None
@@ -49,8 +55,6 @@ class FakeDaemon:
 
     def handle(self, request):
         request_id = request.get("id")
-        if not worker_guard.tokens_match(self.token, request.get("token")):
-            return {"id": request_id, "ok": False, "error": "unauthorized"}, True
         method = request.get("method")
         params = request.get("params") or {}
         if not isinstance(params, dict):
@@ -129,19 +133,39 @@ class FakeDaemon:
         except OSError:
             return False
 
+    def _decode_line(self, line):
+        try:
+            request = json.loads(line.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError) as exc:
+            return None, {"id": None, "ok": False, "error": "invalid_json: %s" % exc}
+        if not isinstance(request, dict):
+            return None, {"id": None, "ok": False, "error": "invalid_request: expected object"}
+        return request, None
+
     def serve_connection(self, conn):
         conn.settimeout(worker_guard.CONNECTION_POLL_S)
+        challenge = secrets.token_hex(16)
+        greeting = {
+            "event": "challenge",
+            "pid": os.getpid(),
+            "nonce": self.nonce,
+            "challenge": challenge,
+        }
+        if not self._send(conn, greeting):
+            return
+        expected_proof = worker_guard.hmac_proof(self.token, challenge)
+        authenticated = False
+        deadline = time.time() + self.max_lifetime
         buffer = b""
         last_data = time.time()
         while not self.stop:
+            if time.time() > deadline:
+                return
             try:
                 chunk = conn.recv(65536)
             except socket.timeout:
-                now = time.time()
-                if buffer and now - last_data > worker_guard.PARTIAL_READ_TIMEOUT_S:
+                if buffer and time.time() - last_data > worker_guard.PARTIAL_READ_TIMEOUT_S:
                     self._send(conn, {"id": None, "ok": False, "error": "request_timeout"})
-                    return
-                if not buffer and now - last_data > worker_guard.IDLE_TIMEOUT_S:
                     return
                 continue
             except OSError:
@@ -157,20 +181,20 @@ class FakeDaemon:
                 line, buffer = buffer.split(b"\n", 1)
                 if not line.strip():
                     continue
-                try:
-                    request = json.loads(line.decode("utf-8"))
-                except (ValueError, UnicodeDecodeError) as exc:
-                    response, should_exit = {"id": None, "ok": False, "error": "invalid_json: %s" % exc}, False
-                else:
-                    if not isinstance(request, dict):
-                        response, should_exit = (
-                            {"id": None, "ok": False, "error": "invalid_request: expected object"},
-                            False,
-                        )
-                    else:
-                        response, should_exit = self.handle(request)
+                request, error_response = self._decode_line(line)
+                if error_response is not None:
+                    if not self._send(conn, error_response):
+                        return
+                    continue
+                if not authenticated:
+                    if not worker_guard.tokens_match(expected_proof, request.get("proof")):
+                        self._send(conn, {"id": request.get("id"), "ok": False, "error": "unauthorized"})
+                        return
+                    authenticated = True
+                response, should_exit = self.handle(request)
                 if not self._send(conn, response) or should_exit:
                     return
+                deadline = time.time() + self.max_lifetime
 
     def run(self):
         self.server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -212,21 +236,32 @@ class FakeDaemon:
             pass
 
 
+def load_secret(secret_file):
+    with open(secret_file, "r", encoding="utf-8") as handle:
+        secret = json.load(handle)
+    try:
+        os.remove(secret_file)
+    except OSError:
+        pass
+    token = str(secret.get("token", ""))
+    nonce = str(secret.get("nonce", ""))
+    out_dir = str(secret.get("out_dir", ""))
+    if not token or not out_dir or not os.path.isdir(out_dir):
+        raise ValueError("invalid secret file contents")
+    return token, nonce, out_dir
+
+
 def main(argv):
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, required=True)
+    parser.add_argument("--secret-file", required=True)
     parser.add_argument("--log", default=None)
-    parser.add_argument("--out-dir", default=None)
     args = parser.parse_args(argv)
-    token = os.environ.get(worker_guard.TOKEN_ENV, "")
-    if not token:
-        sys.stderr.write("fake_daemon: %s is required\n" % worker_guard.TOKEN_ENV)
+    try:
+        token, nonce, out_dir = load_secret(args.secret_file)
+    except (OSError, ValueError) as exc:
+        sys.stderr.write("fake_daemon: cannot load secret file: %s\n" % exc)
         return 2
-    out_dir = args.out_dir or os.environ.get(worker_guard.OUT_DIR_ENV)
-    if not out_dir:
-        sys.stderr.write("fake_daemon: --out-dir or %s is required\n" % worker_guard.OUT_DIR_ENV)
-        return 2
-    nonce = os.environ.get(worker_guard.NONCE_ENV, "")
     FakeDaemon(args.port, args.log, out_dir, token, nonce).run()
     return 0
 

@@ -11,7 +11,7 @@ import threading
 import time
 from typing import Any, Dict, Optional
 
-from .worker_guard import tokens_match
+from .worker_guard import hmac_proof, tokens_match
 
 SHUTDOWN_GRACE_S = 5.0
 CONNECT_RETRY_S = 0.05
@@ -53,9 +53,9 @@ class WorkerSlot:
     def is_alive(self) -> bool:
         return self.proc is not None and self.proc.poll() is None
 
-    def _handshake_ok(self, pong: Dict[str, Any]) -> bool:
+    def _identity_ok(self, payload: Dict[str, Any]) -> bool:
         expected_pid = getattr(self.proc, "pid", None)
-        return pong.get("pid") == expected_pid and tokens_match(self.nonce, pong.get("nonce"))
+        return payload.get("pid") == expected_pid and tokens_match(self.nonce, payload.get("nonce"))
 
     def connect(self, startup_timeout: float) -> "WorkerSlot":
         deadline = time.time() + startup_timeout
@@ -73,17 +73,30 @@ class WorkerSlot:
             self.sock = sock
             self.buffer = b""
             try:
-                pong = self.request("ping", {})
+                greeting = json.loads(self._read_line().decode("utf-8"))
+            except (OSError, ValueError) as exc:
+                last_error = exc
+                self.close()
+                time.sleep(CONNECT_RETRY_S)
+                continue
+            if greeting.get("event") != "challenge" or not self._identity_ok(greeting):
+                self.close()
+                raise WorkerError(
+                    "worker %d identity handshake failed on port %d (possible port hijack)"
+                    % (self.index, self.port)
+                )
+            proof = hmac_proof(self.token, greeting.get("challenge"))
+            try:
+                pong = self.request("ping", {}, proof=proof)
             except WorkerError as exc:
                 last_error = exc
                 self.close()
                 time.sleep(CONNECT_RETRY_S)
                 continue
-            if not self._handshake_ok(pong):
+            if not self._identity_ok(pong):
                 self.close()
                 raise WorkerError(
-                    "worker %d identity handshake failed on port %d (possible port hijack)"
-                    % (self.index, self.port)
+                    "worker %d ping identity check failed on port %d" % (self.index, self.port)
                 )
             return self
         raise WorkerError("worker %d failed to start on port %d: %s" % (self.index, self.port, last_error))
@@ -97,10 +110,14 @@ class WorkerSlot:
         line, self.buffer = self.buffer.split(b"\n", 1)
         return line
 
-    def request(self, method: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-        payload = {"id": next(self._ids), "method": method, "token": self.token}
+    def request(
+        self, method: str, params: Optional[Dict[str, Any]] = None, proof: Optional[str] = None
+    ) -> Dict[str, Any]:
+        payload = {"id": next(self._ids), "method": method}
         if params is not None:
             payload["params"] = params
+        if proof is not None:
+            payload["proof"] = proof
         data = (json.dumps(payload) + "\n").encode("utf-8")
         with self._lock:
             if self.sock is None:

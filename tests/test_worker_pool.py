@@ -16,16 +16,22 @@ FAKE_DAEMON = Path(__file__).with_name("fake_daemon.py")
 VALID_EDITS = [{"op": "set_transform", "object": "Chair", "location": [1.0, 2.0, 3.0]}]
 
 
-def make_factory(log_path=None, render_delay=0.0, pids=None, env_override=None):
-    def factory(index, port, env):
-        cmd = [sys.executable, str(FAKE_DAEMON), "--port", str(port)]
+def make_factory(log_path=None, render_delay=0.0, pids=None, secret_mutator=None, secrets_seen=None):
+    def factory(index, port, secret_file):
+        if secrets_seen is not None:
+            with open(secret_file, "r", encoding="utf-8") as handle:
+                seen = json.load(handle)
+            seen["_mode"] = os.stat(secret_file).st_mode & 0o777
+            seen["_dir_mode"] = os.stat(os.path.dirname(secret_file)).st_mode & 0o777
+            seen["_path"] = secret_file
+            secrets_seen.append(seen)
+        if secret_mutator is not None:
+            secret_mutator(secret_file)
+        cmd = [sys.executable, str(FAKE_DAEMON), "--port", str(port), "--secret-file", secret_file]
         if log_path is not None:
             cmd += ["--log", str(log_path)]
         child_env = dict(os.environ)
-        child_env.update(env)
         child_env["FAKE_RENDER_DELAY"] = str(render_delay)
-        if env_override:
-            child_env.update(env_override)
         proc = subprocess.Popen(cmd, env=child_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if pids is not None:
             pids.append(proc)
@@ -140,16 +146,20 @@ def test_default_worker_count_formula_and_timeout_constant():
 # --- direct protocol tests against the fake daemon -------------------------
 
 
-def _spawn_fake(tmp_path, token="secret-token", nonce="nonce-1"):
+def _spawn_fake(tmp_path, token="secret-token", nonce="nonce-1", extra_env=None):
     port = worker_pool.find_free_port()
     out_dir = tmp_path / "out"
     out_dir.mkdir(exist_ok=True)
+    secret_dir = tmp_path / "secrets"
+    secret_dir.mkdir(mode=0o700, exist_ok=True)
+    secret_file = secret_dir / "worker.secret"
+    secret_file.write_text(json.dumps({"token": token, "nonce": nonce, "out_dir": str(out_dir)}))
+    os.chmod(secret_file, 0o600)
     env = dict(os.environ)
-    env[worker_guard.TOKEN_ENV] = token
-    env[worker_guard.NONCE_ENV] = nonce
-    env[worker_guard.OUT_DIR_ENV] = str(out_dir)
+    if extra_env:
+        env.update(extra_env)
     proc = subprocess.Popen(
-        [sys.executable, str(FAKE_DAEMON), "--port", str(port)],
+        [sys.executable, str(FAKE_DAEMON), "--port", str(port), "--secret-file", str(secret_file)],
         env=env,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -177,19 +187,36 @@ def _rpc(reader, writer, payload):
     return json.loads(line) if line else None
 
 
-def test_fake_daemon_protocol_schema_and_auth(tmp_path):
+def _read_greeting(reader):
+    line = reader.readline()
+    assert line, "daemon closed before greeting"
+    return json.loads(line)
+
+
+def _auth(sock, token, nonce, expected_pid):
+    reader = sock.makefile("r", encoding="utf-8", newline="\n")
+    writer = sock.makefile("w", encoding="utf-8", newline="\n")
+    greeting = _read_greeting(reader)
+    assert greeting["event"] == "challenge"
+    assert greeting["pid"] == expected_pid
+    assert greeting["nonce"] == nonce
+    proof = worker_guard.hmac_proof(token, greeting["challenge"])
+    ping = _rpc(reader, writer, {"id": 0, "method": "ping", "params": {}, "proof": proof})
+    assert ping["ok"] is True, ping
+    assert ping["result"]["pid"] == expected_pid
+    return reader, writer
+
+
+def test_fake_daemon_protocol_schema_and_hmac_auth(tmp_path):
     proc, port, _out_dir = _spawn_fake(tmp_path)
     sock = None
     try:
-        sock, reader, writer = _connect(port)
-        ping = _rpc(reader, writer, {"id": 1, "method": "ping", "token": "secret-token"})
-        assert ping["id"] == 1 and ping["ok"] is True
-        assert ping["result"]["pong"] is True
-        assert ping["result"]["pid"] == proc.pid
-        assert ping["result"]["nonce"] == "nonce-1"
-        reset = _rpc(reader, writer, {"id": 2, "method": "reset", "token": "secret-token"})
+        sock = socket.create_connection(("127.0.0.1", port), timeout=5.0)
+        sock.settimeout(5.0)
+        reader, writer = _auth(sock, "secret-token", "nonce-1", proc.pid)
+        reset = _rpc(reader, writer, {"id": 2, "method": "reset"})
         assert reset["ok"] is True
-        applied = _rpc(reader, writer, {"id": 3, "method": "apply", "params": {"edits": VALID_EDITS}, "token": "secret-token"})
+        applied = _rpc(reader, writer, {"id": 3, "method": "apply", "params": {"edits": VALID_EDITS}})
         assert applied["ok"] is True and applied["result"]["applied"] == 1
         rendered = _rpc(
             reader,
@@ -198,13 +225,12 @@ def test_fake_daemon_protocol_schema_and_auth(tmp_path):
                 "id": 4,
                 "method": "render",
                 "params": {"out_prefix": str(tmp_path / "out" / "job"), "width": 256, "height": 256},
-                "token": "secret-token",
             },
         )
         assert rendered["ok"] is True
         result = rendered["result"]
         assert set(("rgb_path", "depth_path", "render_ms", "engine", "width", "height")) <= set(result)
-        shutdown = _rpc(reader, writer, {"id": 5, "method": "shutdown", "token": "secret-token"})
+        shutdown = _rpc(reader, writer, {"id": 5, "method": "shutdown"})
         assert shutdown["ok"] is True
         proc.wait(timeout=5)
         assert proc.poll() is not None
@@ -216,22 +242,48 @@ def test_fake_daemon_protocol_schema_and_auth(tmp_path):
             proc.wait(timeout=5)
 
 
-def test_daemon_rejects_missing_and_wrong_token(tmp_path):
+def test_daemon_rejects_bad_proof_and_unauthenticated_requests(tmp_path):
     proc, port, _out_dir = _spawn_fake(tmp_path)
     try:
-        sock, reader, writer = _connect(port)
-        missing = _rpc(reader, writer, {"id": 1, "method": "ping"})
-        assert missing["ok"] is False and "unauthorized" in missing["error"]
-        sock.close()
-
-        sock, reader, writer = _connect(port)
-        wrong = _rpc(reader, writer, {"id": 2, "method": "ping", "token": "wrong-token"})
+        sock = socket.create_connection(("127.0.0.1", port), timeout=5.0)
+        sock.settimeout(5.0)
+        reader = sock.makefile("r", encoding="utf-8", newline="\n")
+        writer = sock.makefile("w", encoding="utf-8", newline="\n")
+        greeting = _read_greeting(reader)
+        wrong = _rpc(
+            reader,
+            writer,
+            {"id": 1, "method": "ping", "proof": worker_guard.hmac_proof("wrong-token", greeting["challenge"])},
+        )
         assert wrong["ok"] is False and "unauthorized" in wrong["error"]
         sock.close()
 
-        sock, reader, writer = _connect(port)
-        good = _rpc(reader, writer, {"id": 3, "method": "ping", "token": "secret-token"})
-        assert good["ok"] is True
+        sock = socket.create_connection(("127.0.0.1", port), timeout=5.0)
+        sock.settimeout(5.0)
+        reader = sock.makefile("r", encoding="utf-8", newline="\n")
+        writer = sock.makefile("w", encoding="utf-8", newline="\n")
+        _read_greeting(reader)
+        missing = _rpc(reader, writer, {"id": 2, "method": "ping", "params": {}})
+        assert missing["ok"] is False and "unauthorized" in missing["error"]
+        sock.close()
+    finally:
+        proc.terminate()
+        proc.wait(timeout=5)
+
+
+def test_daemon_deletes_secret_file_on_startup_and_never_uses_env(tmp_path):
+    proc, port, _out_dir = _spawn_fake(tmp_path)
+    try:
+        secret_file = tmp_path / "secrets" / "worker.secret"
+        deadline = time.time() + 5.0
+        while secret_file.exists() and time.time() < deadline:
+            time.sleep(0.05)
+        assert not secret_file.exists(), "daemon must delete the secret file immediately"
+        # The daemon still works with only the secret it read at startup.
+        sock = socket.create_connection(("127.0.0.1", port), timeout=5.0)
+        sock.settimeout(5.0)
+        reader, writer = _auth(sock, "secret-token", "nonce-1", proc.pid)
+        assert _rpc(reader, writer, {"id": 9, "method": "ping", "params": {}})["ok"] is True
         sock.close()
     finally:
         proc.terminate()
@@ -242,7 +294,9 @@ def test_daemon_rejects_out_prefix_outside_out_dir_and_bad_shapes(tmp_path):
     proc, port, out_dir = _spawn_fake(tmp_path)
     sock = None
     try:
-        sock, reader, writer = _connect(port)
+        sock = socket.create_connection(("127.0.0.1", port), timeout=5.0)
+        sock.settimeout(5.0)
+        reader, writer = _auth(sock, "secret-token", "nonce-1", proc.pid)
         cases = [
             {"out_prefix": "/tmp/evil"},
             {"out_prefix": str(out_dir / ".." / "escape")},
@@ -251,12 +305,12 @@ def test_daemon_rejects_out_prefix_outside_out_dir_and_bad_shapes(tmp_path):
             {"out_prefix": str(out_dir / "ok"), "width": "wide"},
         ]
         for index, params in enumerate(cases):
-            response = _rpc(reader, writer, {"id": index, "method": "render", "params": params, "token": "secret-token"})
+            response = _rpc(reader, writer, {"id": index, "method": "render", "params": params})
             assert response["ok"] is False, params
         ok = _rpc(
             reader,
             writer,
-            {"id": 99, "method": "render", "params": {"out_prefix": str(out_dir / "ok")}, "token": "secret-token"},
+            {"id": 99, "method": "render", "params": {"out_prefix": str(out_dir / "ok")}},
         )
         assert ok["ok"] is True
         assert ok["result"]["width"] == 256 and ok["result"]["height"] == 256
@@ -271,14 +325,16 @@ def test_daemon_handles_malformed_json_and_bad_requests_without_dying(tmp_path):
     proc, port, _out_dir = _spawn_fake(tmp_path)
     sock = None
     try:
-        sock, reader, writer = _connect(port)
+        sock = socket.create_connection(("127.0.0.1", port), timeout=5.0)
+        sock.settimeout(5.0)
+        reader, writer = _auth(sock, "secret-token", "nonce-1", proc.pid)
         writer.write("not json at all\n")
         writer.flush()
         response = json.loads(reader.readline())
         assert response["ok"] is False and "invalid_json" in response["error"]
         bad = _rpc(reader, writer, [1, 2, 3])
         assert bad["ok"] is False and "invalid_request" in bad["error"]
-        ping = _rpc(reader, writer, {"id": 7, "method": "ping", "token": "secret-token"})
+        ping = _rpc(reader, writer, {"id": 7, "method": "ping", "params": {}})
         assert ping["ok"] is True
     finally:
         if sock is not None:
@@ -291,7 +347,9 @@ def test_daemon_clamps_render_dimensions_and_samples(tmp_path):
     proc, port, out_dir = _spawn_fake(tmp_path)
     sock = None
     try:
-        sock, reader, writer = _connect(port)
+        sock = socket.create_connection(("127.0.0.1", port), timeout=5.0)
+        sock.settimeout(5.0)
+        reader, writer = _auth(sock, "secret-token", "nonce-1", proc.pid)
         low = _rpc(
             reader,
             writer,
@@ -299,7 +357,6 @@ def test_daemon_clamps_render_dimensions_and_samples(tmp_path):
                 "id": 1,
                 "method": "render",
                 "params": {"out_prefix": str(out_dir / "low"), "width": 1, "height": 99999, "samples": 0},
-                "token": "secret-token",
             },
         )
         assert low["ok"] is True
@@ -316,14 +373,17 @@ def test_daemon_rejects_oversized_request_and_stays_alive(tmp_path):
     proc, port, _out_dir = _spawn_fake(tmp_path)
     sock = None
     try:
-        sock, reader, _writer = _connect(port)
+        sock = socket.create_connection(("127.0.0.1", port), timeout=5.0)
+        sock.settimeout(5.0)
+        reader, _writer = _auth(sock, "secret-token", "nonce-1", proc.pid)
         sock.sendall(b"x" * (worker_guard.MAX_REQUEST_BYTES + 1024))
         response = json.loads(reader.readline())
         assert response["ok"] is False and "request_too_large" in response["error"]
         sock.close()
-        sock, reader, writer = _connect(port)
-        ping = _rpc(reader, writer, {"id": 1, "method": "ping", "token": "secret-token"})
-        assert ping["ok"] is True
+        sock = socket.create_connection(("127.0.0.1", port), timeout=5.0)
+        sock.settimeout(5.0)
+        reader, writer = _auth(sock, "secret-token", "nonce-1", proc.pid)
+        assert _rpc(reader, writer, {"id": 1, "method": "ping", "params": {}})["ok"] is True
     finally:
         if sock is not None:
             sock.close()
@@ -331,14 +391,80 @@ def test_daemon_rejects_oversized_request_and_stays_alive(tmp_path):
         proc.wait(timeout=5)
 
 
-def test_pool_rejects_worker_with_wrong_nonce_and_terminates_it(tmp_path):
-    procs = []
-    factory = make_factory(
-        pids=procs,
-        env_override={worker_guard.NONCE_ENV: "hijacked-nonce"},
+def test_daemon_closes_slowloris_connection_at_absolute_deadline(tmp_path):
+    proc, port, _out_dir = _spawn_fake(tmp_path, extra_env={"FAKE_MAX_LIFETIME_S": "0.6"})
+    try:
+        sock = socket.create_connection(("127.0.0.1", port), timeout=5.0)
+        sock.settimeout(0.2)
+        buffer = b""
+        deadline = time.time() + 2.0
+        while b"\n" not in buffer and time.time() < deadline:
+            try:
+                buffer += sock.recv(4096)
+            except socket.timeout:
+                continue
+        assert b"\n" in buffer
+        closed_at = None
+        started = time.time()
+        while time.time() - started < 2.0:
+            try:
+                sock.sendall(b"x")
+            except OSError:
+                closed_at = time.time()
+                break
+            try:
+                data = sock.recv(4096)
+                if data == b"":
+                    closed_at = time.time()
+                    break
+            except socket.timeout:
+                pass
+            time.sleep(0.1)
+        assert closed_at is not None, "slowloris connection was not closed"
+        assert closed_at - started < 1.5
+        sock.close()
+    finally:
+        proc.terminate()
+        proc.wait(timeout=5)
+
+
+def test_pool_uses_per_worker_secrets_and_rejects_hijacked_nonce(tmp_path):
+    secrets_seen = []
+    pool = worker_pool.WorkerPool.spawn(
+        2,
+        process_factory=make_factory(secrets_seen=secrets_seen),
+        work_dir=str(tmp_path / "out"),
     )
+    try:
+        assert len(secrets_seen) == 2
+        tokens = {entry["token"] for entry in secrets_seen}
+        nonces = {entry["nonce"] for entry in secrets_seen}
+        assert len(tokens) == 2, "each worker must get its own token"
+        assert len(nonces) == 2, "each worker must get its own nonce"
+        for entry in secrets_seen:
+            assert entry["_mode"] == 0o600
+            assert entry["_dir_mode"] == 0o700
+            assert not os.path.exists(entry["_path"]), "daemon should delete its secret file"
+        assert pool.submit(VALID_EDITS).ok is True
+    finally:
+        pool.shutdown()
+
+    procs = []
+
+    def mutate_nonce(secret_file):
+        with open(secret_file, "r", encoding="utf-8") as handle:
+            data = json.load(handle)
+        data["nonce"] = "hijacked-nonce"
+        with open(secret_file, "w", encoding="utf-8") as handle:
+            json.dump(data, handle)
+
     with pytest.raises(worker_pool.WorkerError):
-        worker_pool.WorkerPool.spawn(1, process_factory=factory, work_dir=str(tmp_path / "out"), startup_timeout=5.0)
+        worker_pool.WorkerPool.spawn(
+            1,
+            process_factory=make_factory(pids=procs, secret_mutator=mutate_nonce),
+            work_dir=str(tmp_path / "out2"),
+            startup_timeout=5.0,
+        )
     assert len(procs) == 1
     procs[0].wait(timeout=5)
     assert procs[0].poll() is not None

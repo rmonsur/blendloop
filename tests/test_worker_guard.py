@@ -83,3 +83,13 @@ def test_validate_out_prefix_rejects_symlink_escape(tmp_path):
     link.symlink_to(outside)
     with pytest.raises(ValueError):
         worker_guard.validate_out_prefix(str(link / "job"), str(root))
+
+
+def test_hmac_proof_binds_token_and_challenge():
+    proof_a = worker_guard.hmac_proof("token-a", "challenge-1")
+    proof_b = worker_guard.hmac_proof("token-a", "challenge-1")
+    assert proof_a == proof_b
+    assert len(proof_a) == 64
+    assert worker_guard.hmac_proof("token-a", "challenge-2") != proof_a
+    assert worker_guard.hmac_proof("token-b", "challenge-1") != proof_a
+    assert worker_guard.CONN_MAX_LIFETIME_S > 0

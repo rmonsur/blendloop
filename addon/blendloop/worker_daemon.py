@@ -1,14 +1,21 @@
 """BlendLoop warm worker daemon (runs inside Blender; imports bpy).
 
 Spawned by worker_pool.WorkerPool:
-    blender -b <scene.blend> --python worker_daemon.py -- --port <p> --out-dir <dir>
+    blender -b <scene.blend> --python worker_daemon.py -- --port <p> --secret-file <path>
 
-Env (set by the pool): BLENDLOOP_WORKER_TOKEN (required auth token),
-BLENDLOOP_WORKER_NONCE (per-worker identity nonce), BLENDLOOP_OUT_DIR.
-The daemon binds 127.0.0.1 only and requires the token on every request.
+The secret file (0600, in a 0700 dir owned by the pool) contains JSON
+{"token", "nonce", "out_dir"}; the daemon reads and deletes it at startup and
+keeps the values in memory only. It binds 127.0.0.1 only.
+
+Handshake (per connection): the daemon first sends
+    {"event": "challenge", "pid": int, "nonce": str, "challenge": str}
+The client checks pid + nonce (port-hijack guard) and answers the first
+request with "proof": HMAC_SHA256(token, challenge) (never the raw token).
+A wrong/missing proof returns {"ok": false, "error": "unauthorized"} and closes
+the connection; subsequent requests on that connection are authenticated.
 
 Protocol: newline-delimited JSON-RPC over TCP, one JSON object per line.
-Request:  {"id": <int|str>, "method": "<name>", "params": {...}, "token": "<token>"}
+Request:  {"id": <int|str>, "method": "<name>", "params": {...}, "proof": str?}
 Response: {"id": <id>, "ok": true, "result": {...}}
        or {"id": <id>, "ok": false, "error": "<message>"}
 
@@ -22,10 +29,11 @@ Methods:
                "engine": str, "width": int, "height": int}
   shutdown params {} -> {"shutdown": true}, then the process exits.
 
-Guards: token mismatch -> "unauthorized" and connection closed; out_prefix must
-resolve inside --out-dir (no traversal/globs); width/height clamped to
-16..2048, samples to 1..1024; request lines capped at 1 MiB; idle connections
-close after IDLE_TIMEOUT_S and partial requests after PARTIAL_READ_TIMEOUT_S.
+Guards: out_prefix must resolve inside out_dir (no traversal/globs);
+width/height clamped to 16..2048, samples to 1..1024; request lines capped at
+1 MiB; malformed JSON never kills the daemon; every connection has an absolute
+lifetime deadline (CONN_MAX_LIFETIME_S, refreshed only by a completed request)
+so slowloris peers are closed even if they drip bytes.
 Per-candidate cycle: reset -> apply -> render. Renders are RGB PNG + float32
 (H, W) Z-depth .npy (row 0 = top, background ~1e10, foreground metres).
 """
@@ -33,6 +41,7 @@ Per-candidate cycle: reset -> apply -> render. Renders are RGB PNG + float32
 import argparse
 import json
 import os
+import secrets
 import signal
 import socket
 import sys
@@ -49,12 +58,10 @@ from blendloop import dsl  # noqa: E402
 from blendloop.daemon_baseline import capture_baseline, restore_baseline  # noqa: E402
 from blendloop.worker_guard import (  # noqa: E402
     CONNECTION_POLL_S,
-    IDLE_TIMEOUT_S,
+    CONN_MAX_LIFETIME_S,
     MAX_REQUEST_BYTES,
-    NONCE_ENV,
-    OUT_DIR_ENV,
     PARTIAL_READ_TIMEOUT_S,
-    TOKEN_ENV,
+    hmac_proof,
     tokens_match,
 )
 from blendloop.worker_render import SceneRenderer  # noqa: E402
@@ -87,8 +94,6 @@ class WorkerDaemon:
 
     def handle(self, request):
         request_id = request.get("id")
-        if not tokens_match(self.token, request.get("token")):
-            return {"id": request_id, "ok": False, "error": "unauthorized"}, True
         method = request.get("method")
         params = request.get("params") or {}
         try:
@@ -127,19 +132,39 @@ class WorkerDaemon:
         except OSError:
             return False
 
+    def _decode_line(self, line):
+        try:
+            request = json.loads(line.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError) as exc:
+            return None, {"id": None, "ok": False, "error": "invalid_json: %s" % exc}
+        if not isinstance(request, dict):
+            return None, {"id": None, "ok": False, "error": "invalid_request: expected object"}
+        return request, None
+
     def serve_connection(self, conn):
         conn.settimeout(CONNECTION_POLL_S)
+        challenge = secrets.token_hex(16)
+        greeting = {
+            "event": "challenge",
+            "pid": os.getpid(),
+            "nonce": self.nonce,
+            "challenge": challenge,
+        }
+        if not self._send(conn, greeting):
+            return
+        expected_proof = hmac_proof(self.token, challenge)
+        authenticated = False
+        deadline = time.time() + CONN_MAX_LIFETIME_S
         buffer = b""
         last_data = time.time()
         while not self.stop:
+            if time.time() > deadline:
+                return
             try:
                 chunk = conn.recv(65536)
             except socket.timeout:
-                now = time.time()
-                if buffer and now - last_data > PARTIAL_READ_TIMEOUT_S:
+                if buffer and time.time() - last_data > PARTIAL_READ_TIMEOUT_S:
                     self._send(conn, {"id": None, "ok": False, "error": "request_timeout"})
-                    return
-                if not buffer and now - last_data > IDLE_TIMEOUT_S:
                     return
                 continue
             except OSError:
@@ -155,18 +180,20 @@ class WorkerDaemon:
                 line, buffer = buffer.split(b"\n", 1)
                 if not line.strip():
                     continue
-                response, should_exit = self._decode_and_handle(line)
+                request, error_response = self._decode_line(line)
+                if error_response is not None:
+                    if not self._send(conn, error_response):
+                        return
+                    continue
+                if not authenticated:
+                    if not tokens_match(expected_proof, request.get("proof")):
+                        self._send(conn, {"id": request.get("id"), "ok": False, "error": "unauthorized"})
+                        return
+                    authenticated = True
+                response, should_exit = self.handle(request)
                 if not self._send(conn, response) or should_exit:
                     return
-
-    def _decode_and_handle(self, line):
-        try:
-            request = json.loads(line.decode("utf-8"))
-        except (ValueError, UnicodeDecodeError) as exc:
-            return {"id": None, "ok": False, "error": "invalid_json: %s" % exc}, False
-        if not isinstance(request, dict):
-            return {"id": None, "ok": False, "error": "invalid_request: expected object"}, False
-        return self.handle(request)
+                deadline = time.time() + CONN_MAX_LIFETIME_S
 
     def serve(self):
         self.server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -209,20 +236,32 @@ class WorkerDaemon:
         _log("stopped pid=%d" % os.getpid())
 
 
+def load_secret(secret_file):
+    """Read the pool-written secret JSON and delete the file immediately."""
+    with open(secret_file, "r", encoding="utf-8") as handle:
+        secret = json.load(handle)
+    try:
+        os.remove(secret_file)
+    except OSError:
+        pass
+    token = str(secret.get("token", ""))
+    nonce = str(secret.get("nonce", ""))
+    out_dir = str(secret.get("out_dir", ""))
+    if not token or not out_dir or not os.path.isdir(out_dir):
+        raise ValueError("invalid secret file contents")
+    return token, nonce, out_dir
+
+
 def main(argv):
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, required=True)
-    parser.add_argument("--out-dir", default=None)
+    parser.add_argument("--secret-file", required=True)
     args = parser.parse_args(argv)
-    token = os.environ.get(TOKEN_ENV, "")
-    if not token:
-        _log("missing %s; refusing to start" % TOKEN_ENV)
+    try:
+        token, nonce, out_dir = load_secret(args.secret_file)
+    except (OSError, ValueError) as exc:
+        _log("cannot load secret file: %s" % exc)
         return 2
-    out_dir = args.out_dir or os.environ.get(OUT_DIR_ENV)
-    if not out_dir or not os.path.isdir(out_dir):
-        _log("missing or invalid output dir; refusing to start")
-        return 2
-    nonce = os.environ.get(NONCE_ENV, "")
     WorkerDaemon(args.port, out_dir, token, nonce).serve()
     return 0
 
