@@ -169,8 +169,21 @@ def run_instance(
             polish_enabled=bool(settings["polish"]),
             on_round=on_round,
         )
+        return _collect_output(
+            output, blender_id, site_id, task, args, system, settings, instance_dir,
+            reference_path, results_dir, start_state, goal_state, series,
+        )
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
+
+
+def _collect_output(
+    output: Dict[str, Any], blender_id: str, site_id: str, task: str, args: Any,
+    system: str, settings: Dict[str, Any], instance_dir: Path, reference_path: Path,
+    results_dir: Path, start_state: Dict[str, Any], goal_state: Dict[str, Any],
+    series: List[List[float]],
+) -> Dict[str, Any]:
+    import bpy
 
     result = output["result"]
     final_state = apply_edits_to_state(start_state, result.best_edits)
@@ -218,6 +231,7 @@ def run_instance(
         race=race,
     )
     record["blender_instance_id"] = blender_id
+    record["best_edits"] = [copy.deepcopy(dict(edit)) for edit in result.best_edits]
     record["stop_reason"] = result.stop_reason
     record["start_v"] = result.start_v
     return record
