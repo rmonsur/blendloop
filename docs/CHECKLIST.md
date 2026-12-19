@@ -42,11 +42,11 @@ Skill references: `.claude/skills/tdd/SKILL.md`, `.claude/skills/codebase-design
 ## Phase 1 - Spike B + Engine Foundations (parallel, exit by Dec 19 21:00 UTC)
 
 ### Agent 2 - Spike B: BlenderGym green (BLOCKING for bench work)
-- [ ] `bench/setup_blendergym.sh`: HTTPS clone of `BlenderGym-Open` into ignored `BlenderGym-Open/`; patch SSH->HTTPS in `starter_setup.sh`; deps into `.venv`; `BG_bench_data` download via `generate_benchdata.py`
-- [ ] Verify from source whether Placement/Lighting need Infinigen or only its Blender 3.6 (read `system/blender_base/standard.py`, `lighting_adjustments.py`, `pipeline_render_script.py`)
-- [ ] `inference.py --task test` runs end-to-end; `evaluation.py` produces `overall_scores.json`
-- [ ] Record findings in `bench/SPIKE_B_NOTES.md` (Blender path, engine IDs, task dir structure, metadata schema)
-- [ ] Test `response_format` JSON schema + `usage.prompt_tokens_details.cached_tokens` via one script; record in notes
+- [x] `bench/setup_blendergym.sh`: HTTPS clone of `BlenderGym-Open` into ignored `BlenderGym-Open/`; patch SSH->HTTPS in `starter_setup.sh`; deps into `.venv`; `BG_bench_data` download via `generate_benchdata.py` (pinned commit 67c8b48 + SHA-256 for dmg/zip, fail-closed)
+- [x] Verify from source whether Placement/Lighting need Infinigen or only its Blender 3.6 (read `system/blender_base/standard.py`, `lighting_adjustments.py`, `pipeline_render_script.py`) — verdict: Blender 3.6 binary only, no Infinigen
+- [x] `inference.py --task test` runs end-to-end (mock HTTP transport, key unavailable); `evaluation.py` produces `overall_scores.json` (GREEN, exit 0)
+- [x] Record findings in `bench/SPIKE_B_NOTES.md` (Blender path, engine IDs, task dir structure, metadata schema)
+- [ ] Test `response_format` JSON schema + `usage.prompt_tokens_details.cached_tokens` via one script; record in notes — script committed (`bench/spike_fireworks_api.py`), PENDING_RUN (needs `BLENDLOOP_FW_KEY`)
 
 ### Agent 1 - Engine modules (TDD, in `addon/blendloop/` + `tests/`)
 - [x] `dsl.py` cycles:
@@ -99,13 +99,13 @@ Skill references: `.claude/skills/tdd/SKILL.md`, `.claude/skills/codebase-design
 - [x] `panel.py` + `preview_strip.py` + `prefs.py` (Agent 1): sidebar tab, scope checkboxes, constraint field, budget selector, 4-up filmstrip via `bpy.utils.previews`, Diff Lens toggle, telemetry pill, Apply Winner as single undo step, `BlendLoop_log` text block
   - Notes: plus `runner.py` (live-scene glue), `ui_helpers.py` (pure pill/lock/audit formatting), `png_io.py` (stdlib+numpy PNG read/write), `__init__.py` register/unregister. Verified in headless Blender 5.3.1: register/unregister, settings, Capture Current Render, toggle/discard operators, and full end-to-end loop smoke test (synthetic 2-object placement scene, real warm worker daemons, real verifier + loop + micro-polish, fake VLM transport because no `BLENDLOOP_FW_KEY` env key is available; 3 rounds, V 1.258 -> 0.948, winner moved Chair to x=0.400 = target, apply winner + audit log + filmstrip previews + Diff Lens PNGs OK, ~7.5 s total incl. ~5 s worker spawn). Preview `icon_id` is 0 in headless Blender (no UI context) but images load at 256x256; icons render in the live UI. Live UI click-through on a real Fireworks key still pending (human). Tests: `tests/test_ui_helpers.py` (5), `tests/test_png_io.py` (3).
 - [x] Root `README.md` + add-on packaging (Agent 1): rubric-shaped README (pitch, architecture, install, benchmark design S0-S4/H1-H4/B1-B8 with TBD numbers, limits, reproduce, credits/license); `scripts/package_addon.sh` + `scripts/package_addon.py` build `dist/blendloop-addon.zip` (layout `blendloop/__init__.py`, all modules, bundled `blendloop/prompts/`; `dist/` and `*.zip` gitignored) with `tests/test_package_addon.py` verifying layout + importability from the extracted zip
-- [ ] `bench/run_loop.py` (Agent 2): headless S2a/S2b runner driving the same loop modules in Blender 3.6; resumable (per-instance JSON, stop-on-429, record last finished)
-- [ ] `bench/param_error.py` (Agent 2, TDD): hand-worked placement/lighting/shape-key error examples; improvement ratio < 1.0 = success
-- [ ] `bench/export_metadata.py` (Agent 2): BlendLoop outputs -> official `evaluation.py` metadata format; verified by running evaluation on a dev instance
-- [ ] `tests/test_no_goal_leak.py` (Agent 2): static scan, green
-- [ ] Freeze `bench/PROTOCOL.md`: 30 stratified P0 instances (SEED=20261219, ordered, truncatable), verifier weights, hypotheses H1-H4; commit + push
-- [ ] End-to-end in live Blender UI on 1 Placement + 1 Lighting scene (exit criterion)
-- [ ] Run `/code-review` (or `.claude/skills/code-review/SKILL.md` process) on the diff since Phase 1 tag; fix CRITICAL/HIGH
+- [x] `bench/run_loop.py` (Agent 2): headless S2a/S2b runner driving the same loop modules in Blender 3.6; resumable (per-instance JSON, stop-on-429, record last finished) — verified on Blender 3.6 dev instance placement4 (fake transport, exit 0, assets+record written)
+- [x] `bench/param_error.py` (Agent 2, TDD): hand-worked placement/lighting/shape-key error examples; improvement ratio < 1.0 = success (split into goal_parser.py + param_error.py; fail-closed, 29 tests)
+- [x] `bench/export_metadata.py` (Agent 2): BlendLoop outputs -> official `evaluation.py` metadata format; verified by running evaluation on a dev instance (chain run_loop -> export -> evaluation -> summarize green)
+- [x] `tests/test_no_goal_leak.py` (Agent 2): static scan, green (9 tests)
+- [x] Freeze `bench/PROTOCOL.md`: 30 stratified P0 instances (SEED=20261219, ordered, truncatable), verifier weights, hypotheses H1-H4; commit + push
+- [ ] End-to-end in live Blender UI on 1 Placement + 1 Lighting scene (exit criterion) — headless Blender 3.6 + 5.3.1 smoke green with fake transport; live modal click-through + real key pending human
+- [x] Run `/code-review` (or `.claude/skills/code-review/SKILL.md` process) on the diff since Phase 1 tag; fix CRITICAL/HIGH — two-axis review done (Standards 16 + Spec 20 findings); all CRITICAL/HIGH fixed and verified
 
 ## Review fixes (Agent 1, Phase 1+2)
 
