@@ -1,0 +1,220 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "lighting_0001",
+  "task_family": "lighting",
+  "edit_description": "Warm the key light and raise its energy to match the sunset reference",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60,
+  "images": {
+    "start": "assets/lighting_0001_start.png",
+    "goal": "assets/lighting_0001_goal.png",
+    "final": "assets/lighting_0001_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 468,
+      "tps": 1180.4,
+      "prompt_tokens": 3012,
+      "cached_tokens": 0,
+      "cache_hit_pct": 0.0,
+      "completion_tokens": 248,
+      "est_usd": 0.0041,
+      "render_ms": 241,
+      "polish_ms": 1512,
+      "V_before_polish": 0.269,
+      "V_after_polish": 0.244,
+      "invalid_json_count": 0,
+      "v_score": 0.244,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "KeyLight",
+                "color": [
+                  1.0,
+                  0.85,
+                  0.7
+                ],
+                "energy": 1220,
+                "location": [
+                  2.0,
+                  -3.0,
+                  4.0
+                ],
+                "rotation_euler_deg": [
+                  50,
+                  0,
+                  30
+                ]
+              }
+            ],
+            "rationale": "Warm KeyLight and lower energy to 1220 W toward the Q2 highlight residual (round 0)."
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0001_r0_candidate.png",
+      "heatmap": "assets/lighting_0001_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "kimi-k3p1-pro",
+      "ttft_ms": 500,
+      "tps": 505.0,
+      "prompt_tokens": 3158,
+      "cached_tokens": 2431,
+      "cache_hit_pct": 77.0,
+      "completion_tokens": 262,
+      "est_usd": 0.0057,
+      "render_ms": 258,
+      "polish_ms": 1512,
+      "V_before_polish": 0.205,
+      "V_after_polish": 0.176,
+      "invalid_json_count": 0,
+      "v_score": 0.176,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "KeyLight",
+                "color": [
+                  1.0,
+                  0.85,
+                  0.7
+                ],
+                "energy": 1040,
+                "location": [
+                  2.0,
+                  -3.0,
+                  4.0
+                ],
+                "rotation_euler_deg": [
+                  50,
+                  0,
+                  30
+                ]
+              }
+            ],
+            "rationale": "Warm KeyLight and lower energy to 1040 W toward the Q2 highlight residual (round 1)."
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0001_r1_candidate.png",
+      "heatmap": "assets/lighting_0001_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 352,
+      "tps": 1180.4,
+      "prompt_tokens": 3304,
+      "cached_tokens": 2643,
+      "cache_hit_pct": 80.0,
+      "completion_tokens": 248,
+      "est_usd": 0.0073,
+      "render_ms": 275,
+      "polish_ms": 1512,
+      "V_before_polish": 0.165,
+      "V_after_polish": 0.132,
+      "invalid_json_count": 0,
+      "v_score": 0.132,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_light",
+                "light": "KeyLight",
+                "color": [
+                  1.0,
+                  0.85,
+                  0.7
+                ],
+                "energy": 860,
+                "location": [
+                  2.0,
+                  -3.0,
+                  4.0
+                ],
+                "rotation_euler_deg": [
+                  50,
+                  0,
+                  30
+                ]
+              }
+            ],
+            "rationale": "Warm KeyLight and lower energy to 860 W toward the Q2 highlight residual (round 2)."
+          }
+        ]
+      },
+      "candidate_render": "assets/lighting_0001_r2_candidate.png",
+      "heatmap": "assets/lighting_0001_r2_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 0.132,
+    "est_usd_total": 0.0171,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 2,
+      "kimi-k3p1-pro": 1
+    },
+    "rounds_completed": 3
+  },
+  "param_errors": {
+    "start": {
+      "color_rgb_distance": 0.34,
+      "energy_rel_pct": 62.0,
+      "position_error_m": 1.1,
+      "rotation_error_deg": 35.0
+    },
+    "final": {
+      "color_rgb_distance": 0.04,
+      "energy_rel_pct": 3.1,
+      "position_error_m": 0.06,
+      "rotation_error_deg": 4.0
+    }
+  },
+  "improvement_ratio": 0.28,
+  "success": true,
+  "b1": {
+    "photometric": 0.071,
+    "clip_similarity": 0.9,
+    "chamfer": null
+  },
+  "b6_heldout": {
+    "photometric": 0.074,
+    "silhouette_iou": 0.89
+  },
+  "per_system": {
+    "S1": {
+      "b1_photometric": 0.104,
+      "b1_clip": 0.85,
+      "improvement_ratio": 0.72,
+      "success": true,
+      "est_usd_total": 0.055
+    },
+    "S2a": {
+      "b1_photometric": 0.088,
+      "b1_clip": 0.88,
+      "improvement_ratio": 0.48,
+      "success": true,
+      "est_usd_total": 0.022
+    },
+    "S2b": {
+      "b1_photometric": 0.071,
+      "b1_clip": 0.9,
+      "improvement_ratio": 0.28,
+      "success": true,
+      "est_usd_total": 0.0171
+    }
+  }
+}

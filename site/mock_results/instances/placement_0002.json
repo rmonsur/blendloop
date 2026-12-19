@@ -1,0 +1,116 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "placement_0002",
+  "task_family": "placement",
+  "edit_description": "Place the stool behind the counter",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60,
+  "images": {
+    "start": "assets/placement_0002_start.png",
+    "goal": "assets/placement_0002_goal.png",
+    "final": "assets/placement_0002_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 468,
+      "tps": 1180.4,
+      "prompt_tokens": 3012,
+      "cached_tokens": 0,
+      "cache_hit_pct": 0.0,
+      "completion_tokens": 248,
+      "est_usd": 0.0041,
+      "render_ms": 241,
+      "polish_ms": 0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 2,
+      "v_score": 0.302,
+      "dsl": {
+        "candidates": [],
+        "validation_error": "location contains a non-finite value"
+      },
+      "candidate_render": "assets/placement_0002_r0_candidate.png",
+      "heatmap": "assets/placement_0002_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 410,
+      "tps": 1180.4,
+      "prompt_tokens": 3158,
+      "cached_tokens": 2431,
+      "cache_hit_pct": 77.0,
+      "completion_tokens": 262,
+      "est_usd": 0.0057,
+      "render_ms": 258,
+      "polish_ms": 0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 1,
+      "v_score": 0.302,
+      "dsl": {
+        "candidates": [],
+        "validation_error": "location contains a non-finite value"
+      },
+      "candidate_render": "assets/placement_0002_r1_candidate.png",
+      "heatmap": "assets/placement_0002_r1_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 0.302,
+    "est_usd_total": 0.0098,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 2
+    },
+    "rounds_completed": 2
+  },
+  "param_errors": {
+    "start": {
+      "position_error_m": 1.18,
+      "rotation_error_deg": 41.0
+    },
+    "final": {
+      "position_error_m": 1.426,
+      "rotation_error_deg": 52.0
+    }
+  },
+  "improvement_ratio": 1.21,
+  "success": false,
+  "b1": {
+    "photometric": 0.148,
+    "clip_similarity": 0.79,
+    "chamfer": null
+  },
+  "b6_heldout": {
+    "photometric": 0.152,
+    "silhouette_iou": 0.77
+  },
+  "per_system": {
+    "S1": {
+      "b1_photometric": 0.141,
+      "b1_clip": 0.81,
+      "improvement_ratio": 1.08,
+      "success": false,
+      "est_usd_total": 0.061
+    },
+    "S2a": {
+      "b1_photometric": 0.15,
+      "b1_clip": 0.78,
+      "improvement_ratio": 1.22,
+      "success": false,
+      "est_usd_total": 0.016
+    },
+    "S2b": {
+      "b1_photometric": 0.148,
+      "b1_clip": 0.79,
+      "improvement_ratio": 1.21,
+      "success": false,
+      "est_usd_total": 0.0098
+    }
+  }
+}

@@ -1,0 +1,340 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "placement_0001",
+  "task_family": "placement",
+  "edit_description": "Move the chair to the left of the table",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60,
+  "images": {
+    "start": "assets/placement_0001_start.png",
+    "goal": "assets/placement_0001_goal.png",
+    "final": "assets/placement_0001_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 468,
+      "tps": 1180.4,
+      "prompt_tokens": 3012,
+      "cached_tokens": 0,
+      "cache_hit_pct": 0.0,
+      "completion_tokens": 248,
+      "est_usd": 0.0041,
+      "render_ms": 241,
+      "polish_ms": 1512,
+      "V_before_polish": 0.296,
+      "V_after_polish": 0.271,
+      "invalid_json_count": 0,
+      "v_score": 0.271,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_transform",
+                "object": "Chair",
+                "location": [
+                  -0.83,
+                  -0.4,
+                  0.0
+                ],
+                "rotation_euler_deg": [
+                  0,
+                  0,
+                  48
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            ],
+            "rationale": "Shift Chair +0.42 m along +X toward the Q4/Q5 residual (round 0)."
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0001_r0_candidate.png",
+      "heatmap": "assets/placement_0001_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 410,
+      "tps": 1180.4,
+      "prompt_tokens": 3158,
+      "cached_tokens": 2431,
+      "cache_hit_pct": 77.0,
+      "completion_tokens": 262,
+      "est_usd": 0.0057,
+      "render_ms": 258,
+      "polish_ms": 1512,
+      "V_before_polish": 0.227,
+      "V_after_polish": 0.198,
+      "invalid_json_count": 0,
+      "v_score": 0.198,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_transform",
+                "object": "Chair",
+                "location": [
+                  -0.41,
+                  -0.4,
+                  0.0
+                ],
+                "rotation_euler_deg": [
+                  0,
+                  0,
+                  36
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            ],
+            "rationale": "Shift Chair +0.42 m along +X toward the Q4/Q5 residual (round 1)."
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0001_r1_candidate.png",
+      "heatmap": "assets/placement_0001_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "glm-5p3-flash",
+      "ttft_ms": 492,
+      "tps": 845.0,
+      "prompt_tokens": 3304,
+      "cached_tokens": 2643,
+      "cache_hit_pct": 80.0,
+      "completion_tokens": 248,
+      "est_usd": 0.0073,
+      "render_ms": 275,
+      "polish_ms": 1512,
+      "V_before_polish": 0.174,
+      "V_after_polish": 0.141,
+      "invalid_json_count": 0,
+      "v_score": 0.141,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_transform",
+                "object": "Chair",
+                "location": [
+                  0.01,
+                  -0.4,
+                  0.0
+                ],
+                "rotation_euler_deg": [
+                  0,
+                  0,
+                  24
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            ],
+            "rationale": "Shift Chair +0.42 m along +X toward the Q4/Q5 residual (round 2)."
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0001_r2_candidate.png",
+      "heatmap": "assets/placement_0001_r2_heatmap.png"
+    },
+    {
+      "round_idx": 3,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 294,
+      "tps": 1180.4,
+      "prompt_tokens": 3450,
+      "cached_tokens": 2863,
+      "cache_hit_pct": 83.0,
+      "completion_tokens": 262,
+      "est_usd": 0.0089,
+      "render_ms": 241,
+      "polish_ms": 1512,
+      "V_before_polish": 0.126,
+      "V_after_polish": 0.089,
+      "invalid_json_count": 0,
+      "v_score": 0.089,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "op": "set_transform",
+                "object": "Chair",
+                "location": [
+                  0.43,
+                  -0.4,
+                  0.0
+                ],
+                "rotation_euler_deg": [
+                  0,
+                  0,
+                  12
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            ],
+            "rationale": "Shift Chair +0.42 m along +X toward the Q4/Q5 residual (round 3)."
+          }
+        ]
+      },
+      "candidate_render": "assets/placement_0001_r3_candidate.png",
+      "heatmap": "assets/placement_0001_r3_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 0.089,
+    "est_usd_total": 0.026,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 3,
+      "glm-5p3-flash": 1
+    },
+    "rounds_completed": 4
+  },
+  "param_errors": {
+    "start": {
+      "position_error_m": 1.24,
+      "rotation_error_deg": 48.0
+    },
+    "final": {
+      "position_error_m": 0.041,
+      "rotation_error_deg": 6.2
+    }
+  },
+  "improvement_ratio": 0.033,
+  "success": true,
+  "b1": {
+    "photometric": 0.058,
+    "clip_similarity": 0.93,
+    "chamfer": null
+  },
+  "b6_heldout": {
+    "photometric": 0.061,
+    "silhouette_iou": 0.91
+  },
+  "per_system": {
+    "S1": {
+      "b1_photometric": 0.112,
+      "b1_clip": 0.87,
+      "improvement_ratio": 0.41,
+      "success": false,
+      "est_usd_total": 0.058
+    },
+    "S2a": {
+      "b1_photometric": 0.071,
+      "b1_clip": 0.91,
+      "improvement_ratio": 0.09,
+      "success": true,
+      "est_usd_total": 0.027
+    },
+    "S2b": {
+      "b1_photometric": 0.058,
+      "b1_clip": 0.93,
+      "improvement_ratio": 0.033,
+      "success": true,
+      "est_usd_total": 0.026
+    }
+  },
+  "race": {
+    "budget_s": 60,
+    "S3": {
+      "model": "deepseek-v4p1-flash-1214",
+      "rounds": 4,
+      "series": [
+        [
+          0.0,
+          1.24
+        ],
+        [
+          16.5,
+          0.71
+        ],
+        [
+          33.0,
+          0.52
+        ],
+        [
+          47.0,
+          0.44
+        ],
+        [
+          60.0,
+          0.41
+        ]
+      ]
+    },
+    "S4": {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "rounds": 11,
+      "series": [
+        [
+          0.0,
+          1.24
+        ],
+        [
+          6.2,
+          0.84
+        ],
+        [
+          12.1,
+          0.61
+        ],
+        [
+          18.0,
+          0.47
+        ],
+        [
+          24.0,
+          0.34
+        ],
+        [
+          31.0,
+          0.21
+        ],
+        [
+          38.0,
+          0.14
+        ],
+        [
+          45.0,
+          0.1
+        ],
+        [
+          52.0,
+          0.08
+        ],
+        [
+          58.0,
+          0.07
+        ],
+        [
+          60.0,
+          0.06
+        ]
+      ]
+    }
+  }
+}
