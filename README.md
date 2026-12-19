@@ -237,11 +237,20 @@ A zero-login, offline-capable static site generated from `bench/results/*.json`:
 interactive start -> final -> goal curtain wipe, round-by-round scrubber
 (candidate render, residual heatmap, DSL JSON, serving model / tok/s / cache
 pill), Standard vs Ultra-Fast split-screen race with an error-vs-seconds curve,
-B1-B8 summary tables with H1-H4 verdicts, and an honest misses gallery.
+B1-B8 summary tables with H1-H4 verdicts, an honest misses gallery, a
+Photo-to-Scene showcase tab, and a one-click `blendloop-addon.zip` download
+with 30-second install steps.
 
 - Published URL: **TBD after deploy to GitHub Pages**
+  (`https://<owner>.github.io/blendloop/` once Pages is enabled)
 - Build locally: `.venv/bin/python site/build_site.py bench/results site/dist`
-  (or `site/mock_results` for the mock dataset). Schema in `site/README.md`.
+  (or `site/mock_results` for the mock dataset; add `--addon-zip dist/blendloop-addon.zip`
+  or `--no-addon` to control the download). Schema in `site/README.md`.
+- Deploy: `.github/workflows/pages.yml` packages the add-on zip, builds
+  `site/dist` (from `bench/results` when present, else `site/mock_results`) and
+  deploys with `actions/deploy-pages` once **Settings > Pages > Source: GitHub
+  Actions** is enabled. Manual alternative: `site/deploy.sh` publishes to the
+  `gh-pages` branch. The zip is gitignored (`*.zip`), so CI rebuilds it fresh.
 
 ---
 

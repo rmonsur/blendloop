@@ -212,3 +212,74 @@ class _AltChecker(HTMLParser):
             attr_names = {name for name, _ in attrs}
             if "alt" not in attr_names:
                 self.missing += 1
+
+
+def test_addon_download_asset_and_install_section(built, index_html):
+    out_dir, _ = built
+    assert (out_dir / "blendloop-addon.zip").is_file()
+    assert 'href="blendloop-addon.zip"' in index_html
+    assert "Install from Disk" in index_html
+    assert "30-second install" in index_html.lower()
+
+
+def test_addon_zip_explicit_path(tmp_path):
+    fake_zip = tmp_path / "custom.zip"
+    fake_zip.write_bytes(b"PK\x05\x06" + b"\x00" * 18)
+    out = tmp_path / "dist"
+    index = build(MOCK_RESULTS, out, addon_zip=fake_zip)
+    assert (out / "blendloop-addon.zip").is_file()
+    assert 'href="blendloop-addon.zip"' in index.read_text(encoding="utf-8")
+
+
+def test_missing_explicit_addon_zip_fails(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        build(MOCK_RESULTS, tmp_path / "dist", addon_zip=tmp_path / "nope.zip")
+
+
+def test_addon_absent_shows_graceful_empty_state(tmp_path):
+    out = tmp_path / "dist"
+    index = build(MOCK_RESULTS, out, addon_zip=False)
+    text = index.read_text(encoding="utf-8")
+    assert not (out / "blendloop-addon.zip").exists()
+    assert 'href="blendloop-addon.zip"' not in text
+    assert "Add-on package not built yet" in text
+
+
+def test_photo_to_scene_gallery_present(index_html, mock_summary):
+    entries = mock_summary.get("photo_to_scene")
+    assert entries, "mock summary must include photo_to_scene entries"
+    assert 'id="photo"' in index_html
+    assert 'data-target="photo"' in index_html
+    assert 'class="photo-card"' in index_html
+    for entry in entries:
+        assert entry["title"] in index_html
+        assert entry["note"] in index_html
+        assert entry["model"] in index_html
+
+
+def test_photo_to_scene_absent_is_graceful(tmp_path):
+    copy = tmp_path / "results"
+    shutil.copytree(MOCK_RESULTS, copy)
+    summary_path = copy / "summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    summary.pop("photo_to_scene", None)
+    summary_path.write_text(json.dumps(summary), encoding="utf-8")
+    out = tmp_path / "dist"
+    index = build(copy, out, addon_zip=False)
+    text = index.read_text(encoding="utf-8")
+    assert 'id="photo"' in text
+    assert 'class="photo-card"' not in text
+    assert "No photo-to-scene" in text
+
+
+def test_pages_workflow_and_deploy_helper_exist():
+    workflow = REPO_ROOT / ".github" / "workflows" / "pages.yml"
+    assert workflow.is_file()
+    content = workflow.read_text(encoding="utf-8")
+    assert "site/build_site.py" in content
+    assert "actions/deploy-pages" in content
+    assert "bench/results" in content
+    assert "package_addon.py" in content
+    deploy = SITE_DIR / "deploy.sh"
+    assert deploy.is_file()
+    assert "gh-pages" in deploy.read_text(encoding="utf-8")

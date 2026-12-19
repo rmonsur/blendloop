@@ -1,0 +1,55 @@
+name: Deploy results explorer to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Package add-on zip (stdlib only)
+        run: python scripts/package_addon.py --out dist/blendloop-addon.zip
+      - name: Build static explorer (stdlib only, no .venv)
+        run: |
+          if [ -f bench/results/summary.json ]; then
+            RESULTS=bench/results
+          else
+            RESULTS=site/mock_results
+          fi
+          echo "Building explorer from $RESULTS"
+          if [ -f site/addon/blendloop-addon.zip ]; then
+            python site/build_site.py "$RESULTS" site/dist
+          elif [ -f dist/blendloop-addon.zip ]; then
+            python site/build_site.py "$RESULTS" site/dist --addon-zip dist/blendloop-addon.zip
+          else
+            python site/build_site.py "$RESULTS" site/dist --no-addon
+          fi
+          touch site/dist/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
