@@ -182,6 +182,26 @@
       }
     }
   ],
+  "photo_to_scene": [
+    {
+      "title": "Sunset Reading Nook",
+      "reference_image": "assets/photo_sunset_reference.png",
+      "final_render": "assets/photo_sunset_final.png",
+      "note": "One warm key light plus a low fill matched a film-still reference in 7 rounds; the winner applied as a single undoable step.",
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "est_usd": 0.041,
+      "rounds": 7
+    },
+    {
+      "title": "Neon Alley Key Light",
+      "reference_image": "assets/photo_neon_reference.png",
+      "final_render": "assets/photo_neon_final.png",
+      "note": "A cool rim light and violet accent matched a concept-art still; micro-polish locked the light position within 0.05 m.",
+      "model": "glm-5p3-flash",
+      "est_usd": 0.036,
+      "rounds": 6
+    }
+  ],
   "context_b8": {
     "note": "Published BlenderGym numbers (CVPR 2025); external context only, different time and model versions, not re-run.",
     "rows": [

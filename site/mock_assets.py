@@ -255,6 +255,19 @@ def _write_instance(spec, out_dir):
     return record
 
 
+PHOTO_DEMOS = (
+    ("photo_sunset", ((52, 34, 18), (96, 62, 34)), (238, 168, 88), 0.95),
+    ("photo_neon", ((18, 20, 46), (44, 46, 96)), (150, 120, 250), 0.55),
+)
+
+
+def _write_photo_assets(out_dir):
+    assets = out_dir / "assets"
+    for name, (top, bottom), accent, glow in PHOTO_DEMOS:
+        scene_png(assets / f"{name}_reference.png", top, bottom, 54, accent, glow=glow * 1.15)
+        scene_png(assets / f"{name}_final.png", top, bottom, 52, accent, glow=glow)
+
+
 def main():
     for sub in ("instances", "assets"):
         target = OUT_DIR / sub
@@ -262,6 +275,7 @@ def main():
             shutil.rmtree(target)
         target.mkdir(parents=True)
     records = [_write_instance(spec, OUT_DIR) for spec in INSTANCES]
+    _write_photo_assets(OUT_DIR)
     (OUT_DIR / "summary.json").write_text(json.dumps(SUMMARY, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {len(records)} instances and summary.json to {OUT_DIR}")
 
