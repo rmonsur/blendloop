@@ -30,6 +30,7 @@ from .exceptions import GPTOutputParseException, GPTMaxTriesExceededException
 
 FIREWORKS_ENDPOINT = "https://api.fireworks.ai/inference/v1/chat/completions"
 API_KEY_ENV = "BLENDLOOP_FW_KEY"
+REASONING_EFFORT_ENV = "BLENDLOOP_REASONING_EFFORT"
 MODEL_PREFIX = "fireworks-"
 AUTO_MODEL = "auto"
 DEFAULT_MAX_TOKENS = 1000
@@ -120,6 +121,9 @@ class FireworksModel(object):
             "messages": messages,
             "max_tokens": max_tokens,
         }
+        effort = os.environ.get(REASONING_EFFORT_ENV, "").strip()
+        if effort:
+            payload["reasoning_effort"] = effort
         return payload
 
     def _post(self, body: dict) -> dict:

@@ -13,6 +13,8 @@ DEFAULT_RESULTS_DIR = "bench/results"
 DEFAULT_BENCH_DATA = "BlenderGym-Open/bench_data"
 DEFAULT_BUDGET_S = 60.0
 DEFAULT_REFERENCE_CAMERA = "render1.png"
+DEFAULT_REASONING_EFFORT = "low"
+REASONING_EFFORT_ENV = "BLENDLOOP_REASONING_EFFORT"
 SYSTEM_MODELS = {
     "S3": "deepseek-v4p1-flash-1214",
     "S4": "deepseek-v4p1-flash-1214-ultrafast",
@@ -56,6 +58,8 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser.add_argument("--reference-camera", default=DEFAULT_REFERENCE_CAMERA)
     parser.add_argument("--force", action="store_true", help="re-run existing instances")
     parser.add_argument("--no-polish", action="store_true")
+    parser.add_argument("--reasoning-effort", default=DEFAULT_REASONING_EFFORT,
+                        help="reasoning_effort sent to the model (fixed control; default low)")
     return parser.parse_args(list(argv))
 
 

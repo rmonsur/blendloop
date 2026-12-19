@@ -1,20 +1,12 @@
 """Headless BlendLoop bench runner for S2a / S2b / S3 / S4 (runs in Blender 3.6).
 
-Usage (from the repo root):
+Usage: blender -b --factory-startup --disable-autoexec --python bench/run_loop.py -- \
+    --system S2b --instances placement11,lighting8 --results-dir bench/results --budget 60
 
-    blender -b --factory-startup --disable-autoexec --python bench/run_loop.py -- \
-        --system S2b --instances placement11,lighting8 \
-        --results-dir bench/results --budget 60
-
-Drives the same engine modules as the live add-on via
-``blendloop.runner.prepare_run`` / ``execute_run`` (warm worker pool +
-``loop.run_loop``). One per-instance JSON is written atomically under
-``<results-dir>/instances/<instance_id>.json`` (site/README.md v1 schema) and
-images go to ``<results-dir>/assets/``. Resumable: existing instances are
-skipped unless ``--force``; an HTTP 429 stops cleanly and records the last
-finished instance in ``<results-dir>/last_finished.json``.
-
-bpy is imported lazily so the pure helpers import in .venv for tests.
+Drives blendloop.runner.prepare_run/execute_run (warm worker pool + loop.run_loop).
+Writes <results-dir>/instances/<instance_id>.json (site v1 schema) and assets/.
+Resumable (skips existing unless --force); HTTP 429 stops cleanly and records
+last_finished.json. bpy is imported lazily so pure helpers import in .venv.
 """
 
 import copy
@@ -55,6 +47,7 @@ from bench.param_error import param_errors  # noqa: E402
 from bench.runner_support import (  # noqa: E402,F401  (re-exported for tests)
     LAST_FINISHED_FILENAME,
     RACE_SYSTEMS,
+    REASONING_EFFORT_ENV,
     build_race_block,
     SYSTEM_CA_BUNDLES,
     configure_ssl_trust,
@@ -111,6 +104,9 @@ def run_instance(
     from blendloop import runner, scene_state
 
     configure_ssl_trust()
+    effort = getattr(args, "reasoning_effort", "low")
+    if effort:
+        os.environ[REASONING_EFFORT_ENV] = str(effort)
 
     bench_data = Path(args.bench_data).resolve()
     results_dir = Path(args.results_dir).resolve()

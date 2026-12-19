@@ -85,6 +85,15 @@ BlenderGym id per line) for `bench/run_loop.py --instances @bench/eval_instances
   candidates per round; micro-polish max 12 evals. S1 uses the official
   BlenderGym tree (`--tree_dims 3x4`) with `fireworks-auto` as generator and
   verifier (the default AI-verifier tree search).
+- **Reasoning budget (fixed control, all systems S1-S4):** every Nexus call
+  sends `reasoning_effort: "low"` (`BLENDLOOP_REASONING_EFFORT=low`;
+  `run_loop.py --reasoning-effort low`, `run_s1_official.sh` exports it, the
+  Fireworks TaskSolver plug-in reads the same env var) and `max_tokens=4096`.
+  Rationale (Spike B probe, `bench/SPIKE_B_NOTES.md`): at default effort the
+  served `deepseek-v4p1-flash-1214-ultrafast` model burned 4096-8192+ tokens on
+  reasoning and returned empty JSON (`finish_reason=length`); with
+  `reasoning_effort=low` it emits valid JSON in ~4 s using ~200 reasoning
+  tokens. The setting is recorded in telemetry.
 - Loop inputs (identical for S2a/S2b/S3/S4): reference image =
   `renders/goal/render1.png`; scene = base `.blend` + `start.py` executed; scope
   = objects assigned `.location` in `start.py` (Placement) or lights assigned

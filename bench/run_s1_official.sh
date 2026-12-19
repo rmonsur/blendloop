@@ -23,6 +23,8 @@ RUN_NAME="${2:-s1}"
 TREE_DIMS="${TREE_DIMS:-3x4}"
 GENERATOR="${GENERATOR:-fireworks-auto}"
 VERIFIER="${VERIFIER:-fireworks-auto}"
+# Fixed reasoning-budget control across S1-S4 (see bench/PROTOCOL.md).
+export BLENDLOOP_REASONING_EFFORT="${REASONING_EFFORT:-low}"
 
 if [ -z "${BLENDLOOP_FW_KEY:-}" ]; then
   echo "error: BLENDLOOP_FW_KEY is not set (needed for the Fireworks Nexus call)" >&2

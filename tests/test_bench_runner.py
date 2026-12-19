@@ -23,6 +23,7 @@ def test_parse_args_defaults_and_overrides():
     assert args.no_polish is False
     assert args.results_dir == "bench/results"
     assert args.reference_camera == "render1.png"
+    assert args.reasoning_effort == "low"
 
 
 def test_parse_args_rejects_unknown_system():
