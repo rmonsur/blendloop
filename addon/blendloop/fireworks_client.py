@@ -24,13 +24,18 @@ MODEL_AUTO = "auto"
 DEFAULT_TIMEOUT_S = 120.0
 DEFAULT_TEMPERATURE = 0.6
 MAX_TOKENS = 1200
-K_CANDIDATES = 4
 ERROR_BODY_LIMIT = 300
 
 # USD per 1M tokens: (input, cached input, output).
 PRICING_STANDARD = (0.15, 0.003, 0.60)
 PRICING_ULTRAFAST = (0.375, 0.007, 1.50)
 TOKENS_PER_MILLION = 1e6
+# Models with published list prices; anything else falls back to the standard
+# deepseek rates and sets telemetry.pricing_known = False.
+KNOWN_PRICING = {
+    "deepseek-v4p1-flash-1214": PRICING_STANDARD,
+    "deepseek-v4p1-flash-1214-ultrafast": PRICING_ULTRAFAST,
+}
 
 TEXT_ONLY_MODELS = frozenset(
     ("glm-5p3", "glm-latest", "glm-fast-latest", "minimax-m3", "minimax-latest")
@@ -104,16 +109,20 @@ def make_urllib_transport(timeout: float = DEFAULT_TIMEOUT_S) -> Transport:
     return transport
 
 
-def pricing_for(served_model: str) -> Tuple[float, float, float]:
-    if "ultrafast" in (served_model or "").lower():
-        return PRICING_ULTRAFAST
-    return PRICING_STANDARD
+def pricing_for(served_model: str) -> Tuple[Tuple[float, float, float], bool]:
+    """Return ((input, cached, output) USD per 1M, known_model_flag)."""
+    name = (served_model or "").lower()
+    if name in KNOWN_PRICING:
+        return KNOWN_PRICING[name], True
+    if "ultrafast" in name:
+        return PRICING_ULTRAFAST, False
+    return PRICING_STANDARD, False
 
 
 def estimate_cost(
     served_model: str, prompt_tokens: int, cached_tokens: int, completion_tokens: int
 ) -> float:
-    input_rate, cached_rate, output_rate = pricing_for(served_model)
+    (input_rate, cached_rate, output_rate), _known = pricing_for(served_model)
     uncached = max(int(prompt_tokens) - int(cached_tokens), 0)
     cost = (
         uncached * input_rate
@@ -197,6 +206,7 @@ def _attempt_telemetry(response: Any, requested_model: str, latency_ms: float) -
             usage["cached_tokens"],
             usage["completion_tokens"],
         ),
+        "pricing_known": pricing_for(served_model)[1],
         "text_only_model_alert": served_model in TEXT_ONLY_MODELS,
     }
 
@@ -239,6 +249,7 @@ def propose(
     attempts = 0
     candidates: List[Dict[str, Any]] = []
     invalid_count = 0
+    final_parse_error: Optional[str] = None
     max_attempts = 2 if retry_on_parse_error else 1
     while attempts < max_attempts:
         attempts += 1
@@ -251,7 +262,9 @@ def propose(
         last = attempt
         candidates, parse_error = parse_candidates_from_content(extract_content(response))
         if parse_error is None:
+            final_parse_error = None
             break
+        final_parse_error = parse_error
         if attempts < max_attempts:
             payload = dict(payload)
             payload["messages"] = list(payload["messages"]) + [correction_message(parse_error)]
@@ -266,5 +279,6 @@ def propose(
     )
     telemetry["invalid_json_count"] = invalid_count
     telemetry["attempts"] = attempts
+    telemetry["parse_error"] = final_parse_error
     telemetry["prefix_hash"] = system_hash
     return candidates, telemetry

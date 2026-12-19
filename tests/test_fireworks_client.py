@@ -299,3 +299,34 @@ def test_build_prefix_includes_projected_boxes_in_scene_metadata():
     assert '"Chair"' in scene_text and '"quadrant":"Q5"' in scene_text
     assert "Hidden" not in scene_text
     assert "projected_boxes" not in json.dumps(scene), "caller scene dict must not be mutated"
+
+
+def test_unknown_served_model_uses_fallback_rates_and_sets_flag():
+    response = recorded_response(model="glm-5p3-flash", prompt=1000, cached=0, completion=100)
+    transport = MockTransport([response])
+    _candidates, telemetry = fireworks_client.propose(make_prefix(), [], transport, api_key="k")
+    expected = (1000 * 0.15 + 0 * 0.003 + 100 * 0.60) / 1e6
+    assert telemetry["est_usd"] == pytest.approx(expected)
+    assert telemetry["pricing_known"] is False
+
+    known = MockTransport([recorded_response(model="deepseek-v4p1-flash-1214-ultrafast")])
+    _c, telemetry_known = fireworks_client.propose(make_prefix(), [], known, api_key="k")
+    assert telemetry_known["pricing_known"] is True
+
+
+def test_propose_reports_parse_error_when_retry_disabled():
+    transport = MockTransport([recorded_response(content="not json")])
+    candidates, telemetry = fireworks_client.propose(
+        make_prefix(), [], transport, api_key="k", retry_on_parse_error=False
+    )
+    assert len(transport.calls) == 1
+    assert candidates == []
+    assert telemetry["invalid_json_count"] == 1
+    assert telemetry["attempts"] == 1
+    assert "invalid_json" in telemetry["parse_error"]
+
+
+def test_parse_error_is_none_on_success():
+    transport = MockTransport([recorded_response()])
+    _c, telemetry = fireworks_client.propose(make_prefix(), [], transport, api_key="k")
+    assert telemetry["parse_error"] is None

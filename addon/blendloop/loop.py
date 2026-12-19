@@ -11,6 +11,7 @@ wall-clock budget, max_rounds, or 3 consecutive rounds with < 0.5% improvement.
 """
 
 import copy
+import dataclasses
 import json
 from collections import Counter
 from typing import Any, Dict, List, Optional, Tuple
@@ -20,17 +21,15 @@ from .loop_helpers import (
     BeamEntry,
     _build_round_record,
     _coerce_config,
-    image_uri,
-    propose_and_validate,
-    render_candidates,
-    save_heatmap,
     _edits_key,
     _get,
-    _merge_telemetry,
     _state_payload,
     _update_beam,
-    _validate_candidates,
     _write_state,
+    collect_scored_candidates,
+    image_uri,
+    propose_and_validate,
+    save_heatmap,
 )
 from .loop_types import (
     MAX_RETRY_ERROR_CHARS,
@@ -44,23 +43,13 @@ from .loop_types import (
 __all__ = ["LoopConfig", "LoopDeps", "LoopResult", "MAX_RETRY_ERROR_CHARS", "run_loop"]
 
 
-def _scored_entry(edits: Any, rationale: str, outcome: Any, verdict: Any) -> BeamEntry:
-    return BeamEntry(
-        edits=tuple(edits),
-        v=float(verdict.V),
-        rgb_path=_get(outcome, "rgb_path"),
-        heatmap_rgb=_get(verdict, "heatmap_rgb"),
-        quadrant_errors=_get(verdict, "quadrant_errors") or {},
-        rationale=rationale,
-    )
-
-
 def _polish_leader(
     deps: LoopDeps,
     cfg: LoopConfig,
     beam: List[BeamEntry],
     render_cache: Dict[str, Tuple[Any, Any]],
 ) -> Tuple[float, Optional[float], Optional[float]]:
+    """Micro-polish the beam leader; render/verify failures never crash the loop."""
     v_before = beam[0].v
     polish_fn = deps.polish_fn or micro_polish.polish
 
@@ -68,20 +57,29 @@ def _polish_leader(
         key = _edits_key(candidate_edits)
         cached = render_cache.get(key)
         if cached is None:
-            outcome = deps.render(list(candidate_edits))
-            verdict = deps.verify(outcome, deps.reference)
+            try:
+                outcome = deps.render(list(candidate_edits))
+                verdict = deps.verify(outcome, deps.reference)
+            except Exception:
+                return float("inf")
             render_cache[key] = (outcome, verdict)
         return float(render_cache[key][1].V)
 
-    result = polish_fn(list(beam[0].edits), score_fn, {"max_evals": cfg.polish_max_evals})
+    try:
+        result = polish_fn(list(beam[0].edits), score_fn, {"max_evals": cfg.polish_max_evals})
+    except Exception:
+        return 0.0, None, None
     polish_ms = float(_get(result, "polish_ms", 0.0) or 0.0)
     v_after = float(result.V_after)
     if v_after < beam[0].v - MIN_IMPROVEMENT:
         polished_edits = tuple(result.edits)
         key = _edits_key(polished_edits)
         if key not in render_cache:
-            outcome = deps.render(list(polished_edits))
-            render_cache[key] = (outcome, deps.verify(outcome, deps.reference))
+            try:
+                outcome = deps.render(list(polished_edits))
+                render_cache[key] = (outcome, deps.verify(outcome, deps.reference))
+            except Exception:
+                return polish_ms, v_before, v_after
         outcome, verdict = render_cache[key]
         entry = BeamEntry(
             edits=polished_edits,
@@ -95,6 +93,44 @@ def _polish_leader(
             beam[0] = entry
             beam.sort(key=lambda e: e.v)
     return polish_ms, v_before, v_after
+
+
+def _finalize_result(
+    rounds: List[Dict[str, Any]],
+    beam: List[BeamEntry],
+    cfg: LoopConfig,
+    start_v: float,
+    start_render: Optional[str],
+    filmstrip_rounds: List[Tuple[Dict[str, Any], ...]],
+    stop_reason: str,
+    deps: LoopDeps,
+) -> LoopResult:
+    est_usd_total = float(sum(record["est_usd"] for record in rounds))
+    model_mix = dict(Counter(record["served_model"] for record in rounds if record["served_model"]))
+    best = beam[0]
+    final = {
+        "V": float(best.v),
+        "est_usd_total": est_usd_total,
+        "model_mix": model_mix,
+        "rounds_completed": len(rounds),
+    }
+    return LoopResult(
+        rounds=tuple(rounds),
+        best_edits=tuple(copy.deepcopy(dict(edit)) for edit in best.edits),
+        best_v=float(best.v),
+        start_v=start_v,
+        stop_reason=stop_reason,
+        rounds_completed=len(rounds),
+        est_usd_total=est_usd_total,
+        model_mix=model_mix,
+        final=final,
+        start_render=start_render,
+        final_render=best.rgb_path,
+        system=cfg.system,
+        beam_v=tuple(float(entry.v) for entry in beam),
+        prefix_hash=str(deps.prefix.get("system_hash", "")),
+        filmstrip=tuple(filmstrip_rounds),
+    )
 
 
 def run_loop(deps: LoopDeps, config: Any = None) -> LoopResult:
@@ -131,7 +167,10 @@ def run_loop(deps: LoopDeps, config: Any = None) -> LoopResult:
             break
         leader = beam[0]
         if leader.heatmap_path is None:
-            leader.heatmap_path = save_heatmap(deps, leader.heatmap_rgb, round_idx)
+            leader = dataclasses.replace(
+                leader, heatmap_path=save_heatmap(deps, leader.heatmap_rgb, round_idx)
+            )
+            beam[0] = leader
         tail.append(
             prompt_builder.make_round_message(
                 round_idx,
@@ -143,34 +182,14 @@ def run_loop(deps: LoopDeps, config: Any = None) -> LoopResult:
         )
         valid, telemetry, invalid_count = propose_and_validate(deps, tail, cfg)
         prev_best_v = leader.v
-        render_ms = 0.0
         polish_ms = 0.0
         v_before_polish: Optional[float] = None
         v_after_polish: Optional[float] = None
-        budget_expired = False
+        round_entries: Tuple[Dict[str, Any], ...] = ()
         if valid:
-            render_cache: Dict[str, Tuple[Any, Any]] = {}
-            scored: List[BeamEntry] = []
-            if deps.render_many is not None:
-                if clock() - started >= cfg.wall_clock_budget_s:
-                    budget_expired = True
-                else:
-                    outcomes = list(deps.render_many([list(item[0]) for item in valid]))
-                    for (edits, rationale), outcome in zip(valid, outcomes):
-                        verdict = deps.verify(outcome, deps.reference)
-                        render_ms = max(render_ms, float(_get(outcome, "render_ms", 0.0) or 0.0))
-                        scored.append(_scored_entry(edits, rationale, outcome, verdict))
-                        render_cache[_edits_key(edits)] = (outcome, verdict)
-            else:
-                for edits, rationale in valid:
-                    if clock() - started >= cfg.wall_clock_budget_s:
-                        budget_expired = True
-                        break
-                    outcome = deps.render(list(edits))
-                    verdict = deps.verify(outcome, deps.reference)
-                    render_ms = max(render_ms, float(_get(outcome, "render_ms", 0.0) or 0.0))
-                    scored.append(_scored_entry(edits, rationale, outcome, verdict))
-                    render_cache[_edits_key(edits)] = (outcome, verdict)
+            scored, filmstrip_entries, render_cache, render_ms, budget_expired = (
+                collect_scored_candidates(deps, valid, started, cfg, clock)
+            )
             if scored:
                 beam = _update_beam(beam, scored, cfg.beam_width)
                 new_leader = beam[0].v < prev_best_v - MIN_IMPROVEMENT
@@ -179,23 +198,15 @@ def run_loop(deps: LoopDeps, config: Any = None) -> LoopResult:
                         deps, cfg, beam, render_cache
                     )
                 best_key = _edits_key(beam[0].edits)
-                filmstrip_rounds.append(
-                    tuple(
-                        {
-                            "edits": [copy.deepcopy(dict(edit)) for edit in entry.edits],
-                            "v_score": float(entry.v),
-                            "rgb_path": entry.rgb_path,
-                            "rationale": entry.rationale,
-                            "is_best": _edits_key(entry.edits) == best_key,
-                            "heatmap_rgb": entry.heatmap_rgb,
-                        }
-                        for entry in scored
-                    )
-                )
+                for item in filmstrip_entries:
+                    item["is_best"] = item["v_score"] is not None and _edits_key(item["edits"]) == best_key
+                round_entries = tuple(filmstrip_entries)
             else:
-                filmstrip_rounds.append(())
+                render_ms = 0.0
         else:
-            filmstrip_rounds.append(())
+            render_ms = 0.0
+            budget_expired = False
+        filmstrip_rounds.append(round_entries)
         round_best = beam[0]
         rounds.append(
             _build_round_record(
@@ -232,29 +243,6 @@ def run_loop(deps: LoopDeps, config: Any = None) -> LoopResult:
             break
     if cfg.state_path:
         _write_state(cfg.state_path, _state_payload(rounds, beam, cfg, stop_reason=stop_reason))
-    est_usd_total = float(sum(record["est_usd"] for record in rounds))
-    model_mix = dict(Counter(record["served_model"] for record in rounds if record["served_model"]))
-    best = beam[0]
-    final = {
-        "V": float(best.v),
-        "est_usd_total": est_usd_total,
-        "model_mix": model_mix,
-        "rounds_completed": len(rounds),
-    }
-    return LoopResult(
-        rounds=tuple(rounds),
-        best_edits=tuple(copy.deepcopy(dict(edit)) for edit in best.edits),
-        best_v=float(best.v),
-        start_v=start_v,
-        stop_reason=stop_reason,
-        rounds_completed=len(rounds),
-        est_usd_total=est_usd_total,
-        model_mix=model_mix,
-        final=final,
-        start_render=start_render,
-        final_render=best.rgb_path,
-        system=cfg.system,
-        beam_v=tuple(float(entry.v) for entry in beam),
-        prefix_hash=str(deps.prefix.get("system_hash", "")),
-        filmstrip=tuple(filmstrip_rounds),
+    return _finalize_result(
+        rounds, beam, cfg, start_v, start_render, filmstrip_rounds, stop_reason, deps
     )

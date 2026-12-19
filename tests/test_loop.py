@@ -1,6 +1,7 @@
 """TDD seam tests for blendloop.loop.run_loop(deps, config)."""
 
 import copy
+import dataclasses
 import json
 import math
 from types import SimpleNamespace
@@ -448,3 +449,82 @@ def test_retry_prompt_error_text_is_bounded():
     assert "unknown_object: Ghost" in text
     assert len(text) <= loop.MAX_RETRY_ERROR_CHARS + 400
     assert result.rounds[0]["invalid_json_count"] == 4
+
+
+def test_render_failure_marks_candidate_failed_and_loop_continues():
+    responses = [{"candidates": [cand(0.9), cand(0.8), cand(0.7), cand(0.6)], "telemetry": make_telemetry()}]
+    harness = Harness(responses)
+    original_render = harness.deps.render
+
+    def flaky_render(edits):
+        if edits and edits[0]["location"][0] == 0.6:
+            raise RuntimeError("worker exploded")
+        return original_render(edits)
+
+    deps = dataclasses.replace(harness.deps, render=flaky_render)
+    result = loop.run_loop(deps, loop.LoopConfig(wall_clock_budget_s=600.0, max_rounds=1, polish_enabled=False))
+    assert result.rounds_completed == 1
+    assert result.best_v == pytest.approx(0.01)
+    entries = result.filmstrip[0]
+    assert len(entries) == 4
+    failed = [entry for entry in entries if entry["v_score"] is None]
+    assert len(failed) == 1
+    assert failed[0]["rgb_path"] is None
+    assert failed[0]["edits"][0]["location"][0] == pytest.approx(0.6)
+
+
+def test_render_many_failure_falls_back_to_per_candidate_rendering():
+    responses = [{"candidates": [cand(0.7), cand(0.5)], "telemetry": make_telemetry()}]
+    harness = Harness(responses)
+
+    def failing_many(edits_list):
+        raise RuntimeError("pool batch failed")
+
+    deps = dataclasses.replace(harness.deps, render_many=failing_many)
+    result = loop.run_loop(deps, loop.LoopConfig(wall_clock_budget_s=600.0, max_rounds=1, polish_enabled=False))
+    assert result.rounds_completed == 1
+    assert result.best_v == pytest.approx(0.09)
+    assert all(entry["v_score"] is not None for entry in result.filmstrip[0])
+
+
+def test_unparseable_json_invalid_count_propagates_to_round():
+    responses = [{"candidates": [], "telemetry": make_telemetry(invalid_json_count=1, attempts=2)}]
+    harness = Harness(responses)
+    result = loop.run_loop(
+        harness.deps,
+        loop.LoopConfig(wall_clock_budget_s=600.0, max_rounds=1, polish_enabled=False),
+    )
+    assert result.rounds[0]["invalid_json_count"] == 1
+    assert len(harness.propose_calls) == 1
+
+
+def test_parse_error_from_proposer_retries_once_with_exact_message():
+    responses = [
+        {
+            "candidates": [],
+            "telemetry": make_telemetry(parse_error="invalid_json: Expecting value", invalid_json_count=1, attempts=1),
+        },
+        {"candidates": [cand(0.7)], "telemetry": make_telemetry()},
+    ]
+    harness = Harness(responses)
+    result = loop.run_loop(
+        harness.deps,
+        loop.LoopConfig(wall_clock_budget_s=600.0, max_rounds=1, polish_enabled=False),
+    )
+    assert len(harness.propose_calls) == 2
+    assert "invalid_json: Expecting value" in json.dumps(harness.propose_calls[1][1][-1])
+    assert result.rounds[0]["invalid_json_count"] == 0
+    assert result.rounds[0]["prompt_tokens"] == 2000
+    assert result.rounds[0]["v_score"] == pytest.approx(0.09)
+
+
+def test_no_second_retry_when_client_already_retried():
+    invalid = {"edits": [{"op": "set_transform", "object": "Ghost", "location": [0, 0, 0]}], "rationale": "bad"}
+    responses = [{"candidates": [invalid], "telemetry": make_telemetry(attempts=2, invalid_json_count=1)}]
+    harness = Harness(responses)
+    result = loop.run_loop(
+        harness.deps,
+        loop.LoopConfig(wall_clock_budget_s=600.0, max_rounds=1, polish_enabled=False),
+    )
+    assert len(harness.propose_calls) == 1
+    assert result.rounds[0]["invalid_json_count"] == 2

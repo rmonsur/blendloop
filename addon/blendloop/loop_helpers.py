@@ -145,19 +145,26 @@ def _write_state(path: str, payload: Dict[str, Any]) -> None:
 
 
 def propose_and_validate(deps: LoopDeps, tail: List[Dict[str, Any]], cfg: LoopConfig):
+    """One proposal round with exactly one retry total (parse OR validation error)."""
     candidates, telemetry = deps.propose(deps.prefix, list(tail))
     candidates = candidates[: cfg.k_candidates] if isinstance(candidates, list) else candidates
     valid, errors, invalid = _validate_candidates(candidates, deps.scene_index, deps.scope)
-    if not errors:
-        return valid, telemetry, invalid
-    error_text = "; ".join(errors)[:MAX_RETRY_ERROR_CHARS]
+    telemetry_invalid = int(telemetry.get("invalid_json_count", 0) or 0)
+    parse_error = telemetry.get("parse_error")
+    if not errors and not parse_error:
+        return valid, telemetry, invalid + telemetry_invalid
+    if int(telemetry.get("attempts", 1) or 1) > 1:
+        # The client already spent this round's single retry.
+        return valid, telemetry, invalid + telemetry_invalid
+    error_text = (str(parse_error) if parse_error else "; ".join(errors))[:MAX_RETRY_ERROR_CHARS]
     retry_tail = list(tail) + [prompt_builder.correction_message(error_text)]
     candidates2, telemetry2 = deps.propose(deps.prefix, retry_tail)
     if isinstance(candidates2, list):
         candidates2 = candidates2[: cfg.k_candidates]
     valid2, _errors2, invalid2 = _validate_candidates(candidates2, deps.scene_index, deps.scope)
+    telemetry2_invalid = int(telemetry2.get("invalid_json_count", 0) or 0)
     merged = _merge_telemetry(telemetry, telemetry2)
-    return valid2, merged, invalid2
+    return valid2, merged, invalid2 + telemetry2_invalid
 
 
 def render_candidates(deps: LoopDeps, edits_list: List[Tuple[Dict[str, Any], ...]]) -> List[Any]:
@@ -179,3 +186,92 @@ def save_heatmap(deps: LoopDeps, heatmap_rgb: Any, label: int) -> str:
     if deps.save_heatmap is not None:
         return deps.save_heatmap(heatmap_rgb, label)
     return ""
+
+
+def score_one(deps: LoopDeps, edits: Any, rationale: str, outcome: Any):
+    """Verify one rendered outcome -> (BeamEntry, outcome, verdict)."""
+    verdict = deps.verify(outcome, deps.reference)
+    entry = BeamEntry(
+        edits=tuple(edits),
+        v=float(verdict.V),
+        rgb_path=_get(outcome, "rgb_path"),
+        heatmap_rgb=_get(verdict, "heatmap_rgb"),
+        quadrant_errors=_get(verdict, "quadrant_errors") or {},
+        rationale=rationale,
+    )
+    return entry, outcome, verdict
+
+
+def filmstrip_entry(entry: BeamEntry, is_best: bool = False) -> Dict[str, Any]:
+    return {
+        "edits": [copy.deepcopy(dict(edit)) for edit in entry.edits],
+        "v_score": float(entry.v),
+        "rgb_path": entry.rgb_path,
+        "rationale": entry.rationale,
+        "is_best": bool(is_best),
+        "heatmap_rgb": entry.heatmap_rgb,
+    }
+
+
+def failed_filmstrip_entry(edits: Any, rationale: str, exc: Exception) -> Dict[str, Any]:
+    return {
+        "edits": [copy.deepcopy(dict(edit)) for edit in edits],
+        "v_score": None,
+        "rgb_path": None,
+        "rationale": rationale,
+        "is_best": False,
+        "heatmap_rgb": None,
+        "error": "%s: %s" % (type(exc).__name__, exc),
+    }
+
+
+def collect_scored_candidates(deps: LoopDeps, valid: Any, started: float, cfg: LoopConfig, clock: Any):
+    """Render + verify candidates, isolating per-candidate failures.
+
+    Returns (scored_entries, filmstrip_entries, render_cache, render_ms, budget_expired).
+    A failed candidate becomes a filmstrip entry with v_score=None and is never
+    added to the beam; the rest of the round continues.
+    """
+    scored: List[BeamEntry] = []
+    filmstrip_entries: List[Dict[str, Any]] = []
+    render_cache: Dict[str, Tuple[Any, Any]] = {}
+    render_ms = 0.0
+    budget_expired = False
+    outcomes = None
+    if deps.render_many is not None:
+        if clock() - started >= cfg.wall_clock_budget_s:
+            budget_expired = True
+        else:
+            try:
+                batch = list(deps.render_many([list(item[0]) for item in valid]))
+                if len(batch) == len(valid):
+                    outcomes = batch
+            except Exception:
+                outcomes = None
+    if outcomes is not None:
+        for (edits, rationale), outcome in zip(valid, outcomes):
+            try:
+                entry, _out, verdict = score_one(deps, edits, rationale, outcome)
+            except Exception as exc:
+                filmstrip_entries.append(failed_filmstrip_entry(edits, rationale, exc))
+                continue
+            render_ms = max(render_ms, float(_get(outcome, "render_ms", 0.0) or 0.0))
+            scored.append(entry)
+            render_cache[_edits_key(edits)] = (outcome, verdict)
+            filmstrip_entries.append(filmstrip_entry(entry))
+        return scored, filmstrip_entries, render_cache, render_ms, budget_expired
+    for edits, rationale in valid:
+        if clock() - started >= cfg.wall_clock_budget_s:
+            budget_expired = True
+            break
+        try:
+            outcome = deps.render(list(edits))
+            entry, _out, verdict = score_one(deps, edits, rationale, outcome)
+        except Exception as exc:
+            filmstrip_entries.append(failed_filmstrip_entry(edits, rationale, exc))
+            continue
+        render_ms = max(render_ms, float(_get(outcome, "render_ms", 0.0) or 0.0))
+        scored.append(entry)
+        render_cache[_edits_key(edits)] = (outcome, verdict)
+        filmstrip_entries.append(filmstrip_entry(entry))
+    return scored, filmstrip_entries, render_cache, render_ms, budget_expired
