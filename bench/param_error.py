@@ -40,9 +40,15 @@ EPS = 1e-9
 RADIANS_TO_DEGREES = 180.0 / math.pi
 DEGREES_TO_RADIANS = math.pi / 180.0
 # Worst-case error for a goal parameter that is absent or malformed in the
-# final state. Fail-closed: deleting/mangling a goal object can never lower
-# the total error or improvement ratio.
-MISSING_PARAMETER_PENALTY = 1.0e6
+# final state. Infinite so it is strictly larger than any finite error.
+# Fail-closed: deleting/mangling a goal object can never lower the total
+# error or the improvement ratio.
+MISSING_PARAMETER_PENALTY = math.inf
+# Relative energy error uses this floor in the denominator (watts) so a goal
+# energy near zero cannot produce an unbounded percentage, and the percentage
+# is capped below MISSING_PARAMETER_PENALTY.
+ENERGY_FLOOR_W = 1.0e-3
+ENERGY_REL_ERROR_CAP_PCT = 1.0e6
 
 
 @dataclass(frozen=True)
@@ -81,10 +87,13 @@ class ParamErrors:
 
 
 def _as_scalar(value: Any) -> Optional[float]:
-    """Finite real number (rejects bool, strings, NaN and infinity)."""
+    """Finite real number (rejects bool, strings, NaN, inf, overflowing ints)."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    number = float(value)
+    try:
+        number = float(value)
+    except OverflowError:
+        return None
     return number if math.isfinite(number) else None
 
 
@@ -101,7 +110,8 @@ def _as_vector(value: Any, length: int) -> Optional[List[float]]:
 
 
 def _euclidean(a: List[float], b: List[float]) -> float:
-    return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))
+    # hypot avoids intermediate overflow for very large (finite) coordinates.
+    return math.hypot(*(x - y for x, y in zip(a, b)))
 
 
 def _euler_deg_to_matrix(euler_deg: List[float]) -> List[List[float]]:
@@ -178,9 +188,12 @@ def param_errors(goal_state: Dict[str, Any], final_state: Dict[str, Any]) -> Par
             if final_energy is None:
                 penalize(light_energy, name, "lights", "energy")
             else:
-                light_energy[name] = (
-                    abs(final_energy - goal_energy) / max(abs(goal_energy), EPS) * 100.0
+                relative_pct = (
+                    abs(final_energy - goal_energy)
+                    / max(abs(goal_energy), ENERGY_FLOOR_W)
+                    * 100.0
                 )
+                light_energy[name] = min(relative_pct, ENERGY_REL_ERROR_CAP_PCT)
         goal_color = _as_vector(goal_light.get("color"), 3)
         if goal_color is not None:
             final_color = _as_vector(final_light.get("color"), 3)
@@ -228,6 +241,8 @@ def param_errors(goal_state: Dict[str, Any], final_state: Dict[str, Any]) -> Par
 
 def improvement_ratio(start_error: float, final_error: float) -> float:
     """B3: error(final) / error(start). Strictly below 1.0 counts as success."""
+    if math.isinf(start_error):
+        return 1.0 if math.isinf(final_error) else 0.0
     if start_error <= 0.0:
         return 1.0 if final_error <= 0.0 else float("inf")
     return float(final_error) / float(start_error)
@@ -240,7 +255,7 @@ def improvement_ratio(start_error: float, final_error: float) -> float:
 def _literal(node: ast.AST) -> Optional[Any]:
     try:
         return ast.literal_eval(node)
-    except (ValueError, SyntaxError, TypeError):
+    except (ValueError, SyntaxError, TypeError, OverflowError):
         return None
 
 
@@ -335,13 +350,14 @@ def parse_goal_script(source: str) -> Dict[str, Any]:
             continue
 
         literal = _literal(value)
+        scalar = _as_scalar(literal)
         if kind == "keyblock":
-            if attributes == ["value"] and isinstance(literal, (int, float)) and not isinstance(literal, bool):
-                shape_keys[owner] = float(literal)
+            if attributes == ["value"] and scalar is not None:
+                shape_keys[owner] = scalar
             continue
         if kind == "alias" and owner in keyblock_aliases:
-            if attributes == ["value"] and isinstance(literal, (int, float)) and not isinstance(literal, bool):
-                shape_keys[keyblock_aliases[owner]] = float(literal)
+            if attributes == ["value"] and scalar is not None:
+                shape_keys[keyblock_aliases[owner]] = scalar
             continue
 
         if kind == "object":
@@ -369,8 +385,8 @@ def parse_goal_script(source: str) -> Dict[str, Any]:
             if vector is not None:
                 entry["scale"] = vector
         elif attributes == ["data", "energy"]:
-            if isinstance(literal, (int, float)) and not isinstance(literal, bool):
-                entry["energy"] = float(literal)
+            if scalar is not None:
+                entry["energy"] = scalar
         elif attributes == ["data", "color"]:
             vector = _as_vector(literal, 3)
             if vector is not None:
@@ -379,6 +395,8 @@ def parse_goal_script(source: str) -> Dict[str, Any]:
     objects: Dict[str, Dict[str, Any]] = {}
     lights: Dict[str, Dict[str, Any]] = {}
     for name, entry in props.items():
+        if not entry:
+            continue
         if "energy" in entry or "color" in entry:
             lights[name] = entry
         else:

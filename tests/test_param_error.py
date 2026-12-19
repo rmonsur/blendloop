@@ -20,6 +20,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from bench.param_error import (  # noqa: E402
+    ENERGY_REL_ERROR_CAP_PCT,
     MISSING_PARAMETER_PENALTY,
     ParamErrors,
     improvement_ratio,
@@ -188,8 +189,71 @@ def test_missing_shape_key_in_final_is_penalized():
     goal = state(shape_keys={"Smile": 0.5})
     final = state()
     errors = param_errors(goal, final)
-    assert errors.shape_key_abs["Smile"] == pytest.approx(MISSING_PARAMETER_PENALTY)
+    assert errors.shape_key_abs["Smile"] == MISSING_PARAMETER_PENALTY
     assert errors.missing == ("shape_keys:Smile",)
+
+
+def test_missing_penalty_is_strictly_worst_case_with_near_zero_goal_energy():
+    goal = state(lights={"L": {"energy": 1e-12}})
+    wrong = state(lights={"L": {"energy": 1.0}})
+    missing = state()
+    wrong_errors = param_errors(goal, wrong)
+    missing_errors = param_errors(goal, missing)
+    assert math.isfinite(wrong_errors.light_energy_rel_pct["L"])
+    assert wrong_errors.light_energy_rel_pct["L"] < MISSING_PARAMETER_PENALTY
+    assert missing_errors.light_energy_rel_pct["L"] == MISSING_PARAMETER_PENALTY
+    assert math.isinf(missing_errors.total)
+    assert wrong_errors.total < missing_errors.total
+    assert improvement_ratio(1.0, missing_errors.total) == float("inf")
+    assert improvement_ratio(1.0e6, wrong_errors.total) < 1.0
+
+
+def test_energy_relative_error_is_capped_below_missing_penalty():
+    goal = state(lights={"L": {"energy": 1e-3}})
+    final = state(lights={"L": {"energy": 1e5}})
+    errors = param_errors(goal, final)
+    assert errors.light_energy_rel_pct["L"] == pytest.approx(ENERGY_REL_ERROR_CAP_PCT)
+    assert errors.light_energy_rel_pct["L"] < MISSING_PARAMETER_PENALTY
+
+
+def test_huge_int_values_are_rejected_without_overflow():
+    huge = 10 ** 400
+    goal = state(
+        objects={"A": {"location": [0.0, 0.0, 0.0]}},
+        lights={"L": {"energy": 1.0}},
+        shape_keys={"K": 0.5},
+    )
+    final = {
+        "objects": {"A": {"location": [huge, 0.0, 0.0]}},
+        "lights": {"L": {"energy": huge}},
+        "shape_keys": {"K": huge},
+    }
+    errors = param_errors(goal, final)
+    assert errors.placement_position_m["A"] == MISSING_PARAMETER_PENALTY
+    assert errors.light_energy_rel_pct["L"] == MISSING_PARAMETER_PENALTY
+    assert errors.shape_key_abs["K"] == MISSING_PARAMETER_PENALTY
+    assert errors.is_valid is False
+
+
+def test_parse_goal_script_ignores_huge_int_literal_without_overflow():
+    source = "import bpy\nchair = bpy.data.objects['Chair']\nchair.location = ({}, 0, 0)\n".format(10 ** 400)
+    parsed = parse_goal_script(source)
+    assert parsed["objects"] == {}
+
+
+def test_euclidean_distance_handles_large_coordinates_without_overflow():
+    goal = state(objects={"A": {"location": [0.0, 0.0, 0.0]}})
+    final = state(objects={"A": {"location": [1e200, 1e200, 0.0]}})
+    errors = param_errors(goal, final)
+    assert math.isfinite(errors.placement_position_m["A"])
+    assert errors.placement_position_m["A"] == pytest.approx(math.hypot(1e200, 1e200))
+
+
+def test_improvement_ratio_with_infinite_errors():
+    inf = float("inf")
+    assert improvement_ratio(inf, inf) == pytest.approx(1.0)
+    assert improvement_ratio(inf, 1.0) == pytest.approx(0.0)
+    assert improvement_ratio(1.0, inf) == inf
 
 
 def test_total_is_sum_of_all_parameter_errors():
