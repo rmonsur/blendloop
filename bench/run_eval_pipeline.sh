@@ -115,18 +115,15 @@ if wants s1; then
   while IFS= read -r blender_id; do
     case "$blender_id" in ''|'#'*) continue;; esac
     run_dir="$CLONE_DIR/info_saved/s1/$blender_id"
-    if ls "$run_dir"/intermediate_metadata_*.json >/dev/null 2>&1; then
-      if "$VENV_BIN/python" - "$run_dir" <<'PY'
-import glob, json, sys
-files = glob.glob(sys.argv[1] + "/intermediate_metadata_*.json")
-try:
-    data = json.load(open(files[-1]))
-except Exception:
-    sys.exit(1)
-ok = any(v.get("proposal_edits_paths") for t in data.values() if isinstance(t, dict) for v in t.values())
-sys.exit(0 if ok else 1)
-PY
-      then log "S1 skip $blender_id (already has proposals)"; continue; fi
+    # Resume: skip instances that already produced proposals, or that were
+    # classified as a normal zero-proposal miss (marker file).
+    if [ -f "$run_dir/zero_proposal.marker" ]; then
+      log "S1 skip $blender_id (recorded zero-proposal miss)"
+      continue
+    fi
+    if [ -f "$run_dir/outcome" ] && [ "$(cat "$run_dir/outcome")" = "ok" ]; then
+      log "S1 skip $blender_id (already has proposals)"
+      continue
     fi
     mkdir -p "$run_dir"
     log "S1 instance $blender_id"
@@ -140,20 +137,22 @@ PY
       log "S1 instance $blender_id failed (exit $code); stopping"
       exit "$code"
     fi
-    if ! ls "$run_dir"/intermediate_metadata_*.json >/dev/null 2>&1 || ! "$VENV_BIN/python" - "$run_dir" <<'PY'
-import glob, json, sys
-files = glob.glob(sys.argv[1] + "/intermediate_metadata_*.json")
-try:
-    data = json.load(open(files[-1]))
-except Exception:
-    sys.exit(1)
-ok = any(v.get("proposal_edits_paths") for t in data.values() if isinstance(t, dict) for v in t.values())
-sys.exit(0 if ok else 1)
-PY
-    then
-      log "S1 instance $blender_id produced no proposals (rate limit/pause?); stopping"
-      exit 3
-    fi
+    outcome="$(cd "$REPO_ROOT" && "$VENV_BIN/python" -m bench.s1_outcome "$run_dir" "$LOG_DIR/s1_$blender_id.log" 2>/dev/null || echo unknown)"
+    echo "$outcome" > "$run_dir/outcome"
+    case "$outcome" in
+      ok)
+        log "S1 instance $blender_id ok"
+        ;;
+      zero_proposal)
+        # Legitimate S1 miss: no edits means the start scene is scored.
+        touch "$run_dir/zero_proposal.marker"
+        log "S1 instance $blender_id zero proposals (recorded as miss; continuing)"
+        ;;
+      *)
+        log "S1 instance $blender_id rate limited/paused (outcome=$outcome); stopping"
+        exit 3
+        ;;
+    esac
   done < "$INSTANCES_FILE"
   log "S1 official done"
 fi

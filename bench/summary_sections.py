@@ -35,32 +35,43 @@ def build_hypotheses(systems: Dict[str, Dict[str, Any]], n_instances: int) -> Di
     s1 = metric("S1", "B2_median_improvement_ratio")
     s2a = metric("S2a", "B2_median_improvement_ratio")
     paired = s1 is not None and s2a is not None and n_instances >= MIN_PAIRED_INSTANCES
-    h1 = _verdict(
-        paired and s2a < s1, paired,
-        "S2a %s vs S1 %s median improvement ratio." % (s2a, s1),
-    )
+    if s1 is None and s2a is None:
+        h1_detail = "S1 and S2a have no scored instances yet; H1 inconclusive."
+    elif s1 is None:
+        h1_detail = "S1 (official AI verifier) has no scored instances yet; H1 inconclusive (S2a median ratio %s)." % (s2a,)
+    elif s2a is None:
+        h1_detail = "S2a has no scored instances; H1 inconclusive (S1 median ratio %s)." % (s1,)
+    elif n_instances < MIN_PAIRED_INSTANCES:
+        h1_detail = "Only %d paired instances (< %d); H1 inconclusive (S2a %s vs S1 %s)." % (
+            n_instances, MIN_PAIRED_INSTANCES, s2a, s1)
+    else:
+        h1_detail = "S2a %s vs S1 %s median improvement ratio over %d instances." % (s2a, s1, n_instances)
+    h1 = _verdict(paired and s2a < s1, paired, h1_detail)
     s3_err, s4_err = metric("S3", "B5_final_param_error"), metric("S4", "B5_final_param_error")
     s3_rounds, s4_rounds = metric("S3", "B5_rounds"), metric("S4", "B5_rounds")
     race_ok = None not in (s3_err, s4_err, s3_rounds, s4_rounds)
-    h2 = _verdict(
-        race_ok and s4_err < s3_err and s4_rounds >= s3_rounds, race_ok,
+    h2_detail = (
         "S4 %s rounds / %s error vs S3 %s rounds / %s error." % (
-            s4_rounds, s4_err, s3_rounds, s3_err),
+            s4_rounds, s4_err, s3_rounds, s3_err)
+        if race_ok else "S3/S4 speed race not run yet; H2 inconclusive."
     )
+    h2 = _verdict(race_ok and s4_err < s3_err and s4_rounds >= s3_rounds, race_ok, h2_detail)
     s2a_err = metric("S2a", "B2_median_final_param_error")
     s2b_err = metric("S2b", "B2_median_final_param_error")
     polish_ok = s2a_err is not None and s2b_err is not None
-    h3 = _verdict(
-        polish_ok and s2b_err < s2a_err, polish_ok,
-        "S2b %s vs S2a %s median final B2 error." % (s2b_err, s2a_err),
+    h3_detail = (
+        "S2b %s vs S2a %s median final B2 parameter error." % (s2b_err, s2a_err)
+        if polish_ok else "S2a/S2b final B2 errors unavailable; H3 inconclusive."
     )
+    h3 = _verdict(polish_ok and s2b_err < s2a_err, polish_ok, h3_detail)
     rate = metric("S2b", "B3_success_rate")
     rate_ok = rate is not None
-    h4 = _verdict(
-        rate_ok and rate >= H4_SUCCESS_THRESHOLD, rate_ok,
+    h4_detail = (
         "S2b improved on %.1f%% of instances (threshold %.0f%%)." % (
-            100.0 * (rate or 0.0), 100.0 * H4_SUCCESS_THRESHOLD),
+            100.0 * (rate or 0.0), 100.0 * H4_SUCCESS_THRESHOLD)
+        if rate_ok else "S2b not evaluated yet; H4 inconclusive."
     )
+    h4 = _verdict(rate_ok and rate >= H4_SUCCESS_THRESHOLD, rate_ok, h4_detail)
     out = {"H1": h1, "H2": h2, "H3": h3, "H4": h4}
     for key, value in out.items():
         value["statement"] = HYPOTHESIS_STATEMENTS[key]

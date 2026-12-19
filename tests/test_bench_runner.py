@@ -530,3 +530,35 @@ def test_plugin_rough_guess_retries_truncated_reasoning_reply(monkeypatch):
     parsed, response, meta, _payload = model.rough_guess(Question(["q"]), max_tokens=100)
     assert calls["n"] == 3
     assert str(parsed) == "final answer"
+
+
+# ---------------------------------------------------------------------------
+# S1 outcome classification + hypothesis wording
+# ---------------------------------------------------------------------------
+
+from bench.s1_outcome import classify_s1_run  # noqa: E402
+
+
+def test_classify_s1_run_ok_zero_proposal_and_rate_limited():
+    with_proposals = {"placement": {"placement1": {"proposal_edits_paths": ["/x/0_abc.py"]}}}
+    no_proposals = {"placement": {"placement1": {"proposal_edits_paths": []}}}
+    assert classify_s1_run("anything", with_proposals) == "ok"
+    assert classify_s1_run("anything even with HTTP 429 earlier", with_proposals) == "ok"
+    assert classify_s1_run("No change suggested: retrying (1)...", no_proposals) == "zero_proposal"
+    assert classify_s1_run("HTTP 429: too many requests", no_proposals) == "rate_limited"
+    assert classify_s1_run("blendloop.fireworks_client.RateLimitError: HTTP 429", no_proposals) == "rate_limited"
+    zero_tokens = "Fireworks served model=x usage={'completion_tokens': 0, 'prompt_tokens': 0}"
+    assert classify_s1_run(zero_tokens, no_proposals) == "rate_limited"
+    normal = "Fireworks served model=x usage={'completion_tokens': 3000, 'prompt_tokens': 3082}"
+    assert classify_s1_run(normal, no_proposals) == "zero_proposal"
+
+
+def test_build_summary_hypothesis_details_when_inputs_missing():
+    summary = build_summary([_summary_record()])
+    assert summary["hypotheses"]["H1"]["verdict"] == "inconclusive"
+    assert "S1" in summary["hypotheses"]["H1"]["detail"]
+    assert "None" not in summary["hypotheses"]["H1"]["detail"]
+    assert summary["hypotheses"]["H2"]["verdict"] == "inconclusive"
+    assert "not run" in summary["hypotheses"]["H2"]["detail"]
+    assert summary["hypotheses"]["H4"]["verdict"] == "pass"
+    assert "100.0%" in summary["hypotheses"]["H4"]["detail"]
