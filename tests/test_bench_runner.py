@@ -275,3 +275,17 @@ def test_configure_ssl_trust_respects_existing_configuration(monkeypatch):
     monkeypatch.setenv("SSL_CERT_FILE", "/custom/ca.pem")
     monkeypatch.setattr(runner_support, "SYSTEM_CA_BUNDLES", ())
     assert configure_ssl_trust() == "/custom/ca.pem"
+
+
+def test_plan_instance_write_skips_system_already_in_per_system(tmp_path):
+    # main() skips before calling plan_instance_write when per_system has the system;
+    # verify merge is idempotent for an already-present ablation row.
+    results_dir = tmp_path / "results"
+    path = results_dir / "instances" / "placement_0011.json"
+    path.parent.mkdir(parents=True)
+    existing = _record("S2b", ratio=0.3)
+    existing["per_system"] = {"S2a": {"improvement_ratio": 0.5, "success": True, "est_usd_total": 0.02}}
+    path.write_text(json.dumps(existing))
+    action, payload = run_loop.plan_instance_write(results_dir, _record("S2a", ratio=0.5), "S2a", force=False)
+    assert action == "merge"
+    assert payload["per_system"]["S2a"]["improvement_ratio"] == pytest.approx(0.5)

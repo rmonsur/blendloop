@@ -260,7 +260,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 existing = json.loads(existing_path.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 existing = {}
-            if existing.get("system") == args.system:
+            already_done = existing.get("system") == args.system or args.system in (
+                existing.get("per_system") or {}
+            )
+            if already_done:
                 print("[bench] skip existing %s (%s)" % (site_id, args.system))
                 last_finished = site_id
                 continue
