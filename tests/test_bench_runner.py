@@ -475,3 +475,58 @@ def test_recompute_falls_back_to_persisted_start_state_only_when_start_py_absent
     assert updated is not None
     assert updated["improvement_ratio"] == pytest.approx((0.025 + 8.5) / 100.0)
     assert "start_state_sha256" not in updated
+
+
+# ---------------------------------------------------------------------------
+# Fireworks TaskSolver plug-in (loaded from bench/fireworks_plugin.py)
+# ---------------------------------------------------------------------------
+
+def _load_plugin_module():
+    import types as _types
+
+    source = (REPO_ROOT / "bench" / "fireworks_plugin.py").read_text(encoding="utf-8")
+    source = source.replace("from .common import", "from tasksolver.common import")
+    source = source.replace("from .exceptions import", "from tasksolver.exceptions import")
+    module = _types.ModuleType("bench_fireworks_plugin_test")
+    sys.modules["bench_fireworks_plugin_test"] = module
+    exec(compile(source, "bench/fireworks_plugin.py", "exec"), module.__dict__)
+    return module
+
+
+def test_plugin_default_max_tokens_and_reasoning_effort(monkeypatch):
+    plugin = _load_plugin_module()
+    assert plugin.DEFAULT_MAX_TOKENS >= 8000
+    monkeypatch.setenv("BLENDLOOP_REASONING_EFFORT", "low")
+    from tasksolver.common import Question, TaskSpec
+    from tasksolver.answer_types import TextAnswer
+
+    task = TaskSpec(name="t", description="d", answer_type=TextAnswer,
+                    followup_func=None, completed_func=None)
+    model = plugin.FireworksModel("k", task, model="fireworks-auto")
+    payload = model.prepare_payload(Question(["hi"]), max_tokens=123)
+    assert payload["reasoning_effort"] == "low"
+    assert payload["max_tokens"] == 123
+
+
+def test_plugin_rough_guess_retries_truncated_reasoning_reply(monkeypatch):
+    plugin = _load_plugin_module()
+    from tasksolver.common import TaskSpec
+    from tasksolver.answer_types import TextAnswer
+
+    task = TaskSpec(name="t", description="d", answer_type=TextAnswer,
+                    followup_func=None, completed_func=None)
+    model = plugin.FireworksModel("k", task, model="fireworks-auto")
+    calls = {"n": 0}
+
+    def fake_complete(body):
+        calls["n"] += 1
+        if calls["n"] <= 2:
+            return {"role": "assistant", "content": ""}, {"finish_reason": "length"}
+        return {"role": "assistant", "content": "final answer"}, {"finish_reason": "stop"}
+
+    model._complete = fake_complete
+    from tasksolver.common import Question
+
+    parsed, response, meta, _payload = model.rough_guess(Question(["q"]), max_tokens=100)
+    assert calls["n"] == 3
+    assert str(parsed) == "final answer"

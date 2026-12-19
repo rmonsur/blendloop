@@ -33,11 +33,12 @@ API_KEY_ENV = "BLENDLOOP_FW_KEY"
 REASONING_EFFORT_ENV = "BLENDLOOP_REASONING_EFFORT"
 MODEL_PREFIX = "fireworks-"
 AUTO_MODEL = "auto"
-DEFAULT_MAX_TOKENS = 3000
+DEFAULT_MAX_TOKENS = 8000
 DEFAULT_TIMEOUT_S = 180
 MAX_RETRIES = 3
 RETRY_BACKOFF_S = 5.0
 RETRYABLE_STATUS = (429, 500, 502, 503, 504)
+LENGTH_RETRIES = 2
 ERROR_BODY_MAX_CHARS = 500
 # data URI magic prefixes -> real mime type (TaskSolver labels PNG bytes as jpeg)
 IMAGE_MAGIC_TO_MIME = (
@@ -235,11 +236,24 @@ class FireworksModel(object):
         """Query the model and parse its answer with the task's parser."""
         payload = self.prepare_payload(question, max_tokens=max_tokens, verbose=verbose)
         reattempt = 0
+        length_retries = 0
         while True:
             messages, metadata = self.ask(payload)
             response = messages[0]
+            meta = metadata[0]
+            content = response.get("content") or ""
+            if not content.strip() or meta.get("finish_reason") == "length":
+                # Reasoning models can spend the whole budget before emitting
+                # content; retry the same request before failing the parse.
+                if length_retries < LENGTH_RETRIES:
+                    length_retries += 1
+                    logger.warning(
+                        "Empty/truncated Fireworks reply (finish={}); retry {}/{}",
+                        meta.get("finish_reason"), length_retries, LENGTH_RETRIES,
+                    )
+                    continue
             try:
-                parsed = self.task.answer_type.parser(response["content"])
+                parsed = self.task.answer_type.parser(content)
             except GPTOutputParseException:
                 reattempt += 1
                 if reattempt > max_tries:
@@ -247,7 +261,7 @@ class FireworksModel(object):
                     raise GPTMaxTriesExceededException
                 logger.warning("Reattempt #{} querying Fireworks", reattempt)
                 continue
-            return parsed, response, metadata[0], payload
+            return parsed, response, meta, payload
 
     def run_once(
         self, question: Question, max_tokens: int = DEFAULT_MAX_TOKENS, **kwargs
