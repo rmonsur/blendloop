@@ -24,6 +24,11 @@ Error definitions (hand-worked in tests/test_param_error.py):
     light position (m)       Euclidean distance between locations
     light rotation (deg)     angle between orientations
     shape-key absolute error |final - goal|
+
+Fail-closed: a goal parameter that is absent or malformed (NaN/inf/bool/wrong
+shape) in the final state gets MISSING_PARAMETER_PENALTY and is listed in
+ParamErrors.missing (is_valid False), so deleting or mangling an object can
+never lower the error or the improvement ratio.
 """
 
 import ast
@@ -34,6 +39,10 @@ from typing import Any, Dict, List, Optional, Tuple
 EPS = 1e-9
 RADIANS_TO_DEGREES = 180.0 / math.pi
 DEGREES_TO_RADIANS = math.pi / 180.0
+# Worst-case error for a goal parameter that is absent or malformed in the
+# final state. Fail-closed: deleting/mangling a goal object can never lower
+# the total error or improvement ratio.
+MISSING_PARAMETER_PENALTY = 1.0e6
 
 
 @dataclass(frozen=True)
@@ -47,6 +56,12 @@ class ParamErrors:
     light_position_m: Dict[str, float] = field(default_factory=dict)
     light_rotation_deg: Dict[str, float] = field(default_factory=dict)
     shape_key_abs: Dict[str, float] = field(default_factory=dict)
+    missing: Tuple[str, ...] = ()
+
+    @property
+    def is_valid(self) -> bool:
+        """True only when every goal parameter was present and well-formed."""
+        return not self.missing
 
     @property
     def total(self) -> float:
@@ -65,15 +80,21 @@ class ParamErrors:
         )
 
 
+def _as_scalar(value: Any) -> Optional[float]:
+    """Finite real number (rejects bool, strings, NaN and infinity)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    number = float(value)
+    return number if math.isfinite(number) else None
+
+
 def _as_vector(value: Any, length: int) -> Optional[List[float]]:
     if not isinstance(value, (list, tuple)) or len(value) != length:
         return None
     result: List[float] = []
     for item in value:
-        if isinstance(item, bool) or not isinstance(item, (int, float)):
-            return None
-        number = float(item)
-        if not math.isfinite(number):
+        number = _as_scalar(item)
+        if number is None:
             return None
         result.append(number)
     return result
@@ -126,49 +147,72 @@ def param_errors(goal_state: Dict[str, Any], final_state: Dict[str, Any]) -> Par
     light_position: Dict[str, float] = {}
     light_rotation: Dict[str, float] = {}
     shape_keys: Dict[str, float] = {}
+    missing: List[str] = []
+
+    def penalize(bucket: Dict[str, float], name: str, key: str, label: str) -> None:
+        bucket[name] = MISSING_PARAMETER_PENALTY
+        missing.append("{}:{}:{}".format(key, name, label))
 
     for name, goal_obj in goal_objects.items():
-        final_obj = final_objects.get(name)
-        if final_obj is None:
-            continue
+        final_obj = final_objects.get(name) or {}
         goal_loc = _as_vector(goal_obj.get("location"), 3)
-        final_loc = _as_vector(final_obj.get("location"), 3)
-        if goal_loc is not None and final_loc is not None:
-            placement_position[name] = _euclidean(goal_loc, final_loc)
+        if goal_loc is not None:
+            final_loc = _as_vector(final_obj.get("location"), 3)
+            if final_loc is None:
+                penalize(placement_position, name, "objects", "location")
+            else:
+                placement_position[name] = _euclidean(goal_loc, final_loc)
         goal_rot = _as_vector(goal_obj.get("rotation_euler_deg"), 3)
         if goal_rot is not None:
-            final_rot = _as_vector(final_obj.get("rotation_euler_deg"), 3) or [0.0, 0.0, 0.0]
-            placement_rotation[name] = _rotation_angle_deg(goal_rot, final_rot)
+            final_rot = _as_vector(final_obj.get("rotation_euler_deg"), 3)
+            if final_rot is None:
+                penalize(placement_rotation, name, "objects", "rotation_euler_deg")
+            else:
+                placement_rotation[name] = _rotation_angle_deg(goal_rot, final_rot)
 
     for name, goal_light in goal_lights.items():
-        final_light = final_lights.get(name)
-        if final_light is None:
-            continue
+        final_light = final_lights.get(name) or {}
+        goal_energy = _as_scalar(goal_light.get("energy"))
+        if goal_energy is not None:
+            final_energy = _as_scalar(final_light.get("energy"))
+            if final_energy is None:
+                penalize(light_energy, name, "lights", "energy")
+            else:
+                light_energy[name] = (
+                    abs(final_energy - goal_energy) / max(abs(goal_energy), EPS) * 100.0
+                )
         goal_color = _as_vector(goal_light.get("color"), 3)
-        final_color = _as_vector(final_light.get("color"), 3)
-        if goal_color is not None and final_color is not None:
-            light_color[name] = _euclidean(goal_color, final_color)
-        goal_energy = goal_light.get("energy")
-        final_energy = final_light.get("energy")
-        if isinstance(goal_energy, (int, float)) and isinstance(final_energy, (int, float)):
-            light_energy[name] = (
-                abs(float(final_energy) - float(goal_energy))
-                / max(abs(float(goal_energy)), EPS)
-                * 100.0
-            )
+        if goal_color is not None:
+            final_color = _as_vector(final_light.get("color"), 3)
+            if final_color is None:
+                penalize(light_color, name, "lights", "color")
+            else:
+                light_color[name] = _euclidean(goal_color, final_color)
         goal_loc = _as_vector(goal_light.get("location"), 3)
-        final_loc = _as_vector(final_light.get("location"), 3)
-        if goal_loc is not None and final_loc is not None:
-            light_position[name] = _euclidean(goal_loc, final_loc)
+        if goal_loc is not None:
+            final_loc = _as_vector(final_light.get("location"), 3)
+            if final_loc is None:
+                penalize(light_position, name, "lights", "location")
+            else:
+                light_position[name] = _euclidean(goal_loc, final_loc)
         goal_rot = _as_vector(goal_light.get("rotation_euler_deg"), 3)
         if goal_rot is not None:
-            final_rot = _as_vector(final_light.get("rotation_euler_deg"), 3) or [0.0, 0.0, 0.0]
-            light_rotation[name] = _rotation_angle_deg(goal_rot, final_rot)
+            final_rot = _as_vector(final_light.get("rotation_euler_deg"), 3)
+            if final_rot is None:
+                penalize(light_rotation, name, "lights", "rotation_euler_deg")
+            else:
+                light_rotation[name] = _rotation_angle_deg(goal_rot, final_rot)
 
     for name, goal_value in goal_keys.items():
-        final_value = final_keys.get(name)
-        if isinstance(goal_value, (int, float)) and isinstance(final_value, (int, float)):
-            shape_keys[name] = abs(float(final_value) - float(goal_value))
+        goal_scalar = _as_scalar(goal_value)
+        if goal_scalar is None:
+            continue
+        final_scalar = _as_scalar(final_keys.get(name))
+        if final_scalar is None:
+            shape_keys[name] = MISSING_PARAMETER_PENALTY
+            missing.append("shape_keys:{}".format(name))
+        else:
+            shape_keys[name] = abs(final_scalar - goal_scalar)
 
     return ParamErrors(
         placement_position_m=placement_position,
@@ -178,6 +222,7 @@ def param_errors(goal_state: Dict[str, Any], final_state: Dict[str, Any]) -> Par
         light_position_m=light_position,
         light_rotation_deg=light_rotation,
         shape_key_abs=shape_keys,
+        missing=tuple(missing),
     )
 
 

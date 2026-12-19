@@ -20,6 +20,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from bench.param_error import (  # noqa: E402
+    MISSING_PARAMETER_PENALTY,
     ParamErrors,
     improvement_ratio,
     param_errors,
@@ -53,6 +54,8 @@ def test_identical_states_have_zero_error():
     assert errors.light_rotation_deg == {"Key": 0.0}
     assert errors.shape_key_abs == {"Smile": 0.0}
     assert errors.total == 0.0
+    assert errors.missing == ()
+    assert errors.is_valid is True
 
 
 def test_placement_position_error_is_euclidean_distance():
@@ -110,17 +113,83 @@ def test_shape_key_absolute_error():
     assert errors.shape_key_abs["Frown"] == pytest.approx(0.2)
 
 
-def test_only_goal_parameters_present_in_final_are_scored():
+def test_missing_goal_parameters_in_final_get_worst_case_penalty():
     goal = state(
         objects={"A": {"location": [0.0, 0.0, 0.0]}, "B": {"location": [1.0, 0.0, 0.0]}},
         lights={"Key": {"energy": 10.0, "color": [1.0, 1.0, 1.0]}},
     )
     final = state(objects={"A": {"location": [1.0, 0.0, 0.0]}})
     errors = param_errors(goal, final)
-    assert set(errors.placement_position_m) == {"A"}
     assert errors.placement_position_m["A"] == pytest.approx(1.0)
-    assert errors.light_energy_rel_pct == {}
-    assert errors.light_color_rgb_distance == {}
+    assert errors.placement_position_m["B"] == pytest.approx(MISSING_PARAMETER_PENALTY)
+    assert errors.light_energy_rel_pct["Key"] == pytest.approx(MISSING_PARAMETER_PENALTY)
+    assert errors.light_color_rgb_distance["Key"] == pytest.approx(MISSING_PARAMETER_PENALTY)
+    assert errors.missing == (
+        "objects:B:location",
+        "lights:Key:energy",
+        "lights:Key:color",
+    )
+    assert errors.is_valid is False
+
+
+def test_deleting_a_goal_object_cannot_lower_total_error_or_ratio():
+    goal = state(
+        objects={
+            "A": {"location": [0.0, 0.0, 0.0]},
+            "B": {"location": [2.0, 0.0, 0.0]},
+        }
+    )
+    start = state(objects={"A": {"location": [1.0, 0.0, 0.0]}, "B": {"location": [2.0, 0.0, 0.0]}})
+    deleted = state(objects={"A": {"location": [1.0, 0.0, 0.0]}})
+    start_errors = param_errors(goal, start)
+    deleted_errors = param_errors(goal, deleted)
+    assert deleted_errors.total > start_errors.total
+    assert improvement_ratio(start_errors.total, deleted_errors.total) > 1.0
+
+
+def test_malformed_final_vectors_and_scalars_get_penalty_not_zero():
+    goal = state(
+        objects={
+            "A": {"location": [0.0, 0.0, 0.0], "rotation_euler_deg": [0.0, 0.0, 90.0]},
+            "B": {"location": [0.0, 0.0, 0.0]},
+        },
+        lights={"L": {"energy": 100.0, "color": [1.0, 1.0, 1.0], "location": [0.0, 0.0, 0.0]}},
+        shape_keys={"Smile": 0.5},
+    )
+    final = {
+        "objects": {
+            "A": {"location": [float("nan"), 0.0, 0.0], "rotation_euler_deg": [True, 0.0, 0.0]},
+            "B": {"location": ["x", 0.0, 0.0]},
+        },
+        "lights": {"L": {"energy": float("inf"), "color": [1.0, 1.0], "location": None}},
+        "shape_keys": {"Smile": True},
+    }
+    errors = param_errors(goal, final)
+    assert errors.placement_position_m["A"] == pytest.approx(MISSING_PARAMETER_PENALTY)
+    assert errors.placement_rotation_deg["A"] == pytest.approx(MISSING_PARAMETER_PENALTY)
+    assert errors.placement_position_m["B"] == pytest.approx(MISSING_PARAMETER_PENALTY)
+    assert errors.light_energy_rel_pct["L"] == pytest.approx(MISSING_PARAMETER_PENALTY)
+    assert errors.light_color_rgb_distance["L"] == pytest.approx(MISSING_PARAMETER_PENALTY)
+    assert errors.light_position_m["L"] == pytest.approx(MISSING_PARAMETER_PENALTY)
+    assert errors.shape_key_abs["Smile"] == pytest.approx(MISSING_PARAMETER_PENALTY)
+    assert errors.is_valid is False
+    assert len(errors.missing) == 7
+
+
+def test_absent_final_rotation_is_penalized_not_zeroed():
+    goal = state(objects={"A": {"location": [0.0, 0.0, 0.0], "rotation_euler_deg": [0.0, 0.0, 90.0]}})
+    final = state(objects={"A": {"location": [0.0, 0.0, 0.0]}})
+    errors = param_errors(goal, final)
+    assert errors.placement_rotation_deg["A"] == pytest.approx(MISSING_PARAMETER_PENALTY)
+    assert "objects:A:rotation_euler_deg" in errors.missing
+
+
+def test_missing_shape_key_in_final_is_penalized():
+    goal = state(shape_keys={"Smile": 0.5})
+    final = state()
+    errors = param_errors(goal, final)
+    assert errors.shape_key_abs["Smile"] == pytest.approx(MISSING_PARAMETER_PENALTY)
+    assert errors.missing == ("shape_keys:Smile",)
 
 
 def test_total_is_sum_of_all_parameter_errors():
