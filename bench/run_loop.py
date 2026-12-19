@@ -35,6 +35,7 @@ from bench.bench_common import (  # noqa: E402
     atomic_write_json,
     blender_index_from_id,
     build_instance_record,
+    merge_system_record,
     instance_id_for,
     normalized_state_from_snapshot,
     param_error_summary,

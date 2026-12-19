@@ -20,7 +20,9 @@ Error definitions (hand-worked in tests/test_param_error.py):
     placement position (m)   Euclidean distance between locations
     placement rotation (deg) angle between orientations R_goal^T R_final
     light color RGB distance Euclidean distance between RGB triples
-    light energy rel %       |final - goal| / max(|goal|, ENERGY_FLOOR_W) * 100
+    light energy rel %       |final - goal| / ENERGY_REFERENCE * 100 where
+                             ENERGY_REFERENCE = max(brightest goal-light
+                             energy, ENERGY_FLOOR_W), shared for start/final
     light position (m)       Euclidean distance between locations
     light rotation (deg)     angle between orientations
     shape-key absolute error |final - goal|
@@ -44,10 +46,12 @@ ROTATION_ZERO_TOL = 1e-9
 # Worst-case error for a goal parameter that is absent or malformed in the
 # final state. Infinite so it is strictly larger than any finite error.
 MISSING_PARAMETER_PENALTY = math.inf
-# Relative energy error uses this floor in the denominator (watts) so a goal
-# energy near zero cannot produce an unbounded percentage, and the percentage
-# is capped below MISSING_PARAMETER_PENALTY.
-ENERGY_FLOOR_W = 1.0e-3
+# Relative energy error is normalized against the brightest goal-light energy
+# (never a per-light value), floored at ENERGY_FLOOR_W so an all-dark goal
+# cannot produce an unbounded percentage. The SAME goal-derived denominator is
+# used for the start and final states so improvement_ratio is fair. The
+# percentage is capped below MISSING_PARAMETER_PENALTY.
+ENERGY_FLOOR_W = 1.0
 ENERGY_REL_ERROR_CAP_PCT = 1.0e6
 
 
@@ -157,6 +161,12 @@ def param_errors(goal_state: Dict[str, Any], final_state: Dict[str, Any]) -> Par
             else:
                 placement_rotation[name] = _rotation_angle_deg(goal_rot, final_rot)
 
+    goal_energies = [
+        abs(as_scalar(light.get("energy")))
+        for light in goal_lights.values()
+        if as_scalar(light.get("energy")) is not None
+    ]
+    energy_reference = max(goal_energies + [ENERGY_FLOOR_W])
     for name, goal_light in goal_lights.items():
         final_light = final_lights.get(name) or {}
         goal_energy = as_scalar(goal_light.get("energy"))
@@ -166,9 +176,7 @@ def param_errors(goal_state: Dict[str, Any], final_state: Dict[str, Any]) -> Par
                 penalize(light_energy, name, "lights", "energy")
             else:
                 relative_pct = (
-                    abs(final_energy - goal_energy)
-                    / max(abs(goal_energy), ENERGY_FLOOR_W)
-                    * 100.0
+                    abs(final_energy - goal_energy) / energy_reference * 100.0
                 )
                 light_energy[name] = min(relative_pct, ENERGY_REL_ERROR_CAP_PCT)
         goal_color = as_vector(goal_light.get("color"), 3)

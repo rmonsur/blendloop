@@ -93,9 +93,41 @@ def test_light_energy_relative_error_percent():
     goal = state(lights={"L": {"energy": 100.0}, "M": {"energy": 200.0}, "Z": {"energy": 0.0}})
     final = state(lights={"L": {"energy": 110.0}, "M": {"energy": 150.0}, "Z": {"energy": 0.0}})
     errors = param_errors(goal, final)
-    assert errors.light_energy_rel_pct["L"] == pytest.approx(10.0)
+    # normalized against the brightest goal light (200 W): 10/200, 50/200, 0
+    assert errors.light_energy_rel_pct["L"] == pytest.approx(5.0)
     assert errors.light_energy_rel_pct["M"] == pytest.approx(25.0)
     assert errors.light_energy_rel_pct["Z"] == pytest.approx(0.0)
+
+
+def test_zero_goal_energy_lights_are_scored_against_brightest_goal_light():
+    # lighting_0011 shape: goal has one 400 W light and zero-energy side lights.
+    goal = state(lights={"top_area": {"energy": 400.0}, "side_1": {"energy": 0.0}, "side_2": {"energy": 0.0}})
+    start = state(lights={"top_area": {"energy": 0.0}, "side_1": {"energy": 0.0}, "side_2": {"energy": 0.0}})
+    near = state(lights={"top_area": {"energy": 400.1}, "side_1": {"energy": 34.0}, "side_2": {"energy": 34.0}})
+    start_errors = param_errors(goal, start)
+    near_errors = param_errors(goal, near)
+    assert start_errors.light_energy_rel_pct["top_area"] == pytest.approx(100.0)
+    assert near_errors.light_energy_rel_pct["top_area"] == pytest.approx(0.025)
+    assert near_errors.light_energy_rel_pct["side_1"] == pytest.approx(8.5)
+    assert near_errors.light_energy_rel_pct["side_2"] == pytest.approx(8.5)
+    # same denominator for start and final -> the near-miss run reads as a clear win
+    assert improvement_ratio(start_errors.total, near_errors.total) == pytest.approx(
+        (0.025 + 17.0) / 100.0
+    )
+    assert improvement_ratio(start_errors.total, near_errors.total) < 1.0
+
+
+def test_energy_denominator_is_shared_start_vs_final_for_fair_ratio():
+    # The denominator comes from the GOAL scene only, so the ratio measures
+    # real improvement rather than denominators shifting between states.
+    goal = state(lights={"A": {"energy": 300.0}, "B": {"energy": 0.0}})
+    start = state(lights={"A": {"energy": 300.0}, "B": {"energy": 30.0}})
+    final = state(lights={"A": {"energy": 300.0}, "B": {"energy": 3.0}})
+    start_errors = param_errors(goal, start)
+    final_errors = param_errors(goal, final)
+    assert start_errors.light_energy_rel_pct["B"] == pytest.approx(10.0)
+    assert final_errors.light_energy_rel_pct["B"] == pytest.approx(1.0)
+    assert improvement_ratio(start_errors.total, final_errors.total) == pytest.approx(0.1)
 
 
 def test_light_position_and_rotation_errors():
@@ -200,12 +232,13 @@ def test_missing_penalty_is_strictly_worst_case_with_near_zero_goal_energy():
     wrong_errors = param_errors(goal, wrong)
     missing_errors = param_errors(goal, missing)
     assert math.isfinite(wrong_errors.light_energy_rel_pct["L"])
+    assert wrong_errors.light_energy_rel_pct["L"] == pytest.approx(100.0)  # 1 W vs 1 W floor
     assert wrong_errors.light_energy_rel_pct["L"] < MISSING_PARAMETER_PENALTY
     assert missing_errors.light_energy_rel_pct["L"] == MISSING_PARAMETER_PENALTY
     assert math.isinf(missing_errors.total)
     assert wrong_errors.total < missing_errors.total
     assert improvement_ratio(1.0, missing_errors.total) == float("inf")
-    assert improvement_ratio(1.0e6, wrong_errors.total) < 1.0
+    assert improvement_ratio(1.0e4, wrong_errors.total) == pytest.approx(0.01)
 
 
 def test_energy_relative_error_is_capped_below_missing_penalty():

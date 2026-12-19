@@ -289,3 +289,27 @@ def test_plan_instance_write_skips_system_already_in_per_system(tmp_path):
     action, payload = run_loop.plan_instance_write(results_dir, _record("S2a", ratio=0.5), "S2a", force=False)
     assert action == "merge"
     assert payload["per_system"]["S2a"]["improvement_ratio"] == pytest.approx(0.5)
+
+
+def test_plan_instance_write_force_merges_when_headline_is_other_system(tmp_path):
+    results_dir = tmp_path / "results"
+    path = results_dir / "instances" / "placement_0011.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(_record("S2b", ratio=0.3)))
+    # --force with a different system must NOT demote the S2b headline:
+    # it refreshes the S2a ablation row instead.
+    action, payload = run_loop.plan_instance_write(results_dir, _record("S2a", ratio=0.5), "S2a", force=True)
+    assert action == "merge"
+    assert payload["system"] == "S2b"
+    assert payload["improvement_ratio"] == pytest.approx(0.3)
+    assert payload["per_system"]["S2a"]["improvement_ratio"] == pytest.approx(0.5)
+    assert payload["per_system"]["S2a"]["best_edits"] == []
+
+
+def test_ablation_row_keeps_best_edits_for_recomputation():
+    record = _record("S2b", ratio=0.3)
+    record["best_edits"] = [{"op": "set_transform", "object": "Chair", "location": [0.1, 0, 0]}]
+    record["param_errors"] = {"final": {"total": 0.3}}
+    merged = run_loop.merge_system_record({"instance_id": "placement_0011", "system": "S2a"}, record)
+    assert merged["per_system"]["S2b"]["best_edits"] == record["best_edits"]
+    assert merged["per_system"]["S2b"]["final_param_error"] == pytest.approx(0.3)

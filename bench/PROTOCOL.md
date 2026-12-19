@@ -177,3 +177,57 @@ verifier (only in official `evaluation.py`).
   evaluated instances. Verdict: `pass` if success rate >= 0.65, else `fail`.
 - **Honesty rule:** every verdict is reported verbatim; misses (worst 5 by
   improvement ratio) are published with tag and root cause.
+
+## Amendment 1 (2026-12-20, post-run, disclosed): energy error denominator
+
+**Context.** The protocol above was frozen before any evaluation. After the
+S2a/S2b runs, review found a metric bug in `bench/param_error.py`: light energy
+error was computed as a percentage of each light's own goal energy, so a light
+whose goal energy is 0 W scored any non-zero final value as millions of percent
+(capped at 1e6). lighting_0011 is the clearest case: goal = one 400 W light and
+five 0 W lights; BlendLoop ended at 400.1 W on the main light with ~34 W
+spill on two side lights — physically close to the goal — yet scored 20,000x
+worse than the all-dark start. 7 of 9 "worse" lighting results were dominated
+by this artifact.
+
+**Change.** Energy error is now `100 * |final - goal| / ENERGY_REFERENCE` where
+`ENERGY_REFERENCE = max(brightest goal-light energy, 1.0 W)`, derived from the
+goal scene only and used identically for the start and final states, so
+`improvement_ratio` measures real change. The cap (1e6 %) and the infinite
+missing-parameter penalty are unchanged. Verified by hand-worked tests
+(`tests/test_param_error.py`). The frozen verifier weights, instance list,
+budgets and hypotheses are unchanged.
+
+**Recomputation.** No re-run: `bench/recompute_results.py` re-derived
+start/final/improvement from the saved `start.py`/`goal.py`/`best_edits`
+(start.py fully covers every goal field in all 30 instances; verified).
+
+**Old vs new — S2b (30 instances), same runs, same edits:**
+
+| Metric | Old (per-light denominator) | New (goal-scene reference) |
+| :--- | :--- | :--- |
+| Success rate (B3) | 10/30 (33.3%) | 13/30 (43.3%) |
+| Median improvement ratio (B2) | 1.000 | 1.000 |
+| Mean improvement ratio | 33310 | 13.1 |
+| Lighting: success | 5/15 (33%) | 8/15 (53%) |
+| Lighting: median ratio | 1.383 | 0.908 |
+| Lighting: mean ratio | 66620 | 25.3 |
+| Placement: success | 5/15 (33%) | 5/15 (33%, unchanged) |
+| Placement: median ratio | 1.000 | 1.000 (unchanged) |
+
+Largest per-instance changes (S2b): lighting_0011 20000.000 -> 0.170
+(fail -> success), lighting_0013 978868 -> 49.75 (fail), lighting_0017
+2.000 -> 0.808 (fail -> success), lighting_0034 1.383 -> 0.908 (fail ->
+success), lighting_0016 1.000 -> 0.656. Placement instances are unchanged
+because their goals contain no zero-energy lights.
+
+**S2a.** The pre-amendment S2a rows (success 11/30, median 1.000, lighting
+6/15 median 1.354, placement 5/15 median 1.000, $0.766) were merged without
+`best_edits`, so they cannot be recomputed; S2a is re-run once under the
+amended metric and only the amended numbers are reported in the headline
+tables. The pre-amendment S2a numbers are retained here for transparency.
+
+**Model-mix disclosure.** Every S2 generator turn (S2a and S2b) was served by
+`deepseek-v4p1-flash-1214-ultrafast` (Nexus `auto` routing), so S2 results
+are effectively Ultra-fast-speed results; the clean standard-vs-ultrafast
+comparison remains S3 vs S4.

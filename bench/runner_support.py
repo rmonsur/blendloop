@@ -103,14 +103,16 @@ def plan_instance_write(
 ) -> Tuple[str, Dict[str, Any]]:
     """Decide how to write an instance record: 'write', 'merge', or 'skip'."""
     path = results_dir / INSTANCES_DIR / ("%s.json" % record["instance_id"])
-    if force or not path.is_file():
+    if not path.is_file():
         return "write", record
     try:
         existing = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return "write", record
     if existing.get("system") == system:
-        return "skip", existing
+        return ("write" if force else "skip"), record
+    # A different system owns the headline: --force refreshes this system's
+    # ablation row instead of demoting the existing headline record.
     merged = merge_system_record(existing, record)
     if system in RACE_SYSTEMS and record.get("race"):
         merged["race"] = build_race_block(
