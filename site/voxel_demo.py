@@ -20,6 +20,14 @@ DEMO_CAVEATS = (
 )
 
 
+def _reject_constant(token):
+    raise ValueError(f"non-finite JSON constant not allowed: {token}")
+
+
+def _load_demo_json(path):
+    return json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_constant)
+
+
 def resolve_demo_dir(demo_dir):
     """Return the demo output directory, or None when unavailable/disabled."""
     if demo_dir is False or demo_dir == "":
@@ -67,7 +75,7 @@ def _build_entry(path, record):
         item = dict(rnd)
         try:
             item["round_idx"] = int(item.get("round_idx", position))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             item["round_idx"] = position
         if item.get("candidate_render"):
             item["candidate_render"] = register(item["candidate_render"])
@@ -105,6 +113,6 @@ def load_demo(demo_dir):
     path = resolve_demo_dir(demo_dir)
     if path is None:
         return None
-    record = json.loads((path / "voxel_diorama.json").read_text(encoding="utf-8"))
+    record = _load_demo_json(path / "voxel_diorama.json")
     entry, assets = _build_entry(path, record)
     return {"entry": entry, "assets": assets}

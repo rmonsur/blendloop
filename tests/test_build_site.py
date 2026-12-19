@@ -401,3 +401,27 @@ def test_round_idx_is_escaped_in_html(tmp_path):
     text = index.read_text(encoding="utf-8")
     assert "<script>alert(1)</script>" not in text
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in text
+
+
+def test_voxel_demo_rejects_nonfinite_json_constant(tmp_path):
+    demo = _copy_demo(tmp_path)
+    path = demo / "voxel_diorama.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    record["rounds"][0]["round_idx"] = float("inf")
+    path.write_text(json.dumps(record), encoding="utf-8")
+    with pytest.raises(ValueError):
+        build(MOCK_RESULTS, tmp_path / "dist", addon_zip=False, demo_dir=demo)
+
+
+def test_voxel_demo_overflow_round_idx_is_normalized(tmp_path):
+    demo = _copy_demo(tmp_path)
+    path = demo / "voxel_diorama.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    record["rounds"][0]["round_idx"] = "PLACEHOLDER_IDX"
+    text = json.dumps(record).replace('"PLACEHOLDER_IDX"', "1e400")
+    path.write_text(text, encoding="utf-8")
+    out = tmp_path / "dist"
+    index = build(MOCK_RESULTS, out, addon_zip=False, demo_dir=demo)
+    html_text = index.read_text(encoding="utf-8")
+    assert "Voxel Diorama" in html_text
+    assert ">R0<" in html_text
