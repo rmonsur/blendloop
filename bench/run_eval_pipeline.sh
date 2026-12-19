@@ -124,6 +124,20 @@ PY
       log "S1 instance $blender_id failed (exit $code); stopping"
       exit "$code"
     fi
+    if ! ls "$run_dir"/intermediate_metadata_*.json >/dev/null 2>&1 || ! "$VENV_BIN/python" - "$run_dir" <<'PY'
+import glob, json, sys
+files = glob.glob(sys.argv[1] + "/intermediate_metadata_*.json")
+try:
+    data = json.load(open(files[-1]))
+except Exception:
+    sys.exit(1)
+ok = any(v.get("proposal_edits_paths") for t in data.values() if isinstance(t, dict) for v in t.values())
+sys.exit(0 if ok else 1)
+PY
+    then
+      log "S1 instance $blender_id produced no proposals (rate limit/pause?); stopping"
+      exit 3
+    fi
   done < "$INSTANCES_FILE"
   log "S1 official done"
 fi
