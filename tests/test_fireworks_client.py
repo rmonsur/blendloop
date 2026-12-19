@@ -473,3 +473,88 @@ def test_reasoning_effort_kept_on_retry_payload(monkeypatch):
     assert all(call[0].get("reasoning_effort") == "low" for call in transport.calls)
     assert len(candidates) == 4
     assert telemetry["reasoning_effort"] == "low"
+
+
+def test_default_timeout_raised_for_reasoning_budget():
+    assert fireworks_client.DEFAULT_TIMEOUT_S == 180.0
+
+
+def test_transient_timeout_retried_then_success():
+    delays = []
+
+    def sleep_fn(delay):
+        delays.append(delay)
+
+    transport = MockTransport(
+        [
+            fireworks_client.TransportError("network error: The read operation timed out"),
+            fireworks_client.TransportError("network error: connection reset"),
+            recorded_response(),
+        ]
+    )
+    candidates, telemetry = fireworks_client.propose(
+        make_prefix(), [], transport, api_key="k", sleep_fn=sleep_fn
+    )
+    assert len(candidates) == 4
+    assert len(transport.calls) == 3
+    assert telemetry["transport_attempts"] == 3
+    assert delays == [fireworks_client.TRANSPORT_BACKOFF_S[0], fireworks_client.TRANSPORT_BACKOFF_S[1]]
+
+
+def test_rate_limit_not_retried():
+    delays = []
+
+    def sleep_fn(delay):
+        delays.append(delay)
+
+    transport = MockTransport([fireworks_client.RateLimitError("HTTP 429: too many requests")])
+    with pytest.raises(fireworks_client.RateLimitError):
+        fireworks_client.propose(make_prefix(), [], transport, api_key="k", sleep_fn=sleep_fn)
+    assert len(transport.calls) == 1
+    assert delays == []
+
+
+def test_http_5xx_retried_then_success():
+    delays = []
+
+    def sleep_fn(delay):
+        delays.append(delay)
+
+    transport = MockTransport(
+        [
+            fireworks_client.TransportError("HTTP 503: Service Unavailable", status=503),
+            recorded_response(),
+        ]
+    )
+    candidates, telemetry = fireworks_client.propose(
+        make_prefix(), [], transport, api_key="k", sleep_fn=sleep_fn
+    )
+    assert len(candidates) == 4
+    assert telemetry["transport_attempts"] == 2
+    assert delays == [fireworks_client.TRANSPORT_BACKOFF_S[0]]
+
+
+def test_http_4xx_not_retried():
+    transport = MockTransport([fireworks_client.TransportError("HTTP 400: Bad Request", status=400)])
+    with pytest.raises(fireworks_client.TransportError):
+        fireworks_client.propose(make_prefix(), [], transport, api_key="k", sleep_fn=lambda d: None)
+    assert len(transport.calls) == 1
+
+
+def test_transient_timeout_three_times_raises():
+    delays = []
+
+    def sleep_fn(delay):
+        delays.append(delay)
+
+    transport = MockTransport(
+        [
+            fireworks_client.TransportError("network error: The read operation timed out"),
+            fireworks_client.TransportError("network error: The read operation timed out"),
+            fireworks_client.TransportError("network error: The read operation timed out"),
+        ]
+    )
+    with pytest.raises(fireworks_client.TransportError):
+        fireworks_client.propose(make_prefix(), [], transport, api_key="k", sleep_fn=sleep_fn)
+    assert len(transport.calls) == 3
+    assert delays == [fireworks_client.TRANSPORT_BACKOFF_S[0], fireworks_client.TRANSPORT_BACKOFF_S[1]]

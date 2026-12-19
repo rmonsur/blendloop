@@ -38,7 +38,9 @@ from .prompt_builder import correction_message
 ENDPOINT = "https://api.fireworks.ai/inference/v1/chat/completions"
 API_KEY_ENV = "BLENDLOOP_FW_KEY"
 MODEL_AUTO = "auto"
-DEFAULT_TIMEOUT_S = 120.0
+DEFAULT_TIMEOUT_S = 180.0
+TRANSPORT_RETRY_MAX_ATTEMPTS = 3
+TRANSPORT_BACKOFF_S = (2.0, 5.0)
 DEFAULT_TEMPERATURE = 0.6
 MAX_TOKENS = 4096
 ERROR_BODY_LIMIT = 300
@@ -101,6 +103,45 @@ def urllib_transport(
     except ValueError as exc:
         raise TransportError("invalid JSON response: %s" % exc)
 
+def _is_transient_transport_error(exc: TransportError) -> bool:
+    """Network errors / timeouts (status None) and HTTP 5xx are retryable."""
+    status = getattr(exc, "status", None)
+    if status is None:
+        return True
+    return int(status) >= 500
+
+
+def _call_transport(
+    transport: Transport,
+    payload: Dict[str, Any],
+    headers: Dict[str, str],
+    sleep_fn: Optional[Callable[[float], None]] = None,
+    max_attempts: int = TRANSPORT_RETRY_MAX_ATTEMPTS,
+):
+    """Call the transport, retrying transient failures with backoff.
+
+    429 (RateLimitError) and other 4xx errors propagate immediately. Returns
+    (response, latency_ms_of_successful_call, transport_attempts).
+    """
+    attempts = 0
+    while True:
+        attempts += 1
+        started = time.perf_counter()
+        try:
+            response = transport(payload, headers)
+        except RateLimitError:
+            raise
+        except TransportError as exc:
+            if not _is_transient_transport_error(exc) or attempts >= max_attempts:
+                raise
+            delay = TRANSPORT_BACKOFF_S[min(attempts - 1, len(TRANSPORT_BACKOFF_S) - 1)]
+            if sleep_fn is not None:
+                sleep_fn(delay)
+            continue
+        latency_ms = (time.perf_counter() - started) * 1000.0
+        return response, latency_ms, attempts
+
+
 def make_urllib_transport(timeout: float = DEFAULT_TIMEOUT_S) -> Transport:
     def transport(payload: Dict[str, Any], headers: Dict[str, str]) -> Dict[str, Any]:
         return urllib_transport(payload, headers, timeout=timeout)
@@ -151,6 +192,7 @@ def propose(
     response_format: Optional[Dict[str, Any]] = None,
     retry_on_parse_error: bool = True,
     reasoning_effort: Optional[str] = None,
+    sleep_fn: Optional[Callable[[float], None]] = None,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """Call Nexus once (retry once on unparseable JSON) -> (candidates, telemetry).
 
@@ -190,11 +232,13 @@ def propose(
     invalid_count = 0
     final_parse_error: Optional[str] = None
     max_attempts = 2 if retry_on_parse_error else 1
+    transport_attempts_total = 0
     while attempts < max_attempts:
         attempts += 1
-        started = time.perf_counter()
-        response = transport(payload, headers)
-        latency_ms = (time.perf_counter() - started) * 1000.0
+        response, latency_ms, transport_attempts = _call_transport(
+            transport, payload, headers, sleep_fn=sleep_fn
+        )
+        transport_attempts_total += transport_attempts
         attempt = _attempt_telemetry(response, model, latency_ms)
         for key in ("prompt_tokens", "cached_tokens", "completion_tokens", "reasoning_tokens", "est_usd"):
             totals[key] += attempt[key]
@@ -220,5 +264,6 @@ def propose(
     telemetry["attempts"] = attempts
     telemetry["parse_error"] = final_parse_error
     telemetry["reasoning_effort"] = resolved_effort
+    telemetry["transport_attempts"] = transport_attempts_total
     telemetry["prefix_hash"] = system_hash
     return candidates, telemetry
