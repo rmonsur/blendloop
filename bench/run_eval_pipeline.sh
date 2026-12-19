@@ -75,7 +75,7 @@ export MPLBACKEND=Agg
 run_system() {
   local system="$1"
   log "system $system start"
-  "$BLENDER" -b --factory-startup --disable-autoexec --python "$REPO_ROOT/bench/run_loop.py" -- \
+  "$BLENDER" -b --factory-startup --disable-autoexec --python-exit-code 1 --python "$REPO_ROOT/bench/run_loop.py" -- \
     --system "$system" --instances "@$INSTANCES_FILE" \
     --results-dir "$RESULTS_DIR" --bench-data "$CLONE_DIR/bench_data" \
     --budget "$BUDGET" > "$LOG_DIR/$system.log" 2>&1
@@ -133,7 +133,7 @@ fi
 
 if wants heldout; then
   log "B6 held-out start"
-  "$BLENDER" -b --factory-startup --disable-autoexec --python "$REPO_ROOT/bench/heldout_view.py" -- \
+  "$BLENDER" -b --factory-startup --disable-autoexec --python-exit-code 1 --python "$REPO_ROOT/bench/heldout_view.py" -- \
     --results-dir "$RESULTS_DIR" > "$LOG_DIR/heldout.log" 2>&1
   log "B6 held-out exit=$?"
 fi
