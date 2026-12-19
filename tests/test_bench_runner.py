@@ -1,6 +1,7 @@
 """Tests for the pure helpers in bench/run_loop.py (no bpy required)."""
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -204,3 +205,46 @@ def test_build_summary_hypothesis_verdicts():
     assert verdicts["H4"] == "pass"
     assert summary["systems"]["S3"]["metrics"]["B5_rounds"] == pytest.approx(4.0)
     assert summary["systems"]["S4"]["metrics"]["B5_final_param_error"] == pytest.approx(0.2)
+
+
+# ---------------------------------------------------------------------------
+# bench/heldout_view.py pure helpers
+# ---------------------------------------------------------------------------
+
+from bench.heldout_view import (  # noqa: E402
+    novel_camera_location,
+    photometric_mse,
+    silhouette_iou,
+)
+
+
+def test_photometric_mse_and_silhouette_iou():
+    import numpy as np
+
+    a = np.zeros((4, 4, 3))
+    b = np.zeros((4, 4, 3))
+    b[:, :, 0] = 0.5
+    assert photometric_mse(a, b) == pytest.approx(0.25 / 3.0)
+    assert photometric_mse(a, a) == pytest.approx(0.0)
+
+    mask = np.zeros((4, 4), dtype=bool)
+    mask[0:2, 0:2] = True
+    shifted = np.zeros((4, 4), dtype=bool)
+    shifted[1:3, 0:2] = True
+    assert silhouette_iou(mask, mask) == pytest.approx(1.0)
+    assert silhouette_iou(mask, shifted) == pytest.approx(2.0 / 6.0)
+    empty = np.zeros((4, 4), dtype=bool)
+    assert silhouette_iou(empty, empty) == pytest.approx(1.0)
+    assert silhouette_iou(mask, empty) == pytest.approx(0.0)
+
+
+def test_novel_camera_location_rotates_around_target_keeping_distance():
+    target = (0.0, 0.0, 0.0)
+    cam = (2.0, 0.0, 0.0)
+    moved = novel_camera_location(cam, target, azimuth_deg=90.0, elevation_deg=0.0)
+    assert moved == pytest.approx((0.0, 2.0, 0.0))
+    raised = novel_camera_location(cam, target, azimuth_deg=0.0, elevation_deg=30.0)
+    assert raised[0] == pytest.approx(2.0 * math.cos(math.radians(30.0)))
+    assert raised[2] == pytest.approx(2.0 * math.sin(math.radians(30.0)))
+    distance = math.sqrt(sum((a - b) ** 2 for a, b in zip(raised, target)))
+    assert distance == pytest.approx(2.0)
