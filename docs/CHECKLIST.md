@@ -10,6 +10,7 @@ Skill references: `.claude/skills/tdd/SKILL.md`, `.claude/skills/codebase-design
 - **bpy isolation:** no module may import `bpy` at module top level except `panel.py`, `prefs.py`, `__init__.py`, and `worker_daemon.py`. All bpy interaction flows through injectable callables/data passed in at the seam. Pure logic (dsl validation, verifier math, projection math, micro-polish, loop control) is testable in `.venv` (pytest, Python 3.10) with zero Blender.
 - **Files:** max 300 lines per module; split rather than grow. No console.log/print in committed code except `worker_daemon.py` logging and CLI scripts. No emojis. No magic numbers - named constants.
 - **Commits:** conventional format `type(scope): desc` with scope in `addon`, `bench`, `site`, `tests`, `docs`. End message with `Co-Authored-By: Claude Code <noreply@anthropic.com>`. Only `git add` your own directories. On `index.lock` conflict, wait 5s and retry. Never commit: `.claude/`, the spec sheet, `BlenderGym-Open/`, `bench_data/`, `.env*`, renders.
+- **Push after every commit:** run `git push origin main` immediately after each commit (never batch pushes to the end). On transient failure wait 5s and retry; on non-fast-forward run `git pull --rebase origin main` then push. Never force-push.
 - **Secrets:** Fireworks key only in Blender add-on prefs at runtime / env var `BLENDLOOP_FW_KEY` for bench. Never in code or committed files.
 
 ## Agreed Seams (test here, only here)
