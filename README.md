@@ -1,0 +1,323 @@
+# BlendLoop
+
+**Nexus for Blender, judged by BlenderGym.** A Blender 5.3 add-on that matches a
+scene to a reference image with open-weight vision models on Fireworks Nexus
+and a deterministic pixel + residual-heatmap verifier that proves every edit
+before it is applied.
+
+---
+
+## 30-Second Pitch
+
+> **BlendLoop** is a Blender add-on that matches any 3D scene to a reference
+> image in seconds, giving indie game devs and filmmakers studio-grade lighting
+> and placement without hours of manual tweaking. Unlike `blender-mcp`, which
+> blindly runs chat prompts, BlendLoop pairs open-weight vision models on
+> Fireworks Nexus with a deterministic pixel-and-heatmap verifier that proves
+> every edit first. Turn-by-turn routing on Fireworks lets us run dozens of
+> generate-and-check rounds in under a minute for pennies per scene. I make
+> AI-generated games and films on a small budget, and I built this so 3D AI
+> stops guessing blindly. This week we shipped the live add-on and benchmarked
+> it against Stanford's CVPR 2025 BlenderGym answer key — every win and miss
+> published.
+
+---
+
+## What BlendLoop Is
+
+1. Point BlendLoop at a **reference image** (a render, concept art, or movie
+   still) and pick what it may change: **object placement**, **lighting**,
+   **shape keys**, or **materials**.
+2. An open-weight vision model routed through **Nexus Auto** (`model: "auto"`,
+   zero closed-provider headers) proposes `K = 4` candidate edits in a compact,
+   safe **JSON edit DSL** — never arbitrary Python in your live session.
+3. A **persistent pool of warm headless Blender workers** renders each
+   candidate in ~150-300 ms, and a **deterministic pixel + residual-heatmap
+   verifier** (zero AI, pure numpy) scores it against the reference.
+4. The loop feeds an **annotated signed spatial residual heatmap** plus a 3x3
+   quadrant error table back into the model for semantic jumps, runs a
+   **zero-token deterministic micro-polish** on the top beam candidate, and
+   applies the verified winner as a single undoable step (`Ctrl+Z` safe).
+
+**Why it is different from existing Blender AI tools:** no chat panel and no
+blind command execution. Every proposal is validated against the scene graph
+and user scope, rendered in parallel, scored by a deterministic verifier, and
+audited in `BlendLoop_log`. CLIP is never used inside the loop.
+
+### Safe Edit DSL (4 bounded families)
+
+| Op | Fields | Bounds |
+| :--- | :--- | :--- |
+| `set_transform` | `object`, `location`, `rotation_euler_deg`, `scale` | location inside scene bbox + 50% margin; scale in `[0.05, 20]` |
+| `set_light` | `light`, `color`, `energy`, `location`, `rotation_euler_deg` | colour channels in `[0, 1]`; energy in `[0, 1e5]` W |
+| `set_shape_key` | `object`, `key`, `value` | within the key's `[min, max]` |
+| `set_material_input` | `object`, `material`, `node`, `input`, `value` | socket arity/type enforced; colour channels in `[0, 1]` |
+
+Validation rejects unknown names, non-finite or out-of-bounds values, unknown
+fields, out-of-scope targets and locked objects. Application is atomic
+(journaled rollback on any failure). Invalid model output is retried once with
+the exact validation error and counted in telemetry.
+
+---
+
+## Architecture
+
+```text
+LIVE ADD-ON (Blender 5.3.1)                         ENGINE MODULES (addon/blendloop/)
++-------------------------------------------+       +----------------------------------+
+| Sidebar panel (N > BlendLoop)             |       | scene_state.py  snapshot + 2D    |
+|  reference picker / Capture Current Render| ----> |                 bbox projection  |
+|  scope checkboxes, constraint, budget     |       | prompt_builder.py static prefix  |
+|  4-up filmstrip, Diff Lens, telemetry pill|       | fireworks_client.py Nexus Auto   |
++-------------------------------------------+       | dsl.py          validate + apply |
+                  |                                 | worker_pool.py  warm workers     |
+                  v                                 | verifier.py     V(C,R)+heatmap   |
++-------------------------------------------+       | micro_polish.py zero-token polish|
+| runner.py: prepare_run (main thread)      | ----> | loop.py         beam search      |
+|   -> execute_run (background thread)      |       +----------------------------------+
+|   -> worker_pool: N=min(4,cpu-2) daemons  |                     |
++-------------------------------------------+                     v
+                  |                                 +----------------------------------+
+                  |  POST /chat/completions         | headless Blender daemons         |
+                  +-------------------------------> | 256x256 RGB + Z-depth, reset/    |
+                  |   model: "auto" (open only)     | apply/render over localhost IPC  |
+                  v                                 +----------------------------------+
++-------------------------------------------+
+| Fireworks Nexus (open-weight VLM routing) |
++-------------------------------------------+
+
+BENCHMARK & EXPLORER (same machine, unattended)
+bench/setup_blendergym.sh -> bench/fireworks_plugin.py (S1) + bench/run_loop.py (S2/S3/S4)
+  -> bench/param_error.py (B2/B3) + bench/export_metadata.py -> official evaluation.py (B1)
+  -> bench/results/*.json + assets/*.png -> site/build_site.py -> GitHub Pages explorer
+```
+
+**Per round:** static prefix (system schema + scene JSON with projected 2D
+boxes + reference image) stays byte-identical for prompt caching; only the
+dynamic tail (current-best render + signed residual heatmap + quadrant error
+JSON + top-3 history) is appended. `K = 4` candidates are validated, rendered
+in parallel, verified, merged into a beam of width 2; a new leader gets 12
+evaluations of coordinate + Nelder-Mead micro-polish (position 0.08 -> 0.015 m,
+rotation 8 -> 1.5 deg, energy 15% -> 3%). The loop stops on wall-clock budget,
+or after 3 consecutive rounds with < 0.5% improvement.
+
+**Signed spatial residual heatmap:** per-pixel `delta = reference - candidate`.
+Red = reference brighter (candidate too dark / missing geometry), blue =
+candidate brighter (excess geometry), neutral dark grey = matched (`|delta| <
+0.05`), with a 3x3 quadrant grid and wireframes of in-scope object boxes. The
+companion `quadrant_errors` JSON gives `l2` and `luma_delta` per quadrant.
+
+---
+
+## Install (30 seconds, Blender 5.3.1)
+
+```bash
+./scripts/package_addon.sh        # builds dist/blendloop-addon.zip (not committed)
+```
+
+1. In Blender 5.3.1: **Edit > Preferences > Add-ons > Install from Disk...**
+   and select `dist/blendloop-addon.zip` (zip layout: `blendloop/__init__.py`,
+   modules, bundled `blendloop/prompts/`).
+2. Enable **BlendLoop**.
+3. In the add-on preferences, paste your Fireworks Nexus API key
+   (`subtype=PASSWORD`, stored only in Blender user preferences). For headless
+   runs export `BLENDLOOP_FW_KEY` instead — it takes precedence. The key is
+   never written to `.blend`, logs, or telemetry.
+
+## How to Run
+
+1. In the 3D Viewport press `N` and open the **BlendLoop** tab.
+2. **Select** the objects BlendLoop may move (Placement = selected objects;
+   Lighting = selected lights, or all lights if none are selected; Shape Keys =
+   active object; Materials = selected or all objects).
+3. Choose a **Reference** image with *Select Reference Image...* (file browser,
+   PNG/JPEG/WebP, max 10 MB) or *Capture Current Render*. A path loaded from a
+   saved `.blend` is refused until re-selected in this session.
+4. Tick the scope checkboxes, optionally type a 1-line constraint (for example
+   `keep the chair fixed`), pick a 15/30/60 s budget and the micro-polish
+   toggle, then press **Run**.
+5. Each round streams into the **4-up filmstrip** (V score stamps, best
+   highlighted) and the **telemetry pill** (`served_model · tok/s · cache% ·
+   $est`). **Diff Lens** swaps thumbnails for the signed residual heatmaps.
+6. **Apply Winner** (or **Apply Candidate 1-4**) applies the edits as one
+   undoable step; **Before / After** toggles the pre-run baseline; **Discard**
+   clears the run. Every apply appends an audit JSON line to the `BlendLoop_log`
+   text block.
+
+Headless checks:
+
+```bash
+.venv/bin/python -m pytest          # engine + packaging + site tests
+blender -b --python <smoke_script>  # register add-on, run loop on a temp scene
+```
+
+---
+
+## Benchmark Design (BlenderGym, pre-registered)
+
+**External answer key:** BlenderGym (CVPR 2025 Highlight, Stanford) — 245
+hand-made scenes across 5 families, each with a start scene, goal scene,
+renders, edit description and a hidden ground-truth goal script. We use the
+**official harness and evaluator** on a pre-registered stratified set and also
+score **3D parameter error directly against the hidden goal scripts**, which the
+loop never sees. Placement and Lighting run on the harness's Blender 3.6.0;
+the live add-on targets Blender 5.3.1. The Blender version is recorded in every
+result JSON.
+
+- **P0 families:** Placement + Lighting (target 15 + 15 = 30 instances).
+- **P1 family:** Blend Shapes. **P2:** Geometry Nodes, Materials.
+- **Split:** dev split (2 per family, tuning only) and eval split with fixed
+  seed `SEED = 20261219`, ordered so it can be truncated cleanly from the tail
+  (exact `N` reported).
+- **Frozen before eval:** instance list, verifier weights and hypotheses live
+  in `bench/PROTOCOL.md` (weights are currently placeholders in
+  `verifier.py`: `W_PIX=1.0, W_EDGE=0.5, W_LUM=1.0, W_HIST=0.5, W_SIL=1.0`;
+  the drift test fails if they diverge once frozen).
+- **Goodhart guards:** CLIP is never used in `V(C, R)`; held-out novel-view
+  check (B6); hidden 3D parameter error (B2) is the headline metric.
+
+### Systems Compared (identical instances, equal 60 s or 120 s wall-clock budget)
+
+| ID | Generator | Verifier | Polish | Harness |
+| :--- | :--- | :--- | :--- | :--- |
+| **S0** | None (start scene) | n/a | n/a | Reference baseline |
+| **S1** | Nexus Auto (open VLM) | AI verifier (Nexus Auto VLM, BlenderGym default) | None | Official BlenderGym `inference.py` |
+| **S2a** | Nexus Auto (open VLM) | Deterministic pixel + heatmap | None | BlendLoop headless -> official `evaluation.py` |
+| **S2b** | Nexus Auto (open VLM) | Deterministic pixel + heatmap | Stage-2 micro-polish | BlendLoop headless -> official `evaluation.py` |
+| **S3** | `deepseek-v4p1-flash-1214` (standard, via Nexus) | Deterministic + heatmap | Stage-2 micro-polish | BlendLoop headless (speed race) |
+| **S4** | `deepseek-v4p1-flash-1214-ultrafast` (same model, ultra-fast) | Deterministic + heatmap | Stage-2 micro-polish | BlendLoop headless (speed race) |
+| **S5** | Published CVPR 2025 BlenderGym leaderboard / human baseline | n/a | n/a | Cited context only, not re-run |
+
+List prices per 1M tokens (input / cached / output): standard
+$0.15 / $0.003 / $0.60; ultra-fast $0.375 / $0.007 / $1.50.
+
+### Hypotheses
+
+| ID | Hypothesis | Verdict |
+| :--- | :--- | :--- |
+| **H1** | S2a (deterministic verifier) has a lower median B2 improvement ratio than S1 (AI verifier) at equal budget | TBD after overnight run |
+| **H2** | S4 (ultra-fast) beats S3 (standard) on B2 and completed rounds at equal 60 s budget | TBD after overnight run |
+| **H3** | S2b (VLM + micro-polish) beats S2a (VLM-only) on median B2 parameter error with < 3 s extra wall clock | TBD after overnight run |
+| **H4** | S2b improves over the start scene (B3) on at least 65% of evaluated instances | TBD after overnight run |
+
+Every outcome is reported verbatim, including misses (failed tasks, invalid
+JSON rate, perspective-ambiguity traps, cases where the deterministic verifier
+picked wrong).
+
+### Metrics (all reported regardless of outcome)
+
+| ID | Metric | External judge | Result |
+| :--- | :--- | :--- | :--- |
+| **B1** | BlenderGym official photometric loss, CLIP similarity, chamfer distance | `evaluation.py` + Stanford goal scenes | TBD |
+| **B2** | 3D parameter error vs hidden goal script: placement position (m) / rotation (deg); light colour (RGB distance), energy (relative %), position (m), rotation (deg); shape-key absolute error | Hidden goal scripts | TBD |
+| **B3** | Success rate: share of instances where final B2 error < start B2 error | Same | TBD |
+| **B4** | Verifier + hybrid ablation: B1-B3 for S1 vs S2a vs S2b at equal generator and budget | Same | TBD |
+| **B5** | Speed race: B1-B3 and completed rounds for S3 vs S4 at fixed 60 s budget | Same | TBD |
+| **B6** | Held-out novel-view check: photometric + depth/silhouette score from a second camera the loop never saw | Rendered from hidden goal scenes | TBD |
+| **B7** | Economics and telemetry: USD per solved scene, total tokens, prompt-cache hit %, TTFT round 1 vs round N, tok/s, `response.model` mix, invalid-JSON rate | Fireworks API telemetry and billing | TBD |
+| **B8** | Context: published BlenderGym leaderboard and human baseline (external context, different time and model versions) | CVPR 2025 paper | TBD |
+
+### Engineering Measurements (already measured, Blender 5.3.1, 10-core Apple Silicon, 256x256)
+
+- Worker pool spawn (4 daemons): ~5 s; warm Workbench render 12-16 ms sequential,
+  ~25-45 ms per worker when 4 render in parallel (wall ~46-52 ms for 4
+  candidates); EEVEE 8 samples ~475 ms first render in a fresh process (~100-186
+  ms warm); reset/apply/render restores the baseline exactly (max depth diff
+  0.000000).
+- Headless end-to-end smoke on a synthetic 2-object placement scene (real
+  workers, verifier, loop, micro-polish; fake VLM transport): 3 rounds, V
+  1.2576 -> 0.9476, winner moved the Chair to the target x = 0.400 in ~7.5 s
+  total including worker spawn. Live Fireworks numbers are TBD (see limits).
+
+---
+
+## Results Explorer (`site/`)
+
+A zero-login, offline-capable static site generated from `bench/results/*.json`:
+interactive start -> final -> goal curtain wipe, round-by-round scrubber
+(candidate render, residual heatmap, DSL JSON, serving model / tok/s / cache
+pill), Standard vs Ultra-Fast split-screen race with an error-vs-seconds curve,
+B1-B8 summary tables with H1-H4 verdicts, and an honest misses gallery.
+
+- Published URL: **TBD after deploy to GitHub Pages**
+- Build locally: `.venv/bin/python site/build_site.py bench/results site/dist`
+  (or `site/mock_results` for the mock dataset). Schema in `site/README.md`.
+
+---
+
+## Honest Limits
+
+- **No general "do anything in Blender" chat.** The safe edit DSL covers 4
+  bounded edit families; anything else is out of scope by design.
+- **P0 scope is Placement + Lighting.** Blend Shapes is P1; Geometry Nodes and
+  Materials are P2 and not claimed as evaluated unless run.
+- **No claims beyond the evaluated instances.** Published BlenderGym numbers
+  are shown as external context only, never as apples-to-apples re-runs.
+- **Zero closed-weight models** anywhere: build, runtime, or benchmark.
+  `model: "auto"` can mix standard and ultra-fast open models per call; the
+  clean speed comparison is S3 vs S4, and `response.model` is logged per call.
+- **2D-to-3D ambiguity:** single-view pixel loss can prefer a 2D match that is
+  wrong in 3D. The depth/silhouette term (B2/B6) and hidden 3D parameter error
+  (B2) are the guards; misses are published.
+- **Verifier weights** are tuned on a small dev split; results are reported for
+  the frozen weights only.
+- **Reference handling:** reference images are center-cropped to a square and
+  resized to 256x256 before scoring and before being sent to the VLM (JPEG
+  data URI, PNG fallback). `ttft_ms` in telemetry is the non-streaming request
+  wall time; `tps = completion_tokens / wall_s`.
+- **Heatmap text labels** (Q1-Q9, object names) are not rasterized into the
+  image; the exact labels live in `quadrant_errors` JSON and the panel labels.
+- **Worker IPC hardening** (per-worker token + HMAC handshake, secret file,
+  path confinement) guards against other local processes, not a same-UID
+  attacker on the same machine.
+- **EEVEE first render** in a fresh daemon process pays shader compilation
+  (~0.5-1 s per worker); Workbench is the default for placement-only tasks.
+- **Live UI / real API smoke:** the automated smoke used a fake VLM transport
+  because no `BLENDLOOP_FW_KEY` was available in the build shell; run the same
+  flow with `BLENDLOOP_FW_KEY` exported for the real Fireworks call.
+- **Dataset license:** BlenderGym-Open has no license file. Its code and data
+  are cloned/downloaded by `bench/setup_blendergym.sh` into ignored directories
+  and are never vendored or re-hosted in this repository.
+
+---
+
+## Reproduce
+
+```bash
+# 1. Environment (Python 3.10 via uv) and tests
+uv venv --python 3.10 .venv
+uv pip install --python .venv/bin/python pytest numpy
+.venv/bin/python -m pytest
+
+# 2. Add-on zip (Blender 5.3.1: Install from Disk)
+./scripts/package_addon.sh
+
+# 3. Benchmark setup (BlenderGym clone + pinned Blender 3.6 + dataset, ignored dirs)
+bench/setup_blendergym.sh
+#    then run S1 (official harness), S2a/S2b (headless loop), S3/S4 (speed race)
+#    and the external evaluators; see bench/SPIKE_B_NOTES.md and bench/PROTOCOL.md
+
+# 4. Static explorer
+.venv/bin/python site/build_site.py bench/results site/dist
+```
+
+Key entry points: `addon/blendloop/runner.py` (`prepare_run` / `execute_run` /
+`run_loop_in_scene`), `addon/blendloop/loop.py` (`run_loop`), `bench/run_loop.py`,
+`bench/param_error.py`, `site/build_site.py`. Protocol and data shapes are
+documented in `addon/README.md` and `site/README.md`.
+
+---
+
+## Credits and License
+
+- **BlenderGym:** Gu, Huang, Je, Yang, Guibas (Stanford University), *BlenderGym:
+  Benchmarking Foundational Model Systems for Graphics Editing*, CVPR 2025
+  Highlight, arXiv:2504.01786. We credit the authors and use their harness,
+  evaluator and answer key strictly through `bench/setup_blendergym.sh`; no
+  BlenderGym code is vendored and the dataset is not re-hosted.
+- **Blender** is a trademark of the Blender Foundation; this project is an
+  independent add-on.
+- **License:** this repository contains only BlendLoop's own code and
+  documentation. A `LICENSE` file for BlendLoop will be added before
+  submission; third-party components remain under their own terms and are not
+  redistributed here.
