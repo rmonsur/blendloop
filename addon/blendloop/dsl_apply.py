@@ -17,7 +17,8 @@ from .dsl_types import (
     OP_SET_TRANSFORM,
     SceneIndex,
     Scope,
-    socket_arity,
+    find_input_socket,
+    material_socket_arities,
     world_corners,
 )
 from .dsl_validate import validate_edit
@@ -49,7 +50,7 @@ def _material_index(obj: Any) -> Dict[str, Dict[str, Dict[str, int]]]:
         node_tree = getattr(material, "node_tree", None)
         if node_tree is not None:
             for node in node_tree.nodes:
-                nodes[node.name] = {inp.name: socket_arity(inp) for inp in node.inputs}
+                nodes[node.name] = material_socket_arities(node.inputs)
         result[material.name] = nodes
     return result
 
@@ -157,7 +158,7 @@ def _apply_one(edit: Dict[str, Any], ctx: Any, journal: List[JournalEntry]) -> N
     elif op == OP_SET_MATERIAL_INPUT:
         material = _find_material(ctx, ctx.objects[edit["object"]], edit["material"])
         node = material.node_tree.nodes[edit["node"]]
-        target = node.inputs[edit["input"]]
+        target = find_input_socket(node.inputs, edit["input"])
         value = edit["value"]
         if isinstance(value, (list, tuple)):
             new_value = tuple(float(v) for v in value)

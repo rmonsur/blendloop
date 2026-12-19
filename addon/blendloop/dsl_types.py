@@ -177,3 +177,26 @@ def world_corners(obj: Any) -> list:
         )
         for p in local
     ]
+
+
+def material_socket_arities(node_inputs):
+    """Map socket name -> component count; the first socket wins on duplicate names.
+
+    Blender nodes (Mix, Math, ...) can have several inputs with the same name
+    (e.g. three 'Value' sockets or float + vector 'Factor'); keying by name
+    alone would let a later socket overwrite the earlier one's arity.
+    """
+    arities = {}
+    for input_socket in node_inputs:
+        name = input_socket.name
+        if name not in arities:
+            arities[name] = socket_arity(input_socket)
+    return arities
+
+
+def find_input_socket(node_inputs, name):
+    """Return the first input socket with this name (matching material_socket_arities)."""
+    for input_socket in node_inputs:
+        if input_socket.name == name:
+            return input_socket
+    raise KeyError(name)

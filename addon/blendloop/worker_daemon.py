@@ -115,8 +115,10 @@ class WorkerDaemon:
                     "engines": list(self.renderer.engines),
                 }
             elif method == "reset":
-                restore_baseline(self.baseline, bpy)
-                result = {"reset": True}
+                failures = restore_baseline(self.baseline, bpy)
+                if failures:
+                    _log("reset skipped %d socket(s): %s" % (len(failures), "; ".join(failures[:3])))
+                result = {"reset": True, "skipped_sockets": len(failures)}
             elif method == "apply":
                 applied = dsl.apply_edits(params.get("edits", []), self.ctx, params.get("scope"))
                 if not applied.ok:

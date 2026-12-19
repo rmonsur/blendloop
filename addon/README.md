@@ -332,3 +332,19 @@ plus the full headless runner/loop smoke on both versions.
 - Measured: 3.6 spawn 2 workers ~1.6 s, warm Workbench ~24-50 ms, EEVEE 8
   samples ~4.5 s first render in a fresh process; 5.3.1 spawn ~3.3 s, warm
   Workbench ~275 ms single / ~30-50 ms parallel, EEVEE ~2 s first render.
+
+
+### Duplicate material socket names (lighting scenes)
+
+Blender material nodes can have several inputs with the same name (e.g. Mix
+`Factor` float + vector, Math with three `Value` sockets). The daemon baseline
+keys material inputs by socket **index** `(object, material, node, index)` so
+capture/restore never overwrite one socket with another; restore wraps each
+assignment in try/except and returns/records skipped sockets (logged, never
+crashes the daemon). The DSL keeps name-based `input` fields for the VLM but
+takes socket arity from the **first** socket with that name
+(`material_socket_arities`) and applies to the same first matching socket
+(`find_input_socket`), consistently across `dsl_apply`, `scene_state` and
+validation. Verified on `bench_data/lighting11` with Blender 3.6.0: reset ->
+apply light edits -> render EEVEE/Workbench -> restore (RGB and depth restored
+exactly, no skipped sockets).

@@ -22,8 +22,13 @@ def _iter_material_sockets(bpy):
             if node_tree is None:
                 continue
             for node in node_tree.nodes:
-                for socket in node.inputs:
-                    yield (obj.name, material.name, node.name, socket.name), socket
+                for index, socket in enumerate(node.inputs):
+                    # Socket names can repeat (Mix/Math nodes); index keeps them distinct.
+                    yield (obj.name, material.name, node.name, index), socket
+
+
+def _format_key(key):
+    return ".".join(str(part) for part in key)
 
 
 def _socket_value(socket):
@@ -53,7 +58,7 @@ def capture_baseline(bpy):
         try:
             material_inputs[key] = _socket_value(socket)
         except (TypeError, ValueError) as exc:
-            skipped_sockets.append("%s: %s" % (".".join(key), exc))
+            skipped_sockets.append("%s: %s" % (_format_key(key), exc))
     return {
         "objects": objects,
         "lights": lights,
@@ -64,6 +69,8 @@ def capture_baseline(bpy):
 
 
 def restore_baseline(baseline, bpy):
+    """Restore baseline state; returns a list of socket restore failures (never raises)."""
+    failures = []
     for obj in bpy.data.objects:
         saved = baseline["objects"].get(obj.name)
         if saved is not None:
@@ -75,6 +82,12 @@ def restore_baseline(baseline, bpy):
             value = baseline["shape_keys"].get((obj.name, block.name))
             if value is not None:
                 block.value = value
+    material_inputs = baseline["material_inputs"]
     for key, socket in _iter_material_sockets(bpy):
-        if key in baseline["material_inputs"]:
-            socket.default_value = baseline["material_inputs"][key]
+        if key not in material_inputs:
+            continue
+        try:
+            socket.default_value = material_inputs[key]
+        except (AttributeError, TypeError, ValueError) as exc:
+            failures.append("%s: %s" % (_format_key(key), exc))
+    return failures

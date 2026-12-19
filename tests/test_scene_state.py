@@ -190,3 +190,16 @@ def test_scene_index_from_snapshot_feeds_dsl_validate():
         dsl.Scope(),
     )
     assert result.ok is True, result.errors
+
+
+def test_snapshot_materials_first_socket_arity_wins_for_duplicate_names():
+    class _DupNode:
+        def __init__(self, name, inputs):
+            self.name = name
+            self.inputs = list(inputs)
+
+    node = _DupNode("Mix.001", [FakeInput("Factor", 0.5), FakeInput("Factor", (0.1, 0.2, 0.3))])
+    material = FakeMaterial("Mat", FakeNodeTree([node]))
+    obj = FakeObject("Obj", data=FakeMeshData(materials=[material]))
+    snapshot = scene_state.extract_scene(FakeScene(objects=[obj], camera=None))
+    assert snapshot.to_dict()["objects"][0]["materials"]["Mat"]["Mix.001"] == {"Factor": 1}

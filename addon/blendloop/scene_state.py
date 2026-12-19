@@ -21,7 +21,7 @@ verifier.quadrant_errors.
 
 from typing import Any, Dict, Optional, Sequence, Tuple
 
-from .dsl_types import SceneIndex, socket_arity, world_corners
+from .dsl_types import SceneIndex, material_socket_arities, world_corners
 from .projection import project_bboxes
 from .scene_types import (
     DEFAULT_BBOX_HALF_EXTENT,
@@ -85,7 +85,7 @@ def _materials(obj: Any) -> Dict[str, Dict[str, Dict[str, int]]]:
         node_tree = getattr(material, "node_tree", None)
         if node_tree is not None:
             for node in node_tree.nodes:
-                nodes[node.name] = {inp.name: socket_arity(inp) for inp in node.inputs}
+                nodes[node.name] = material_socket_arities(node.inputs)
         result[material.name] = nodes
     return result
 

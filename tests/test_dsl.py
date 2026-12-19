@@ -629,3 +629,27 @@ def test_apply_edits_rejects_camera_as_transform_target():
     result = dsl.apply_edits([{"op": "set_transform", "object": "Camera", "location": [0.0, 0.0, 0.0]}], ctx)
     assert result.ok is False
     assert any("unknown_object: Camera" in e for e in result.errors), result.errors
+
+
+def test_duplicate_material_socket_names_use_first_socket_and_arity():
+    ctx = make_ctx()
+    vase = ctx.objects["Vase"]
+    node = vase.data.materials["Glaze"].node_tree.nodes["Principled BSDF"]
+    factor_scalar = FakeInput("Factor", 0.5)
+    factor_vector = FakeInput("Factor", (0.1, 0.2, 0.3))
+    node.inputs.add(factor_scalar)
+    node.inputs.add(factor_vector)
+    ok = dsl.validate(_material_set("Factor", 0.75), make_scene_index(), make_scope())
+    # make_scene_index has no Factor socket, so validation against it rejects;
+    # validate against the ctx-derived index instead (what apply_edits uses)
+    assert ok.ok is False
+    index = dsl.index_from_ctx(ctx)
+    result = dsl.validate(_material_set("Factor", 0.75), index, make_scope())
+    assert result.ok is True, result.errors
+    rejected = dsl.validate(_material_set("Factor", [0.1, 0.2, 0.3]), index, make_scope())
+    assert rejected.ok is False
+    assert any("expects a single number" in e for e in rejected.errors), rejected.errors
+    applied = dsl.apply_edits(_material_set("Factor", 0.75)["edits"], ctx)
+    assert applied.ok is True, applied.errors
+    assert factor_scalar.default_value == pytest.approx(0.75)
+    assert tuple(factor_vector.default_value) == pytest.approx((0.1, 0.2, 0.3))
