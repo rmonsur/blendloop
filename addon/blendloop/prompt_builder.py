@@ -12,13 +12,26 @@ import json
 import os
 from typing import Any, Dict, List, Optional, Tuple
 
-DEFAULT_PROMPTS_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-    "prompts",
-)
 SYSTEM_PROMPT_FILENAME = "generator_system.md"
 EXAMPLES_DIRNAME = "examples"
 MAX_HISTORY_ITEMS = 3
+_PACKAGE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def resolve_prompts_dir(package_dir=None):
+    """Prefer prompts bundled inside the add-on package, else the repo-root prompts/."""
+    pkg = package_dir or _PACKAGE_DIR
+    candidates = [
+        os.path.join(pkg, "prompts"),
+        os.path.join(os.path.dirname(os.path.dirname(pkg)), "prompts"),
+    ]
+    for candidate in candidates:
+        if os.path.isfile(os.path.join(candidate, SYSTEM_PROMPT_FILENAME)):
+            return candidate
+    return candidates[-1]
+
+
+DEFAULT_PROMPTS_DIR = resolve_prompts_dir()
 
 
 def text_part(text: str) -> Dict[str, Any]:
