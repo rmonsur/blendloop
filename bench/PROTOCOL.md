@@ -1,0 +1,170 @@
+# BlendLoop Benchmark Protocol (Pre-Registered)
+
+Frozen: 2026-12-19 (before any S2/S3/S4 evaluation run).
+Spec source: `blendloop_spec_v2.md` section 6 (not committed). Everything below
+is fixed before evaluation; any deviation is reported as such.
+
+## 1. Scope
+
+P0 families (zero Infinigen risk, verified in `bench/SPIKE_B_NOTES.md`):
+**Placement** and **Lighting**. P1 (Blend Shapes) and P2 (Geometry Nodes,
+Materials) are out of scope for the pre-registered eval split (Geometry and
+Materials scripts import `infinigen.core`; see Spike B notes).
+
+## 2. Instance Selection
+
+- **Seed:** `SEED = 20261219`.
+- **Eligibility rule (resource limit, fixed before sampling):** an instance is
+  eligible only if its source `.blend` (`bench_data/blender_files/<task>_<a>_<b>.blend`)
+  is at most 100 MB. Rationale: the 4-worker warm pool and Blender itself must
+  fit in 16 GB RAM on the Apple Silicon machine; `lighting_1_5.blend` and
+  `lighting_21_30.blend` are 1.0 GB (≈8 GB RAM, 2-3 min per 512 spp frame),
+  `placement_21_25` 626 MB, `placement_26_30` 467 MB, `placement_6_10` 195 MB,
+  `lighting_41_50` 153 MB. Excluded by this rule:
+  placement 6-10, 21-30; lighting 1-5, 21-30, 41-50.
+- Eligible pools: placement 35 instances (1-5, 11-20, 31-50), lighting 25
+  instances (6-20, 31-40).
+- **Dev split (2 per family, never reported):** placement 4, placement 46,
+  lighting 7, lighting 31. Used only for prompt debugging and weight sanity
+  checks.
+- **Eval split (30 instances, 15 per family):** stratified random sample from
+  the eligible pools (excluding dev instances) using `random.Random(20261219).sample`,
+  then ordered pairwise (placement, lighting) so truncating from the end keeps
+  family balance. Truncate only from the tail; report the exact `N` run.
+
+| Order | BlenderGym id | Results id | Family |
+| :---: | :--- | :--- | :--- |
+| 1 | placement11 | placement_0011 | placement |
+| 2 | lighting8 | lighting_0008 | lighting |
+| 3 | placement12 | placement_0012 | placement |
+| 4 | lighting11 | lighting_0011 | lighting |
+| 5 | placement17 | placement_0017 | placement |
+| 6 | lighting12 | lighting_0012 | lighting |
+| 7 | placement20 | placement_0020 | placement |
+| 8 | lighting13 | lighting_0013 | lighting |
+| 9 | placement31 | placement_0031 | placement |
+| 10 | lighting16 | lighting_0016 | lighting |
+| 11 | placement33 | placement_0033 | placement |
+| 12 | lighting17 | lighting_0017 | lighting |
+| 13 | placement35 | placement_0035 | placement |
+| 14 | lighting19 | lighting_0019 | lighting |
+| 15 | placement36 | placement_0036 | placement |
+| 16 | lighting32 | lighting_0032 | lighting |
+| 17 | placement37 | placement_0037 | placement |
+| 18 | lighting33 | lighting_0033 | lighting |
+| 19 | placement38 | placement_0038 | placement |
+| 20 | lighting34 | lighting_0034 | lighting |
+| 21 | placement39 | placement_0039 | placement |
+| 22 | lighting35 | lighting_0035 | lighting |
+| 23 | placement42 | placement_0042 | placement |
+| 24 | lighting36 | lighting_0036 | lighting |
+| 25 | placement45 | placement_0045 | placement |
+| 26 | lighting37 | lighting_0037 | lighting |
+| 27 | placement48 | placement_0048 | placement |
+| 28 | lighting39 | lighting_0039 | lighting |
+| 29 | placement49 | placement_0049 | placement |
+| 30 | lighting40 | lighting_0040 | lighting |
+
+The same ordered list is stored in `bench/eval_instances.txt` (one
+BlenderGym id per line) for `bench/run_loop.py --instances @bench/eval_instances.txt`.
+
+## 3. Systems
+
+| ID | Generator | Verifier | Polish | Runner |
+| :--- | :--- | :--- | :--- | :--- |
+| S0 | none (start scene) | n/a | none | baseline renders |
+| S1 | Nexus Auto (open VLM) | AI verifier (BlenderGym default) | none | `bench/run_s1_official.sh` |
+| S2a | Nexus Auto (open VLM) | deterministic pixel + heatmap | off | `bench/run_loop.py --system S2a` |
+| S2b | Nexus Auto (open VLM) | deterministic pixel + heatmap | on | `bench/run_loop.py --system S2b` |
+| S3 | `deepseek-v4p1-flash-1214` | deterministic + heatmap | on | `bench/run_loop.py --system S3` (60 s race) |
+| S4 | `deepseek-v4p1-flash-1214-ultrafast` | deterministic + heatmap | on | `bench/run_loop.py --system S4` (60 s race) |
+| S5 | published CVPR 2025 numbers | n/a | n/a | external context only, never re-run |
+
+- Budgets: **60 s wall clock** per instance for S2a, S2b, S3, S4; stall stop
+  after 3 consecutive rounds with < 0.5% improvement; beam width 2; K = 4
+  candidates per round; micro-polish max 12 evals. S1 uses the official
+  BlenderGym tree (`--tree_dims 3x4`) with `fireworks-auto` as generator and
+  verifier (the default AI-verifier tree search).
+- Loop inputs (identical for S2a/S2b/S3/S4): reference image =
+  `renders/goal/render1.png`; scene = base `.blend` + `start.py` executed; scope
+  = objects assigned `.location` in `start.py` (Placement) or lights assigned
+  `.data.energy`/`.data.color`/`.location` in `start.py` (Lighting); edit text =
+  `TASK_FAMILY_EDIT_TEXT` in `bench/bench_common.py`; worker renders 256x256
+  (Workbench for Placement, EEVEE 8 samples for Lighting); Blender 3.6.0.
+- The add-on never receives `goal.py`, goal state, or goal renders other than
+  the single reference image (enforced by `tests/test_no_goal_leak.py`).
+
+## 4. Verifier Weights (frozen before evaluation)
+
+One weight vector is frozen for both P0 families. Dev-split sanity checks
+(placement 4/46, lighting 7/31) produced no justified family-specific change,
+so Placement and Lighting share the same constants, which are also the constants
+in `addon/blendloop/verifier.py`:
+
+```text
+W_PIX  = 1.0
+W_EDGE = 0.5
+W_LUM  = 1.0
+W_HIST = 0.5
+W_SIL  = 1.0
+```
+
+Per-family table (identical frozen values):
+
+| Family | Weight | Value |
+| :--- | :--- | :--- |
+| placement | W_PIX | 1.0 |
+| placement | W_EDGE | 0.5 |
+| placement | W_LUM | 1.0 |
+| placement | W_HIST | 0.5 |
+| placement | W_SIL | 1.0 |
+| lighting | W_PIX | 1.0 |
+| lighting | W_EDGE | 0.5 |
+| lighting | W_LUM | 1.0 |
+| lighting | W_HIST | 0.5 |
+| lighting | W_SIL | 1.0 |
+
+`tests/test_verifier.py::test_weights_frozen_match_protocol_constants` fails if
+the code constants drift from this document. CLIP is never used inside the
+verifier (only in official `evaluation.py`).
+
+## 5. Metrics
+
+- **B1 (official, `evaluation.py`):** `n_clip = 1 - CLIP ViT-B/32 cosine
+  similarity` and photometric MSE (`pl`) on 512x512 Cycles renders from
+  `bench_data/all_render_script.py`, mean over views; reported per system as
+  mean of per-instance `selected_*` scores (falling back to `best_*`).
+  Chamfer distance is not implemented upstream (`evaluation.py` TODO) -> null.
+- **B2 (3D parameter error, `bench/param_error.py`):** static parse of hidden
+  `goal.py` vs start/final normalized scene states. Placement: position (m),
+  rotation (deg). Lighting: color RGB distance, energy relative %, position (m),
+  rotation (deg). Blend shapes (P1): shape-key absolute error. Missing or
+  malformed final parameters get an infinite penalty and `success = false`.
+- **B3:** `improvement_ratio = error(final) / error(start)`; success iff
+  `< 1.0` and the final state is valid. `B3_success_rate` = share successful.
+- **B6 (held-out novel view):** photometric loss + silhouette IoU from a camera
+  the loop never saw (`bench/heldout_view.py`, P1).
+- **B7 (economics & telemetry):** USD totals from `fireworks_client` pricing
+  (standard $0.15/$0.003/$0.60, ultrafast $0.375/$0.007/$1.50 per 1M tokens),
+  cache hit % = `100 * cached_tokens / prompt_tokens`, invalid JSON rate over
+  rounds, median rounds, served-model mix (`response.model`).
+- **B8:** published BlenderGym leaderboard / human baseline, labeled external
+  context only.
+
+## 6. Pre-Registered Hypotheses
+
+- **H1:** S2a (deterministic verifier, VLM-only) has a lower median B2
+  improvement ratio than S1 (official AI verifier) at equal budget on the same
+  instances. Verdict: `pass` if median(S2a) < median(S1), else `fail`;
+  `inconclusive` if fewer than 10 paired instances.
+- **H2:** S4 (Ultra-fast) beats S3 (standard) on median final B2 parameter
+  error and completed rounds at a fixed 60 s budget. Verdict: `pass` if S4
+  median error < S3 and S4 median rounds >= S3 rounds, else `fail`.
+- **H3:** S2b (VLM + zero-token micro-polish) has a lower median B2 parameter
+  error than S2a (VLM-only) at negligible extra wall-clock time (< 3 s mean
+  polish time). Verdict: `pass` if median(final error S2b) < median(final error
+  S2a), else `fail`.
+- **H4:** S2b improves over the start scene (B3 success) on at least 65% of
+  evaluated instances. Verdict: `pass` if success rate >= 0.65, else `fail`.
+- **Honesty rule:** every verdict is reported verbatim; misses (worst 5 by
+  improvement ratio) are published with tag and root cause.

@@ -1,0 +1,32 @@
+# Pre-registered eval split (bench/PROTOCOL.md), ordered pairwise.
+# SEED = 20261219; truncate only from the tail and report the exact N.
+placement11
+lighting8
+placement12
+lighting11
+placement17
+lighting12
+placement20
+lighting13
+placement31
+lighting16
+placement33
+lighting17
+placement35
+lighting19
+placement36
+lighting32
+placement37
+lighting33
+placement38
+lighting34
+placement39
+lighting35
+placement42
+lighting36
+placement45
+lighting37
+placement48
+lighting39
+placement49
+lighting40
