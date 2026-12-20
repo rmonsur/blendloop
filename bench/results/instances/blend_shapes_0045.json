@@ -1,0 +1,454 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "blend_shapes_0045",
+  "task_family": "blend_shapes",
+  "edit_description": "Adjust the shape keys so the rendered model matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/blend_shapes_0045_start.png",
+    "goal": "assets/blend_shapes_0045_goal.png",
+    "final": "assets/blend_shapes_0045_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 2069.023833144456,
+      "tps": 441.27089566312196,
+      "prompt_tokens": 7660,
+      "cached_tokens": 2526,
+      "cache_hit_pct": 32.976501305483026,
+      "completion_tokens": 913,
+      "est_usd": 0.0033124319999999997,
+      "render_ms": 404.7147915698588,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.533568039514515,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [],
+            "rationale": "initial scene"
+          }
+        ]
+      },
+      "candidate_render": "assets/blend_shapes_0045_r0_candidate.png",
+      "heatmap": "assets/blend_shapes_0045_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 2124.3535839021206,
+      "tps": 533.809441419357,
+      "prompt_tokens": 8361,
+      "cached_tokens": 7474,
+      "cache_hit_pct": 89.39122114579595,
+      "completion_tokens": 1134,
+      "est_usd": 0.0020859430000000003,
+      "render_ms": 136.72783318907022,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.533568039514515,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [],
+            "rationale": "initial scene"
+          }
+        ]
+      },
+      "candidate_render": "assets/blend_shapes_0045_r1_candidate.png",
+      "heatmap": "assets/blend_shapes_0045_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 2122.549833729863,
+      "tps": 494.6880319671371,
+      "prompt_tokens": 9078,
+      "cached_tokens": 8176,
+      "cache_hit_pct": 90.06389072482926,
+      "completion_tokens": 1050,
+      "est_usd": 0.001970482,
+      "render_ms": 130.56133408099413,
+      "polish_ms": 0.03816559910774231,
+      "V_before_polish": 1.521167932947898,
+      "V_after_polish": 1.521167932947898,
+      "invalid_json_count": 0,
+      "v_score": 1.521167932947898,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "key": "Bowl Shortness",
+                "value": -1.0,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Leg Shortness",
+                "value": -1.0,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Bowl Middle Width",
+                "value": -0.5,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              }
+            ],
+            "rationale": "Aggressive full-range elongation and narrowing in case the reference is near the extreme."
+          }
+        ]
+      },
+      "candidate_render": "assets/blend_shapes_0045_r2_candidate.png",
+      "heatmap": "assets/blend_shapes_0045_r2_heatmap.png"
+    },
+    {
+      "round_idx": 3,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3005.9173330664635,
+      "tps": 558.5649284264185,
+      "prompt_tokens": 9893,
+      "cached_tokens": 8892,
+      "cache_hit_pct": 89.88173455978975,
+      "completion_tokens": 1679,
+      "est_usd": 0.002956119,
+      "render_ms": 172.96075029298663,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.521167932947898,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "key": "Bowl Shortness",
+                "value": -1.0,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Leg Shortness",
+                "value": -1.0,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Bowl Middle Width",
+                "value": -0.5,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              }
+            ],
+            "rationale": "Aggressive full-range elongation and narrowing in case the reference is near the extreme."
+          }
+        ]
+      },
+      "candidate_render": "assets/blend_shapes_0045_r3_candidate.png",
+      "heatmap": "assets/blend_shapes_0045_r3_heatmap.png"
+    },
+    {
+      "round_idx": 4,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3372.7850830182433,
+      "tps": 698.236010310077,
+      "prompt_tokens": 10791,
+      "cached_tokens": 9708,
+      "cache_hit_pct": 89.96385877119822,
+      "completion_tokens": 2355,
+      "est_usd": 0.004006581,
+      "render_ms": 183.40045772492886,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.521167932947898,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "key": "Bowl Shortness",
+                "value": -1.0,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Leg Shortness",
+                "value": -1.0,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Bowl Middle Width",
+                "value": -0.5,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              }
+            ],
+            "rationale": "Aggressive full-range elongation and narrowing in case the reference is near the extreme."
+          }
+        ]
+      },
+      "candidate_render": "assets/blend_shapes_0045_r4_candidate.png",
+      "heatmap": "assets/blend_shapes_0045_r4_heatmap.png"
+    },
+    {
+      "round_idx": 5,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3353.397542145103,
+      "tps": 441.04523290546473,
+      "prompt_tokens": 11772,
+      "cached_tokens": 10606,
+      "cache_hit_pct": 90.0951410125722,
+      "completion_tokens": 1479,
+      "est_usd": 0.002729992,
+      "render_ms": 202.67366711050272,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.521167932947898,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "key": "Bowl Shortness",
+                "value": -1.0,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Leg Shortness",
+                "value": -1.0,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Bowl Middle Width",
+                "value": -0.5,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              }
+            ],
+            "rationale": "Aggressive full-range elongation and narrowing in case the reference is near the extreme."
+          }
+        ]
+      },
+      "candidate_render": "assets/blend_shapes_0045_r5_candidate.png",
+      "heatmap": "assets/blend_shapes_0045_r5_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 1.521167932947898,
+    "est_usd_total": 0.017061549,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 6
+    },
+    "rounds_completed": 6
+  },
+  "param_errors": {
+    "start": {
+      "shape_key_abs_error": 7.408000009536743,
+      "total": 7.408000009536743,
+      "missing": []
+    },
+    "final": {
+      "shape_key_abs_error": 4.307999970793724,
+      "total": 4.307999970793724,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 0.581533472630641,
+  "success": true,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {},
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape45",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape45/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape45/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape45/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape45/renders/goal/render1.png",
+    "blender_instance_id": "blendshape45"
+  },
+  "blender_instance_id": "blendshape45",
+  "start_state": {
+    "objects": {
+      "Plane": {
+        "location": [
+          -1.7542330026626587,
+          1.4343434572219849,
+          -0.3433876633644104
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          2.865753173828125,
+          2.865753173828125,
+          2.865753173828125
+        ]
+      },
+      "Wine glass.001": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Wine glass": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "round restaurant table with table-cloth": {
+        "location": [
+          -0.0005342945223674178,
+          0.0001429248513886705,
+          -0.33837026357650757
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.5256614685058594,
+          0.5256614685058594,
+          0.5256614685058594
+        ]
+      }
+    },
+    "lights": {
+      "Light": {
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 1000.0,
+        "location": [
+          4.076245307922363,
+          1.0054539442062378,
+          5.903861999511719
+        ],
+        "rotation_euler_deg": [
+          37.261048582966964,
+          3.163707551613352,
+          106.9363171553602
+        ]
+      },
+      "Light.001": {
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 1000.0,
+        "location": [
+          3.406832695007324,
+          -1.6156123876571655,
+          1.7607922554016113
+        ],
+        "rotation_euler_deg": [
+          37.261048582966964,
+          3.163707551613352,
+          106.9363171553602
+        ]
+      },
+      "Light.002": {
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 1000.0,
+        "location": [
+          2.0828161239624023,
+          3.928676128387451,
+          1.715139389038086
+        ],
+        "rotation_euler_deg": [
+          37.261048582966964,
+          3.163707551613352,
+          106.9363171553602
+        ]
+      }
+    },
+    "shape_keys": {
+      "Basis": 0.0,
+      "Bowl Middle Width": 0.20000000298023224,
+      "Bowl Base Width": 0.8399999737739563,
+      "Bowl Mouth Narrow": 1.0,
+      "Bowl Shortness": 0.6000000238418579,
+      "Leg Shortness": 0.800000011920929,
+      "Base Width": 0.20000000298023224
+    }
+  },
+  "best_edits": [
+    {
+      "key": "Bowl Shortness",
+      "value": -1.0,
+      "object": "Wine glass.001",
+      "op": "set_shape_key"
+    },
+    {
+      "key": "Leg Shortness",
+      "value": -1.0,
+      "object": "Wine glass.001",
+      "op": "set_shape_key"
+    },
+    {
+      "key": "Bowl Middle Width",
+      "value": -0.5,
+      "object": "Wine glass.001",
+      "op": "set_shape_key"
+    }
+  ],
+  "stop_reason": "stall",
+  "start_v": 1.533568039514515
+}

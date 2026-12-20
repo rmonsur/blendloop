@@ -1,0 +1,3327 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "blend_shapes_0027",
+  "task_family": "blend_shapes",
+  "edit_description": "Adjust the shape keys so the rendered model matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/blend_shapes_0027_start.png",
+    "goal": "assets/blend_shapes_0027_goal.png",
+    "final": "assets/blend_shapes_0027_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4592.18129189685,
+      "tps": 626.7174175110171,
+      "prompt_tokens": 120543,
+      "cached_tokens": 0,
+      "cache_hit_pct": 0.0,
+      "completion_tokens": 2878,
+      "est_usd": 0.049520625,
+      "render_ms": 1478.3413326367736,
+      "polish_ms": 0.05512498319149017,
+      "V_before_polish": 1.3781127821069767,
+      "V_after_polish": 1.3781127821069767,
+      "invalid_json_count": 0,
+      "v_score": 1.3781127821069767,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "key": "Blue Pillow Size",
+                "value": 1.0,
+                "object": "ALMOADON .003",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Chair Area",
+                "value": 1.0,
+                "object": "BANCO",
+                "op": "set_shape_key"
+              }
+            ],
+            "rationale": "Enlarge the blue pillow and bench to cover the red residual in the lower quadrants."
+          }
+        ]
+      },
+      "candidate_render": "assets/blend_shapes_0027_r0_candidate.png",
+      "heatmap": "assets/blend_shapes_0027_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4804.9426660873,
+      "tps": 471.8058377678906,
+      "prompt_tokens": 121297,
+      "cached_tokens": 120358,
+      "cache_hit_pct": 99.22586708657263,
+      "completion_tokens": 2267,
+      "est_usd": 0.004595131,
+      "render_ms": 1335.8285422436893,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.3781127821069767,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "key": "Blue Pillow Size",
+                "value": 1.0,
+                "object": "ALMOADON .003",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Chair Area",
+                "value": 1.0,
+                "object": "BANCO",
+                "op": "set_shape_key"
+              }
+            ],
+            "rationale": "Enlarge the blue pillow and bench to cover the red residual in the lower quadrants."
+          }
+        ]
+      },
+      "candidate_render": "assets/blend_shapes_0027_r1_candidate.png",
+      "heatmap": "assets/blend_shapes_0027_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4144.523750059307,
+      "tps": 634.5723076052744,
+      "prompt_tokens": 122118,
+      "cached_tokens": 121112,
+      "cache_hit_pct": 99.17620661982673,
+      "completion_tokens": 2630,
+      "est_usd": 0.005170034,
+      "render_ms": 1349.8131670057774,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.3781127821069767,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "key": "Blue Pillow Size",
+                "value": 1.0,
+                "object": "ALMOADON .003",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Chair Area",
+                "value": 1.0,
+                "object": "BANCO",
+                "op": "set_shape_key"
+              }
+            ],
+            "rationale": "Enlarge the blue pillow and bench to cover the red residual in the lower quadrants."
+          }
+        ]
+      },
+      "candidate_render": "assets/blend_shapes_0027_r2_candidate.png",
+      "heatmap": "assets/blend_shapes_0027_r2_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 1.3781127821069767,
+    "est_usd_total": 0.05928579,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 3
+    },
+    "rounds_completed": 3
+  },
+  "param_errors": {
+    "start": {
+      "shape_key_abs_error": 6.945631064474583,
+      "total": 6.945631064474583,
+      "missing": []
+    },
+    "final": {
+      "shape_key_abs_error": 7.845631040632725,
+      "total": 7.845631040632725,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 1.1295778551730813,
+  "success": false,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {},
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape27",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape27/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape27/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape27/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape27/renders/goal/render1.png",
+    "blender_instance_id": "blendshape27"
+  },
+  "blender_instance_id": "blendshape27",
+  "start_state": {
+    "objects": {
+      "Plane.014": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "PISO": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "BASE.001": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "PARED 2": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "VARILLADO": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "PARED 2.001": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "ESTANTE.002": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "CUADRO.001": {
+        "location": [
+          -0.021595120429992676,
+          -0.12831997871398926,
+          0.2885496914386749
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Cube.001": {
+        "location": [
+          0.0,
+          0.0,
+          2.162576675415039
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "MUEBLE ": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "patas mueble": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.002": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.003": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Cylinder": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Cylinder.001": {
+        "location": [
+          0.004740118980407715,
+          0.09554120898246765,
+          0.0007547140121459961
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "marco ventana": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "vidrio ": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "vidrio": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "CAMILA": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "colchon": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Cube.003": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Cube.004": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "ALMOHADON": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "ALMOHADON.001": {
+        "location": [
+          0.5762599110603333,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "BANCO": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "PATAS": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "MANTA 01.001": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Cylinder.011": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "BezierCurve.001": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "BezierCurve.003": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "MACETA GRANDE": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "maceta chica.001": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "MACETA GRANDE.001": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.011": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Cube.025": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.012": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Cube.026": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.013": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Cube.027": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "ALMOADON .003": {
+        "location": [
+          -0.6839920878410339,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Spiral": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.006": {
+        "location": [
+          0.5762599110603333,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.012": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.011": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.010": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.009": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.008": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.007": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.006": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.005": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.004": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.003": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.002": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.270": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.266": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.264": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.263": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.262": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.259": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.053": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.048": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.047": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.046": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.045": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.044": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.042": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.040": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.039": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.036": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.034": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.033": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.032": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.031": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.027": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "NurbsPath": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Circle.064": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Circle.057": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Circle.054": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Circle.045": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Circle.042": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Circle.033": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Circle.032": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Circle.030": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Circle.023": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Circle.022": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Circle.016": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Circle.012": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.001": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.013": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.014": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.015": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.016": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.017": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.019": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.020": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.021": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.022": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "NurbsPath.001": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "VASO.003": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "VELA.003": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "LUZ.003": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "VASO.002": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "VELA.002": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "LUZ.002": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "VASO.001": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "VELA.001": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "LUZ.001": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "VASO.005": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "VELA.004": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "LUZ.004": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "VASO": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "VELA": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "LUZ": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Tv stand": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Screw": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Detail": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "TV Back": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "TV Back.002": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "TV Back.001": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Tv Back": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Tv": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SONY": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Screw.005": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Screw.004": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Screw.003": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Screw.002": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Screw.001": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "FX": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Display": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Detail.002": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Detail.001": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Base": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Tv stand.001": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Screw.006": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Detail.003": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "TV Back.003": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "TV Back.004": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "TV Back.005": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Tv Back.001": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Tv.002": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SONY.001": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Screw.007": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Screw.008": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Screw.009": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Screw.010": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Screw.011": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "FX.001": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Display.001": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Detail.004": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Detail.005": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Base.001": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Tv stand.002": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Screw.012": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Detail.006": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "TV Back.006": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "TV Back.007": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "TV Back.008": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Tv Back.002": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Tv.003": {
+        "location": [
+          -5.703741073608398,
+          -4.534464359283447,
+          -2.384185791015625e-07
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          1.3660378340025502e-05
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "SONY.002": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Screw.013": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Screw.014": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Screw.015": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Screw.016": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Screw.017": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "FX.002": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Detail.007": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Detail.008": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Base.002": {
+        "location": [
+          0.0,
+          -4.656612873077393e-10,
+          0.4750000238418579
+        ],
+        "rotation_euler_deg": [
+          6.830189170012751e-06,
+          -1.2722220242460723e-14,
+          1.2722220242460723e-14
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ]
+      },
+      "Tv.001": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Led tv": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "50' Tv": {
+        "location": [
+          -1.7564818859100342,
+          -0.2952911853790283,
+          1.0169999599456787
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          90.00000250447816
+        ],
+        "scale": [
+          0.3499999940395355,
+          1.0,
+          0.3199999928474426
+        ]
+      },
+      "50 tv": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Pet House": {
+        "location": [
+          -0.5982261896133423,
+          -1.4090542793273926,
+          0.2333959937095642
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Lock 1": {
+        "location": [
+          -0.01570892333984375,
+          -0.3400000035762787,
+          0.038719892501831055
+        ],
+        "rotation_euler_deg": [
+          -90.00000250447816,
+          -1.2722218725854067e-14,
+          90.00000250447816
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Handball Ball": {
+        "location": [
+          1.4703831672668457,
+          -0.49338722229003906,
+          0.22935721278190613
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.9113202691078186,
+          0.8938559293746948,
+          0.861865222454071
+        ]
+      },
+      "Icosphere": {
+        "location": [
+          0.021560724824666977,
+          -8.70786678319746e-08,
+          0.5116599798202515
+        ],
+        "rotation_euler_deg": [
+          8.205831078175873e-13,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          0.027989227324724197,
+          0.027989227324724197,
+          0.027989231050014496
+        ]
+      },
+      "door_02": {
+        "location": [
+          0.28499966859817505,
+          0.7999998927116394,
+          0.040000200271606445
+        ],
+        "rotation_euler_deg": [
+          90.00000933466734,
+          1.707547088947688e-06,
+          90.00000933466734
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "door_01": {
+        "location": [
+          0.2849998474121094,
+          -0.7999998331069946,
+          0.040000081062316895
+        ],
+        "rotation_euler_deg": [
+          90.00000933466734,
+          1.707547088947688e-06,
+          90.00000933466734
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "closet_Empty": {
+        "location": [
+          1.3700000047683716,
+          1.8399999141693115,
+          0.1899999976158142
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          -90.00000250447816
+        ],
+        "scale": [
+          1.0,
+          0.5900000333786011,
+          1.0
+        ]
+      },
+      "closet_body": {
+        "location": [
+          -0.2849999964237213,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "lights": {
+      "Area": {
+        "color": [
+          1.0,
+          0.8465701341629028,
+          0.6470243334770203
+        ],
+        "energy": 445.63385009765625,
+        "location": [
+          4.250624179840088,
+          0.0,
+          5.6650590896606445
+        ],
+        "rotation_euler_deg": [
+          -8.179583540555273,
+          44.151223889365355,
+          -3.3220439297355298
+        ]
+      },
+      "Point": {
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 1000.0,
+        "location": [
+          3.180163860321045,
+          -1.6848845481872559,
+          3.3684005737304688
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "shape_keys": {
+      "Basis": 0.0,
+      "Platform Size": 1.0,
+      "Painting Size": 0.30000001192092896,
+      "Left Cupboard Door": 1.0,
+      "Right Cupboard Door": 0.0,
+      "Pink Pillow Length": 0.20000000298023224,
+      "Chair Area": 0.5,
+      "Plant Height": 0.800000011920929,
+      "Blue Pillow Size": 0.6000000238418579,
+      "Cushion Area": 1.0,
+      "TV Size": 1.0,
+      "Pet House Size": 0.699999988079071,
+      "Pet House Door": 1.0,
+      "Ball Size": 0.10000000149011612,
+      "Closet Left Door": 0.5,
+      "Closet Right Door": 0.20000000298023224
+    }
+  },
+  "best_edits": [
+    {
+      "key": "Blue Pillow Size",
+      "value": 1.0,
+      "object": "ALMOADON .003",
+      "op": "set_shape_key"
+    },
+    {
+      "key": "Chair Area",
+      "value": 1.0,
+      "object": "BANCO",
+      "op": "set_shape_key"
+    }
+  ],
+  "stop_reason": "stall",
+  "start_v": 1.3791065888587273
+}

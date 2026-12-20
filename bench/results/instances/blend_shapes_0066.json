@@ -1,0 +1,1035 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "blend_shapes_0066",
+  "task_family": "blend_shapes",
+  "edit_description": "Adjust the shape keys so the rendered model matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/blend_shapes_0066_start.png",
+    "goal": "assets/blend_shapes_0066_goal.png",
+    "final": "assets/blend_shapes_0066_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 5203.403625171632,
+      "tps": 575.7769751911526,
+      "prompt_tokens": 41185,
+      "cached_tokens": 0,
+      "cache_hit_pct": 0.0,
+      "completion_tokens": 2996,
+      "est_usd": 0.019938375,
+      "render_ms": 3464.672875124961,
+      "polish_ms": 0.06050011143088341,
+      "V_before_polish": 1.6407518777479688,
+      "V_after_polish": 1.6407518777479688,
+      "invalid_json_count": 0,
+      "v_score": 1.6407518777479688,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "key": "shield size",
+                "value": 0.5,
+                "object": "Bolt",
+                "op": "set_shape_key"
+              }
+            ],
+            "rationale": "Enlarge the shield (reference shield is wider than candidate) to close the silhouette/depth gap on the right."
+          }
+        ]
+      },
+      "candidate_render": "assets/blend_shapes_0066_r0_candidate.png",
+      "heatmap": "assets/blend_shapes_0066_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3823.0711659416556,
+      "tps": 317.02261019812164,
+      "prompt_tokens": 41910,
+      "cached_tokens": 41000,
+      "cache_hit_pct": 97.82868050584587,
+      "completion_tokens": 1212,
+      "est_usd": 0.00244625,
+      "render_ms": 1913.3875421248376,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.6407518777479688,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "key": "shield size",
+                "value": 0.5,
+                "object": "Bolt",
+                "op": "set_shape_key"
+              }
+            ],
+            "rationale": "Enlarge the shield (reference shield is wider than candidate) to close the silhouette/depth gap on the right."
+          }
+        ]
+      },
+      "candidate_render": "assets/blend_shapes_0066_r1_candidate.png",
+      "heatmap": "assets/blend_shapes_0066_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 4834.105666726828,
+      "tps": 251.959738568294,
+      "prompt_tokens": 42673,
+      "cached_tokens": 41724,
+      "cache_hit_pct": 97.77611135847023,
+      "completion_tokens": 1218,
+      "est_usd": 0.0024749430000000003,
+      "render_ms": 1935.846040956676,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.6407518777479688,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "key": "shield size",
+                "value": 0.5,
+                "object": "Bolt",
+                "op": "set_shape_key"
+              }
+            ],
+            "rationale": "Enlarge the shield (reference shield is wider than candidate) to close the silhouette/depth gap on the right."
+          }
+        ]
+      },
+      "candidate_render": "assets/blend_shapes_0066_r2_candidate.png",
+      "heatmap": "assets/blend_shapes_0066_r2_heatmap.png"
+    },
+    {
+      "round_idx": 3,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3239.315625280142,
+      "tps": 396.3800223662853,
+      "prompt_tokens": 43474,
+      "cached_tokens": 42488,
+      "cache_hit_pct": 97.73197773381791,
+      "completion_tokens": 1284,
+      "est_usd": 0.002593166,
+      "render_ms": 2297.666124999523,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.6407518777479688,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "key": "shield size",
+                "value": 0.5,
+                "object": "Bolt",
+                "op": "set_shape_key"
+              }
+            ],
+            "rationale": "Enlarge the shield (reference shield is wider than candidate) to close the silhouette/depth gap on the right."
+          }
+        ]
+      },
+      "candidate_render": "assets/blend_shapes_0066_r3_candidate.png",
+      "heatmap": "assets/blend_shapes_0066_r3_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 1.6407518777479688,
+    "est_usd_total": 0.027452734000000003,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 4
+    },
+    "rounds_completed": 4
+  },
+  "param_errors": {
+    "start": {
+      "shape_key_abs_error": 0.7,
+      "total": 0.7,
+      "missing": []
+    },
+    "final": {
+      "shape_key_abs_error": 0.8,
+      "total": 0.8,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 1.142857142857143,
+  "success": false,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {},
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape66",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape66/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape66/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape66/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape66/renders/goal/render1.png",
+    "blender_instance_id": "blendshape66"
+  },
+  "blender_instance_id": "blendshape66",
+  "start_state": {
+    "objects": {
+      "Warrior": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.012": {
+        "location": [
+          -0.00033701659413054585,
+          -0.050377387553453445,
+          1.6177695989608765
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.011": {
+        "location": [
+          -0.00033701653592288494,
+          -0.051794297993183136,
+          1.607032060623169
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.010": {
+        "location": [
+          -0.00033701653592288494,
+          -0.051794297993183136,
+          1.607032060623169
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.007": {
+        "location": [
+          -0.00033701659413054585,
+          -0.05179428681731224,
+          1.6070321798324585
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.006": {
+        "location": [
+          -0.00033701653592288494,
+          -0.05037739872932434,
+          1.6177695989608765
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.005": {
+        "location": [
+          -0.00033701653592288494,
+          -0.05037739872932434,
+          1.6177695989608765
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.004": {
+        "location": [
+          -0.00033701653592288494,
+          -0.05037739872932434,
+          1.6177695989608765
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere.003": {
+        "location": [
+          -0.00033701659413054585,
+          -0.050377387553453445,
+          1.6177695989608765
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Sphere": {
+        "location": [
+          0.5440936088562012,
+          -0.2890831530094147,
+          1.0277678966522217
+        ],
+        "rotation_euler_deg": [
+          67.580978893611,
+          40.049224009719964,
+          71.36299807101963
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.020": {
+        "location": [
+          0.0009766757721081376,
+          -0.14653143286705017,
+          1.6515804529190063
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.018": {
+        "location": [
+          0.02247723378241062,
+          -0.17056570947170258,
+          1.6079968214035034
+        ],
+        "rotation_euler_deg": [
+          -90.00000250447816,
+          -3.5600668118312277e-06,
+          21.2645184430072
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.017": {
+        "location": [
+          0.20004940032958984,
+          -0.07306491583585739,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.016": {
+        "location": [
+          0.1836671531200409,
+          -0.04739044979214668,
+          0.3277184069156647
+        ],
+        "rotation_euler_deg": [
+          -136.1266127244596,
+          83.41302271043124,
+          -225.2307198060747
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.011": {
+        "location": [
+          0.07699976116418839,
+          -0.14298708736896515,
+          1.349762201309204
+        ],
+        "rotation_euler_deg": [
+          -105.93393225314747,
+          -3.492614700178086e-15,
+          4.8880147207912595e-16
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.009": {
+        "location": [
+          -0.4211639165878296,
+          -0.5664541721343994,
+          1.1007357835769653
+        ],
+        "rotation_euler_deg": [
+          65.58590112761779,
+          18.308646504204756,
+          104.930031048939
+        ],
+        "scale": [
+          0.4557153582572937,
+          0.6272559762001038,
+          0.8789498209953308
+        ]
+      },
+      "Plane.008": {
+        "location": [
+          -0.17630775272846222,
+          -0.06563612818717957,
+          0.9637303948402405
+        ],
+        "rotation_euler_deg": [
+          -73.22617805395073,
+          126.5567936972197,
+          -58.06373183241271
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.007": {
+        "location": [
+          0.5150055289268494,
+          -0.26693055033683777,
+          1.0142409801483154
+        ],
+        "rotation_euler_deg": [
+          -36.27106388919239,
+          28.054778327132055,
+          -68.71378625802512
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.006": {
+        "location": [
+          0.4179663360118866,
+          -0.08031849563121796,
+          1.1433175802230835
+        ],
+        "rotation_euler_deg": [
+          -62.434779693654065,
+          28.05478003467935,
+          -61.064978425418836
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.005": {
+        "location": [
+          -0.1771932691335678,
+          -0.06411994993686676,
+          0.961796224117279
+        ],
+        "rotation_euler_deg": [
+          106.77043918117728,
+          53.44444074578723,
+          121.93205894982573
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.004": {
+        "location": [
+          0.2994990944862366,
+          -0.006962057203054428,
+          1.283594012260437
+        ],
+        "rotation_euler_deg": [
+          -17.757306804212156,
+          46.344247367694706,
+          -15.575887817282652
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.003": {
+        "location": [
+          0.2683854401111603,
+          -0.006962064653635025,
+          1.339598536491394
+        ],
+        "rotation_euler_deg": [
+          -11.780384138905125,
+          46.344247367694706,
+          -15.575889524829945
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.002": {
+        "location": [
+          0.18201208114624023,
+          -0.010771139524877071,
+          1.4319212436676025
+        ],
+        "rotation_euler_deg": [
+          -9.899380777334878,
+          29.063988295872925,
+          -8.987006669325513
+        ],
+        "scale": [
+          0.8199999928474426,
+          1.0,
+          1.0
+        ]
+      },
+      "Plane.001": {
+        "location": [
+          0.5203653573989868,
+          -0.2875196039676666,
+          1.0205092430114746
+        ],
+        "rotation_euler_deg": [
+          247.58080631764892,
+          40.04939134935463,
+          71.3635308257749
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "NurbsPath": {
+        "location": [
+          0.03524230048060417,
+          -0.04047757759690285,
+          1.718027114868164
+        ],
+        "rotation_euler_deg": [
+          26.401471274375233,
+          -7.696544024715508,
+          93.08360068830714
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Icosphere": {
+        "location": [
+          0.0639122873544693,
+          -0.23759210109710693,
+          0.9504339098930359
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Human.high-poly.001": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Human.eyelashes01": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Human.eyebrow008": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Human.003": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Human.002": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Human.001": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Cylinder.006": {
+        "location": [
+          0.03138410672545433,
+          -0.0068288445472717285,
+          1.7247848510742188
+        ],
+        "rotation_euler_deg": [
+          -17.954994676907127,
+          34.1201860931366,
+          2.3706222705714373
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Cylinder.001": {
+        "location": [
+          0.0009318231604993343,
+          -0.14553192257881165,
+          1.6513222455978394
+        ],
+        "rotation_euler_deg": [
+          0.00021774793620391277,
+          3.3215683778145677,
+          2.1167078537420974
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Cube.005": {
+        "location": [
+          -0.4839555621147156,
+          -0.2992243468761444,
+          1.0118814706802368
+        ],
+        "rotation_euler_deg": [
+          -36.27106388919239,
+          56.05476829183686,
+          -17.71378313127354
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Cube.004": {
+        "location": [
+          -0.4581405520439148,
+          -0.39490827918052673,
+          1.04318368434906
+        ],
+        "rotation_euler_deg": [
+          61.511939174515305,
+          19.29020274454353,
+          103.61662665268057
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Cube.003": {
+        "location": [
+          -0.1482609510421753,
+          -0.11053615063428879,
+          1.0355619192123413
+        ],
+        "rotation_euler_deg": [
+          -73.2261848841399,
+          126.5567936972197,
+          -58.063725002223535
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Cube.002": {
+        "location": [
+          -0.15335595607757568,
+          -0.10236240178346634,
+          1.0225721597671509
+        ],
+        "rotation_euler_deg": [
+          -73.22617805395073,
+          126.5567936972197,
+          -58.06373183241271
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Cube": {
+        "location": [
+          0.06403946131467819,
+          -0.16489268839359283,
+          0.9252676963806152
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Circle.002": {
+        "location": [
+          0.0027733983006328344,
+          -0.061154790222644806,
+          1.6788805723190308
+        ],
+        "rotation_euler_deg": [
+          11.273747173256613,
+          1.816871645419312e-15,
+          -1.3040329057246192e-16
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Circle": {
+        "location": [
+          -0.0022090720012784004,
+          -0.03589734062552452,
+          0.9713112115859985
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "B\u00e9zierCircle.002": {
+        "location": [
+          -0.08114214986562729,
+          -0.1369437277317047,
+          0.9644041061401367
+        ],
+        "rotation_euler_deg": [
+          89.999995674289,
+          -1080.0000027329813,
+          -15.328474459882695
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Bolt.002": {
+        "location": [
+          0.5514889359474182,
+          -0.19528695940971375,
+          0.9268414378166199
+        ],
+        "rotation_euler_deg": [
+          -112.41902611534533,
+          40.04921376443621,
+          71.36298441064129
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Bolt.001": {
+        "location": [
+          0.5607853531837463,
+          -0.17213524878025055,
+          1.0362790822982788
+        ],
+        "rotation_euler_deg": [
+          67.580978893611,
+          40.049224009719964,
+          71.36299807101963
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Bolt": {
+        "location": [
+          0.5526565313339233,
+          -0.2882761061191559,
+          1.0302693843841553
+        ],
+        "rotation_euler_deg": [
+          67.580978893611,
+          40.049224009719964,
+          71.36299807101963
+        ],
+        "scale": [
+          0.699999988079071,
+          0.699999988079071,
+          1.0029300451278687
+        ]
+      }
+    },
+    "lights": {
+      "Light": {
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 1000.0,
+        "location": [
+          4.076245307922363,
+          1.0054539442062378,
+          5.903861999511719
+        ],
+        "rotation_euler_deg": [
+          37.261048582966964,
+          3.163707551613352,
+          106.9363171553602
+        ]
+      },
+      "Light.001": {
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 1000.0,
+        "location": [
+          4.076245307922363,
+          1.0054539442062378,
+          5.903861999511719
+        ],
+        "rotation_euler_deg": [
+          37.261048582966964,
+          3.163707551613352,
+          106.9363171553602
+        ]
+      }
+    },
+    "shape_keys": {
+      "Basis": 0.0,
+      "back up": 0.1314554214477539,
+      "front up": 0.0,
+      "front down": 1.0,
+      "back down": 0.0,
+      "Key 5": 0.44366198778152466,
+      "bottom crease ": 0.44366198778152466,
+      "widness": 1.0,
+      "head armor height": 0.5,
+      "head armor width": 0.5,
+      "sword length": 0.0,
+      "sword width": 0.5,
+      "shoulder armor size": 0.5,
+      "Key 1": 0.0,
+      "$md-$as-$ma-$yn": 0.3267660140991211,
+      "$md-$ca-$ma-$yn": 0.3267660140991211,
+      "$md-$af-$ma-$yn": 0.3267660140991211,
+      "$md-universal-$ma-$yn-max$mu-$av$wg": 0.6852821111679077,
+      "$md-universal-$ma-$yn-max$mu-max$wg": 0.28550994396209717,
+      "$md-$fe-$yn-max$mu-max$wg-$avcup-max$fi": 0.025536902248859406,
+      "$md-$fe-$yn-max$mu-max$wg-maxcup-$av$fi": 0.02550806850194931,
+      "$md-$fe-$yn-max$mu-$av$wg-$avcup-max$fi": 0.06129377335309982,
+      "$md-$fe-$yn-max$mu-$av$wg-maxcup-$av$fi": 0.061224568635225296,
+      "$md-universal-$ma-$yn-$av$mu-$av$wg": 0.013700050301849842,
+      "shield size": 0.0
+    }
+  },
+  "best_edits": [
+    {
+      "key": "shield size",
+      "value": 0.5,
+      "object": "Bolt",
+      "op": "set_shape_key"
+    }
+  ],
+  "stop_reason": "stall",
+  "start_v": 1.6914678736435487
+}

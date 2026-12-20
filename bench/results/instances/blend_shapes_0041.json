@@ -1,0 +1,398 @@
+{
+  "results_schema_version": 1,
+  "instance_id": "blend_shapes_0041",
+  "task_family": "blend_shapes",
+  "edit_description": "Adjust the shape keys so the rendered model matches the reference image.",
+  "system": "S2b",
+  "blender_version": "3.6.0",
+  "wall_clock_budget_s": 60.0,
+  "images": {
+    "start": "assets/blend_shapes_0041_start.png",
+    "goal": "assets/blend_shapes_0041_goal.png",
+    "final": "assets/blend_shapes_0041_final.png"
+  },
+  "rounds": [
+    {
+      "round_idx": 0,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 2141.317834146321,
+      "tps": 526.3114060082077,
+      "prompt_tokens": 7649,
+      "cached_tokens": 2508,
+      "cache_hit_pct": 32.78859981696954,
+      "completion_tokens": 1127,
+      "est_usd": 0.0036359310000000002,
+      "render_ms": 499.8894580639899,
+      "polish_ms": 0.04808278754353523,
+      "V_before_polish": 1.525337190991648,
+      "V_after_polish": 1.525337190991648,
+      "invalid_json_count": 0,
+      "v_score": 1.525337190991648,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "key": "Bowl Middle Width",
+                "value": -0.8,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Bowl Shortness",
+                "value": -0.7,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Leg Shortness",
+                "value": -0.8,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              }
+            ],
+            "rationale": "Stronger narrowing and elongation of bowl and stem toward the tall flute silhouette."
+          }
+        ]
+      },
+      "candidate_render": "assets/blend_shapes_0041_r0_candidate.png",
+      "heatmap": "assets/blend_shapes_0041_r0_heatmap.png"
+    },
+    {
+      "round_idx": 1,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 2224.956583697349,
+      "tps": 484.5038361191841,
+      "prompt_tokens": 8434,
+      "cached_tokens": 7464,
+      "cache_hit_pct": 88.49893289068058,
+      "completion_tokens": 1078,
+      "est_usd": 0.002032998,
+      "render_ms": 152.89666689932346,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.525337190991648,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "key": "Bowl Middle Width",
+                "value": -0.8,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Bowl Shortness",
+                "value": -0.7,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Leg Shortness",
+                "value": -0.8,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              }
+            ],
+            "rationale": "Stronger narrowing and elongation of bowl and stem toward the tall flute silhouette."
+          }
+        ]
+      },
+      "candidate_render": "assets/blend_shapes_0041_r1_candidate.png",
+      "heatmap": "assets/blend_shapes_0041_r1_heatmap.png"
+    },
+    {
+      "round_idx": 2,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 2568.8958331011236,
+      "tps": 463.62331420898715,
+      "prompt_tokens": 9318,
+      "cached_tokens": 8248,
+      "cache_hit_pct": 88.51684910925091,
+      "completion_tokens": 1191,
+      "est_usd": 0.0022454859999999997,
+      "render_ms": 169.0927497111261,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.525337190991648,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "key": "Bowl Middle Width",
+                "value": -0.8,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Bowl Shortness",
+                "value": -0.7,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Leg Shortness",
+                "value": -0.8,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              }
+            ],
+            "rationale": "Stronger narrowing and elongation of bowl and stem toward the tall flute silhouette."
+          }
+        ]
+      },
+      "candidate_render": "assets/blend_shapes_0041_r2_candidate.png",
+      "heatmap": "assets/blend_shapes_0041_r2_heatmap.png"
+    },
+    {
+      "round_idx": 3,
+      "requested_model": "auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "ttft_ms": 3899.381207767874,
+      "tps": 776.2770138938912,
+      "prompt_tokens": 10301,
+      "cached_tokens": 9132,
+      "cache_hit_pct": 88.6515872245413,
+      "completion_tokens": 3027,
+      "est_usd": 0.005042799,
+      "render_ms": 132.2409170679748,
+      "polish_ms": 0.0,
+      "V_before_polish": null,
+      "V_after_polish": null,
+      "invalid_json_count": 0,
+      "v_score": 1.525337190991648,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "key": "Bowl Middle Width",
+                "value": -0.8,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Bowl Shortness",
+                "value": -0.7,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              },
+              {
+                "key": "Leg Shortness",
+                "value": -0.8,
+                "object": "Wine glass.001",
+                "op": "set_shape_key"
+              }
+            ],
+            "rationale": "Stronger narrowing and elongation of bowl and stem toward the tall flute silhouette."
+          }
+        ]
+      },
+      "candidate_render": "assets/blend_shapes_0041_r3_candidate.png",
+      "heatmap": "assets/blend_shapes_0041_r3_heatmap.png"
+    }
+  ],
+  "final": {
+    "V": 1.525337190991648,
+    "est_usd_total": 0.012957213999999998,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 4
+    },
+    "rounds_completed": 4
+  },
+  "param_errors": {
+    "start": {
+      "shape_key_abs_error": 3.5699999951124193,
+      "total": 3.5699999951124193,
+      "missing": []
+    },
+    "final": {
+      "shape_key_abs_error": 1.3000000022649767,
+      "total": 1.3000000022649767,
+      "missing": []
+    }
+  },
+  "improvement_ratio": 0.36414565939629356,
+  "success": true,
+  "b1": null,
+  "b6_heldout": null,
+  "per_system": {},
+  "race": null,
+  "source": {
+    "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape41",
+    "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape41/blender_file.blend",
+    "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape41/start.py",
+    "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape41/goal.py",
+    "reference_image_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/blendshape41/renders/goal/render1.png",
+    "blender_instance_id": "blendshape41"
+  },
+  "blender_instance_id": "blendshape41",
+  "start_state": {
+    "objects": {
+      "Plane": {
+        "location": [
+          -1.7542330026626587,
+          1.4343434572219849,
+          -0.3433876633644104
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          2.865753173828125,
+          2.865753173828125,
+          2.865753173828125
+        ]
+      },
+      "Wine glass.001": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "Wine glass": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "round restaurant table with table-cloth": {
+        "location": [
+          -0.0005342945223674178,
+          0.0001429248513886705,
+          -0.33837026357650757
+        ],
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.5256614685058594,
+          0.5256614685058594,
+          0.5256614685058594
+        ]
+      }
+    },
+    "lights": {
+      "Light": {
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 1000.0,
+        "location": [
+          4.076245307922363,
+          1.0054539442062378,
+          5.903861999511719
+        ],
+        "rotation_euler_deg": [
+          37.261048582966964,
+          3.163707551613352,
+          106.9363171553602
+        ]
+      },
+      "Light.001": {
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 1000.0,
+        "location": [
+          3.406832695007324,
+          -1.6156123876571655,
+          1.7607922554016113
+        ],
+        "rotation_euler_deg": [
+          37.261048582966964,
+          3.163707551613352,
+          106.9363171553602
+        ]
+      },
+      "Light.002": {
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 1000.0,
+        "location": [
+          2.0828161239624023,
+          3.928676128387451,
+          1.715139389038086
+        ],
+        "rotation_euler_deg": [
+          37.261048582966964,
+          3.163707551613352,
+          106.9363171553602
+        ]
+      }
+    },
+    "shape_keys": {
+      "Basis": 0.0,
+      "Bowl Middle Width": 0.0,
+      "Bowl Base Width": -1.0,
+      "Bowl Mouth Narrow": -0.1679999977350235,
+      "Bowl Shortness": 0.5699999928474426,
+      "Leg Shortness": 1.0,
+      "Base Width": 1.0
+    }
+  },
+  "best_edits": [
+    {
+      "key": "Bowl Middle Width",
+      "value": -0.8,
+      "object": "Wine glass.001",
+      "op": "set_shape_key"
+    },
+    {
+      "key": "Bowl Shortness",
+      "value": -0.7,
+      "object": "Wine glass.001",
+      "op": "set_shape_key"
+    },
+    {
+      "key": "Leg Shortness",
+      "value": -0.8,
+      "object": "Wine glass.001",
+      "op": "set_shape_key"
+    }
+  ],
+  "stop_reason": "stall",
+  "start_v": 1.535533100398792
+}
