@@ -198,10 +198,11 @@ def execute_run(
         blender_bin=prepared["blender_bin"],
         work_dir=os.path.join(work_dir, RENDER_DIR_NAME),
     )
-    render, render_many, verify = multiview.build_engine_hooks(
-        pool, scope, render_options, prepared.get("second_camera_name") or "",
-        prepared.get("second_reference_frame"), boxes, _Outcome,
-    )
+    try:
+        render, render_many, verify = multiview.build_engine_hooks(
+            pool, scope, render_options, prepared.get("second_camera_name") or "",
+            prepared.get("second_reference_frame"), boxes, _Outcome,
+        )
         active_proposer = proposer or _build_proposer(
             prepared["model"], api_key, transport=transport, reasoning_effort=prepared.get("reasoning_effort")
         )
