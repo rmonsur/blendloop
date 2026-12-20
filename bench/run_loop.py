@@ -241,7 +241,7 @@ def _collect_output(
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    from blendloop.fireworks_client import RateLimitError
+    from blendloop.fireworks_client import RateLimitError, TransportError
 
     raw_args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else (argv or [])
     args = parse_args(raw_args)
@@ -272,12 +272,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 continue
         try:
             record = run_instance(blender_id, args, args.system, settings)
-        except RateLimitError as error:
+        except (RateLimitError, TransportError) as error:
             atomic_write_json(results_dir / LAST_FINISHED_FILENAME, {
                 "system": args.system, "last_finished": last_finished,
-                "stopped_on": site_id, "reason": "rate_limit", "error": str(error),
+                "stopped_on": site_id, "reason": "rate_limit" if isinstance(error, RateLimitError) else "transport_error", "error": str(error),
             })
-            print("[bench] rate limited on %s; stopping" % site_id)
+            print("[bench] API/network error on %s; stopping cleanly (resumable)" % site_id)
             return 2
         action, payload = plan_instance_write(results_dir, record, args.system, args.force)
         if action == "skip":
