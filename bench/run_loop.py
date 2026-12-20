@@ -138,30 +138,22 @@ def run_instance(
         series.append(race_series_point(time.monotonic() - started, total))
 
     settings_obj = types.SimpleNamespace(
-        reference_image=str(reference_path),
-        scope_placement=scope["placement"],
-        scope_lighting=scope["lighting"],
-        scope_shape_keys=scope["shape_keys"],
-        scope_materials=False,
-        constraint="",
-        budget_seconds=float(args.budget),
-        micro_polish=bool(settings["polish"]),
-        model=settings["model"],
-        system=system,
+        reference_image=str(reference_path), scope_placement=scope["placement"],
+        scope_lighting=scope["lighting"], scope_shape_keys=scope["shape_keys"],
+        scope_materials=False, constraint="", budget_seconds=float(args.budget),
+        micro_polish=bool(settings["polish"]), model=settings["model"], system=system,
     )
     try:
         prepared = runner.prepare_run(
-            bpy.context.scene,
-            settings_obj,
-            task_text=TASK_FAMILY_EDIT_TEXT[task],
+            bpy.context.scene, settings_obj, task_text=TASK_FAMILY_EDIT_TEXT[task],
             work_dir=work_dir,
             confirmed_reference_paths={os.path.realpath(str(reference_path))},
         )
         prepared["scope"] = scope
         allowed = scope.get("allowed_objects")
         prepared["bboxes"] = [
-            box for box in scene_state.project_bboxes(prepared["snapshot"], None)
-            if box.visible and (allowed is None or box.object in allowed)
+            b for b in scene_state.project_bboxes(prepared["snapshot"], None)
+            if b.visible and (allowed is None or b.object in allowed)
         ]
         output = runner.execute_run(
             prepared,
@@ -236,8 +228,7 @@ def _collect_output(
             "blender_file_path": str(instance_dir / "blender_file.blend"),
             "start_script_path": str(instance_dir / "start.py"),
             "goal_script_path": str(instance_dir / "goal.py"),
-            "reference_image_path": str(reference_path),
-            "blender_instance_id": blender_id,
+            "reference_image_path": str(reference_path), "blender_instance_id": blender_id,
         },
         race=race,
     )
