@@ -98,6 +98,13 @@ def build_race_block(
     return race
 
 
+def asset_prefix(site_id: str, system: str, existing: Optional[Dict[str, Any]]) -> str:
+    """Asset filename prefix: ablation runs must not overwrite the headline's PNGs."""
+    if existing and existing.get("system") and existing.get("system") != system:
+        return "%s_%s" % (site_id, system)
+    return site_id
+
+
 def plan_instance_write(
     results_dir: Path, record: Dict[str, Any], system: str, force: bool
 ) -> Tuple[str, Dict[str, Any]]:

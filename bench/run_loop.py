@@ -1,12 +1,11 @@
-"""Headless BlendLoop bench runner for S2a / S2b / S3 / S4 (runs in Blender 3.6).
+"""Headless BlendLoop bench runner for S2a / S2b / S3 / S4 (Blender 3.6).
 
 Usage: blender -b --factory-startup --disable-autoexec --python bench/run_loop.py -- \
     --system S2b --instances placement11,lighting8 --results-dir bench/results --budget 60
 
-Drives blendloop.runner.prepare_run/execute_run (warm worker pool + loop.run_loop).
-Writes <results-dir>/instances/<instance_id>.json (site v1 schema) and assets/.
-Resumable (skips existing unless --force); HTTP 429 stops cleanly and records
-last_finished.json. bpy is imported lazily so pure helpers import in .venv.
+Drives blendloop.runner.prepare_run/execute_run (warm pool + loop.run_loop),
+writes results instances/assets, resumes unless --force, stops on HTTP 429.
+bpy is imported lazily so the pure helpers import in .venv for tests.
 """
 
 import copy
@@ -49,6 +48,7 @@ from bench.runner_support import (  # noqa: E402,F401  (re-exported for tests)
     LAST_FINISHED_FILENAME,
     RACE_SYSTEMS,
     REASONING_EFFORT_ENV,
+    asset_prefix,
     build_race_block,
     SYSTEM_CA_BUNDLES,
     configure_ssl_trust,
@@ -190,16 +190,26 @@ def _collect_output(
     final_state = apply_edits_to_state(start_state, result.best_edits)
     start_errors = param_errors(goal_state, start_state)
     final_errors = param_errors(goal_state, final_state)
-    images = asset_paths(site_id)
+    existing_path = results_dir / INSTANCES_DIR / ("%s.json" % site_id)
+    existing_record = None
+    try:
+        existing_record = json.loads(existing_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        existing_record = None
+    prefix = asset_prefix(site_id, system, existing_record)
+    images = asset_paths(prefix)
     _copy_file(result.start_render, results_dir / images["start"])
     _copy_file(result.final_render, results_dir / images["final"])
-    _save_resized_png(reference_path, results_dir / images["goal"])
+    if prefix == site_id:
+        _save_resized_png(reference_path, results_dir / images["goal"])
+    else:  # ablation run: reuse the headline's goal image
+        _copy_file(results_dir / asset_paths(site_id)["goal"], results_dir / images["goal"])
 
     rounds: List[Dict[str, Any]] = []
     for round_record in result.rounds:
         item = copy.deepcopy(round_record)
         idx = int(item.get("round_idx", len(rounds)))
-        paths = round_asset_paths(site_id, idx)
+        paths = round_asset_paths(prefix, idx)
         if _copy_file(item.get("candidate_render"), results_dir / paths["candidate"]):
             item["candidate_render"] = paths["candidate"]
         if _copy_file(item.get("heatmap"), results_dir / paths["heatmap"]):

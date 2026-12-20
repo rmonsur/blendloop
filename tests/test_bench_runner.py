@@ -912,3 +912,10 @@ def test_sanitized_bench_info_enforces_basenames_and_types(tmp_path):
     # instance_dir_path may equal the bench_data root itself (allowed for dirs)
     root_dir = dict(good, instance_dir_path=str(clone / "bench_data"))
     assert _sanitized_bench_info(clone, root_dir) is not None
+
+
+def test_asset_prefix_separates_ablation_assets():
+    assert run_loop.asset_prefix("placement_0011", "S2b", None) == "placement_0011"
+    assert run_loop.asset_prefix("placement_0011", "S2b", {"system": "S2b"}) == "placement_0011"
+    assert run_loop.asset_prefix("placement_0011", "S3", {"system": "S2b"}) == "placement_0011_S3"
+    assert run_loop.asset_prefix("placement_0011", "S1", {"system": "S2b"}) == "placement_0011_S1"
