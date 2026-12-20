@@ -27,3 +27,6 @@ demo/voxel_diorama/out/tmp/
 # Bench run working data (logs hold model I/O; .work holds temp renders)
 bench/results/logs/
 bench/results/.work/
+
+# Loop movie scratch frames (the rendered mp4 is committed)
+demo/loop_movie/out/*.frames/
