@@ -198,8 +198,10 @@ def build_metadata(
         selected_path: Optional[str] = None
         seen_keys = set()
         for row_system, suffix, edits in _round_edit_sets(record):
-            if selected_only and suffix != "selected":
-                continue
+            if selected_only and (
+                suffix != "selected" or row_system not in (system, "S2a", "S2b")
+            ):
+                continue  # B1 needs only the S2a/S2b selected final states
             # Dedup within a (system, suffix) only: the headline "selected"
             # entry must always be written even when its edits equal a round
             # winner, otherwise evaluation.py would never see the instance.
