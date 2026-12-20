@@ -5,16 +5,16 @@ BlendLoop run on the user's own voxel guard tower image (`reference.png`,
 3D parameter score; the run is a qualitative before/after example scored only
 by the deterministic verifier pixel + heatmap score V (lower is better).
 
-- `scene_spec.py` — simple-shapes block-out of the guard tower (6 movable
+- `scene_spec.py`: simple-shapes block-out of the guard tower (6 movable
   pieces: stone base, mid section, ladder, railed platform, stepped roof,
   lantern; the Flag pole+cloth is parented to the Roof so they move together;
   3 lights; fixed grey backdrop), deliberately slightly off in placement and
   lighting at the start.
-- `build_scene.py` — builds the scene in Blender 5.3 (EEVEE, 256x256).
-- `run_showcase.py` — headless run with Placement + Lighting scope, 60 s
+- `build_scene.py`: builds the scene in Blender 5.3 (EEVEE, 256x256).
+- `run_showcase.py`: headless run with Placement + Lighting scope, 60 s
   budget, `reasoning_effort: low`, `model: auto`; renders start/final, applies
   the winning edits and writes `showcase.json` + `run_log.txt`.
-- `make_strip.py` — composes `side_by_side.png` (reference | start | final).
+- `make_strip.py`: composes `side_by_side.png` (reference | start | final).
 
 ## Results (qualitative; no hidden goal, no success claim)
 

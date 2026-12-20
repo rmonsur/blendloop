@@ -15,15 +15,15 @@ Rejected candidates are not logged and are not invented here.
 
 ## Files
 
-- `replay.py` — pure Python replay of `loop.json` into per-round states and a
+- `replay.py`: pure Python replay of `loop.json` into per-round states and a
   timeline (`tests/test_loop_movie.py` verifies every round applies exactly the
   recorded edits and that the final state equals `best_edits`).
-- `make_movie.py` — Blender 5.3 script: rebuilds the scene with
+- `make_movie.py`: Blender 5.3 script: rebuilds the scene with
   `build_scene.build(framing.apply_framing(START_SPEC))`, renders the frames,
   then runs `composite.py`.
-- `composite.py` — Pillow overlay / heatmap inset / reference fade + ffmpeg
+- `composite.py`: Pillow overlay / heatmap inset / reference fade + ffmpeg
   H.264 encode.
-- `out/variant_04.mp4` — the rendered clip (3.0 MB, committed).
+- `out/variant_04.mp4`: the rendered clip (3.0 MB, committed).
 
 ## Rebuild
 

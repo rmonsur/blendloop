@@ -69,7 +69,7 @@ set -a; . ./.env.local; set +a
 
 ---
 
-## 30-second pitch
+## Short pitch
 
 BlendLoop is a Blender add-on that matches a 3D scene to a reference image in about a minute. You give it a picture and choose what it may change. An open-weight vision model on Fireworks Nexus suggests small JSON edits. Blender renders each one. A deterministic pixel and heatmap check compares each render with the reference and keeps the winner. The model cannot run code and cannot grade its own work.
 

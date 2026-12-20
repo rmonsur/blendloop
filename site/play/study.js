@@ -73,10 +73,10 @@ export function challengeLines(score, recorded) {
   const recordedVerdict = recorded.success ? 'success' : 'fail';
   return [
     { text: 'Your attempt', className: '' },
-    { text: `ratio ${score.ratio} (${attemptVerdict}) — mean position error ${score.mean_position_error_m.start} m -> ${score.mean_position_error_m.final} m`, className: `result-line ${attemptVerdict}` },
+    { text: `ratio ${score.ratio} (${attemptVerdict}), mean position error ${score.mean_position_error_m.start} m -> ${score.mean_position_error_m.final} m`, className: `result-line ${attemptVerdict}` },
     { text: `House yaw error ${score.house_yaw_error_deg} deg (${score.house_yaw_matched ? 'matched' : 'not matched'}); within 0.5 m: ${score.objects_within_hit_radius.final}/${score.objects_within_hit_radius.of}; moved wrongly: ${score.moved_wrongly.length ? score.moved_wrongly.join(', ') : 'none'}`, className: 'muted' },
     { text: 'Recorded BlendLoop run (not live)', className: '' },
-    { text: `ratio ${recorded.ratio} (${recordedVerdict}) — ${recorded.rounds_completed} rounds, $${Number(recorded.est_usd_total).toFixed(4)}, stop: ${recorded.stop_reason}, system ${recorded.system}`, className: `result-line ${recordedVerdict}` },
+    { text: `ratio ${recorded.ratio} (${recordedVerdict}), ${recorded.rounds_completed} rounds, $${Number(recorded.est_usd_total).toFixed(4)}, stop: ${recorded.stop_reason}, system ${recorded.system}`, className: `result-line ${recordedVerdict}` },
     { text: `House yaw error ${recorded.house_yaw_error_deg} deg. Recorded from ${recorded.source}; this page plays back the logged run and calls no model.`, className: 'muted' },
   ];
 }

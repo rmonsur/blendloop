@@ -90,7 +90,7 @@ export async function playRecorded(app, ui) {
   const verdict = recorded.success ? 'success' : 'fail';
   ui.setReadout([
     { text: 'Recorded BlendLoop run (not live)', className: '' },
-    { text: `ratio ${recorded.ratio} (${verdict}) — mean position error ${finalScore.mean_position_error_m.start} m -> ${finalScore.mean_position_error_m.final} m`, className: `result-line ${recorded.success ? 'pass' : 'fail'}` },
+    { text: `ratio ${recorded.ratio} (${verdict}), mean position error ${finalScore.mean_position_error_m.start} m -> ${finalScore.mean_position_error_m.final} m`, className: `result-line ${recorded.success ? 'pass' : 'fail'}` },
     { text: `${recorded.rounds_completed} rounds · $${Number(recorded.est_usd_total).toFixed(4)} · stop: ${recorded.stop_reason} · system ${recorded.system} · source ${recorded.source}`, className: 'muted' },
     { text: 'This was a playback of the logged run; no model was called. Press Reset scene to make your own attempt.', className: 'muted' },
   ]);
