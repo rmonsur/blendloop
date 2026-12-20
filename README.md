@@ -373,6 +373,10 @@ This run uses the user's own voxel guard tower image. No hidden goal exists for 
 
 Images are in `demo/showcase/run2/side_by_side.png` (reference, start, final), `reference.png`, `start.png`, `final.png`, `run_log.txt`, and `showcase.json`. Run 1 files remain beside it. Reproduce with `blender -b --python demo/showcase/run_showcase.py -- --out demo/showcase/run2` and `.venv/bin/python demo/showcase/make_strip.py --dir demo/showcase/run2`.
 
+### Generation test: blockout BEFORE vs AFTER (`bench/generation_test/`)
+
+Pre-registered in `bench/generation_test/PROTOCOL.md` (commit `3b332f6`) before any image was generated. One Higgsfield model (Nano Banana Pro, image-to-image) used the blockout as the structure reference with the same prompt and settings for both sides, 4 images per side. Scoring uses only the loop's verifier on the same 256x256 center crop: V against the approved frame, plus the silhouette term alone. **Median V: BEFORE 0.2712 vs AFTER 0.4281, so BEFORE wins the primary metric.** Median silhouette term: BEFORE 0.7499 vs AFTER 0.7371, a narrow AFTER win. All 8 values are in `bench/generation_test/result.json` (BEFORE 0.2238, 0.3186, 0.3201, 0.2143; AFTER 0.4290, 0.4272, 0.4840, 0.1757; AFTER has the single lowest V but the worse median). The 1920x1080 three-panel comparison using each side's median-V image is `demo/generation_test/side_by_side.png`. Stated bias: the AFTER blockout came from BlendLoop run 2, which was tuned to lower the verifier V on this same reference image, which favours AFTER. The result is reported as-is.
+
 ## Results site (`site/`)
 
 A zero-login, offline static site generated from `bench/results/*.json`. It has a main home page with a big add-on download and links to 7 pages: Curtain wipe, Round explorer, Speed race, Results and ablations, Honest misses, Photo-to-scene, and Play: You vs BlendLoop. Every page shares a black navigation bar with white text, highlights only the current page, and opens with a plain explanation of what the page shows and why it matters. Each results page is generated from the saved JSON. The Play page is a static three.js challenge copied into the site.

@@ -1,0 +1,25 @@
+{
+  "provider": "Higgsfield",
+  "model": "Nano Banana Pro",
+  "mode": "image-to-image",
+  "reference_role": "structure reference",
+  "reference_before": "demo/showcase/run2/start.png",
+  "reference_after": "demo/showcase/run2/final.png",
+  "other_references": [],
+  "aspect_ratio": "16:9",
+  "output_size": [2720, 1530],
+  "images_per_generation": 1,
+  "generations_per_side": 4,
+  "other_settings": "model defaults (no seed, strength, or extra parameters set)",
+  "prompt": "Turn the attached blockout into a finished voxel-style guard tower scene. Use the attached blockout image as the structure reference: keep its camera angle, framing, perspective, and the exact positions, sizes, and silhouette of every object as shown, and replace only the flat blockout shading with finished voxel materials and detail. The subject is a tall voxel guard tower: a grey stone-brick lower tower with wooden corner posts and a wooden door, a narrower stone middle section with a wooden ladder on its right side, an open wooden platform with railings above it, and a pitched dark red-brown wooden plank roof with a red flag on a pole at the top and a small dark lantern with a warm yellow glow hanging on the right side. The tower stands on a light grey mottled stone backdrop with a matching grey floor. Isometric three-quarter view, blocky voxel art with crisp edges and visible cube steps, flat colors with subtle shading, soft daylight from the upper left, clean and sharp, no text, no watermark, no people. Keep the layout of the blockout unchanged.",
+  "files": {
+    "before_1": "out/before_1.png",
+    "before_2": "out/before_2.png",
+    "before_3": "out/before_3.png",
+    "before_4": "out/before_4.png",
+    "after_1": "out/after_1.png",
+    "after_2": "out/after_2.png",
+    "after_3": "out/after_3.png",
+    "after_4": "out/after_4.png"
+  }
+}
