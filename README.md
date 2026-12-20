@@ -228,7 +228,7 @@ Every outcome is reported as-is, including misses, failed tasks, invalid JSON ra
 
 S3 and S4 ran as a 60 s speed race only (B2 series and rounds), so they have no official B1 scores. B1 is the mean over views of the official `evaluation.py` `selected_*` scores on 512x512 Cycles renders (photometric MSE; `n_clip = 1 - CLIP ViT-B/32 cosine similarity`). Chamfer is `null` upstream.
 
-**Post-hoc (not pre-registered):** placement_0011 and lighting_0008 improved under all 8 systems run (S1, S2a, S2b, S2b-v2, S3, S3-v2, S4, S4-v2), with improvement ratios of 0.06 to 0.16 and 0.18 to 0.37.
+**Post-hoc (not pre-registered):** placement_0011 improved under all 8 systems run on it (S1, S2a, S2b, S2b-v2, S3, S3-v2, S4, S4-v2) and lighting_0008 under all 7 (S2b-v2 was placement-only), with improvement ratios of 0.06 to 0.16 and 0.18 to 0.37.
 
 ### Blend-shape (P1) extension (`bench/blendshape_instances.txt`, 10 tasks)
 
