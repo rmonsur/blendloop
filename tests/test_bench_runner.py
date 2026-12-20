@@ -634,6 +634,10 @@ def test_build_s1_metadata_merges_instances(tmp_path):
     assert meta["output_dir_name"] == "outputs_s1"
     assert set(meta["lighting"]) == {"lighting11"}
     assert meta_path.is_file()
+    info = meta["lighting"]["lighting11"]
+    assert len(info["proposal_edits_paths"]) == 1
+    assert info["proposal_edits_paths"][0].endswith("2_abc.py")
+    assert info["selected_edit_path"] == "system/outputs/run/scripts/2_abc.py"
 
 
 def test_merge_s1_results_computes_metrics_and_cost(tmp_path):

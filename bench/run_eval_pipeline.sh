@@ -175,7 +175,7 @@ if wants evaluate; then
 import sys
 sys.path.insert(0, sys.argv[1])
 from bench.export_metadata import export_from_results_dir
-meta = export_from_results_dir(sys.argv[2])
+meta = export_from_results_dir(sys.argv[2], selected_only=True)
 print("metadata instances:", sum(len(v) for k, v in meta.items() if isinstance(v, dict) and k not in ("output_dir_name", "generator_type", "verifier_type", "tree_dims")))
 PY
   (cd "$CLONE_DIR" && PATH="$VENV_BIN:$PATH" "$VENV_BIN/python" evaluation.py \

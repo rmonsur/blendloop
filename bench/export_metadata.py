@@ -172,6 +172,7 @@ def build_metadata(
     generator_type: str = DEFAULT_GENERATOR,
     verifier_type: str = DEFAULT_VERIFIER,
     tree_dims: Tuple[int, int] = DEFAULT_TREE_DIMS,
+    selected_only: bool = False,
 ) -> Dict[str, Any]:
     """Write proposal scripts and return the evaluation.py metadata dict."""
     script_dir = Path(script_dir).resolve()
@@ -197,6 +198,8 @@ def build_metadata(
         selected_path: Optional[str] = None
         seen_keys = set()
         for row_system, suffix, edits in _round_edit_sets(record):
+            if selected_only and suffix != "selected":
+                continue
             # Dedup within a (system, suffix) only: the headline "selected"
             # entry must always be written even when its edits equal a round
             # winner, otherwise evaluation.py would never see the instance.
@@ -235,19 +238,23 @@ def export(
     generator_type: str = DEFAULT_GENERATOR,
     verifier_type: str = DEFAULT_VERIFIER,
     tree_dims: Tuple[int, int] = DEFAULT_TREE_DIMS,
+    selected_only: bool = False,
 ) -> Dict[str, Any]:
     """Write proposal scripts + metadata JSON; returns the metadata dict."""
     target = Path(out_path)
     script_root = Path(script_dir) if script_dir is not None else target.parent / PROPOSALS_DIRNAME
     name = output_dir_name or (OUTPUT_DIR_PREFIX + target.parent.name)
     metadata = build_metadata(
-        loop_outputs, script_root, name, generator_type, verifier_type, tree_dims
+        loop_outputs, script_root, name, generator_type, verifier_type, tree_dims,
+        selected_only=selected_only,
     )
     atomic_write_json(target, metadata)
     return metadata
 
 
-def export_from_results_dir(results_dir: Any, out_path: Optional[Any] = None) -> Dict[str, Any]:
+def export_from_results_dir(
+    results_dir: Any, out_path: Optional[Any] = None, selected_only: bool = False
+) -> Dict[str, Any]:
     """Read results/instances/*.json and export the official metadata JSON."""
     root = Path(results_dir)
     records: List[Dict[str, Any]] = []
@@ -261,4 +268,6 @@ def export_from_results_dir(results_dir: Any, out_path: Optional[Any] = None) ->
             if isinstance(record, dict) and record.get("best_edits") is not None:
                 records.append(record)
     target = Path(out_path) if out_path is not None else root / METADATA_FILENAME
-    return export(records, target, script_dir=root / PROPOSALS_DIRNAME)
+    return export(
+        records, target, script_dir=root / PROPOSALS_DIRNAME, selected_only=selected_only
+    )

@@ -75,9 +75,26 @@ def build_s1_metadata(clone_dir: Any, out_path: Any) -> Dict[str, Any]:
         for key, value in data.items():
             if key in HEADER_KEYS or not isinstance(value, dict):
                 continue
+            for blender_id, info in value.items():
+                if isinstance(info, dict):
+                    value[blender_id] = _selected_only_info(clone, info)
             combined.setdefault(key, {}).update(value)
     atomic_write_json(Path(out_path), combined)
     return combined
+
+
+def _selected_only_info(clone: Path, info: Dict[str, Any]) -> Dict[str, Any]:
+    """Keep only the selected S1 script in proposal_edits_paths.
+
+    evaluation.py renders every proposal; S1's tree has 3-12 proposals per
+    instance and lighting renders cost ~45 s/frame at 512 spp. The headline S1
+    result is the system's selected answer, so we score that single script
+    (plus start and goal, which evaluation.py always renders).
+    """
+    trimmed = dict(info)
+    script = _selected_script(clone, info)
+    trimmed["proposal_edits_paths"] = [str(script)] if script is not None else []
+    return trimmed
 
 
 def _sum_log_cost(log_path: Path) -> Optional[float]:

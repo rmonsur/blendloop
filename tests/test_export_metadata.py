@@ -518,3 +518,12 @@ def test_export_keeps_selected_when_best_edits_duplicates_round_winner(tmp_path)
     assert "placement_0011_S2b_r0.py" in names
     assert Path(info["selected_edit_path"]).name == "placement_0011_S2b_selected.py"
     assert Path(info["selected_edit_path"]).is_file()
+
+
+def test_export_selected_only_keeps_one_proposal_per_system(tmp_path):
+    output = make_loop_output(tmp_path)
+    output["per_system"] = {"S2a": {"best_edits": [{"op": "set_transform", "object": "Chair", "location": [0.1, 0.0, 0.0]}]}}
+    from bench.export_metadata import export as _export
+    meta = _export([output], tmp_path / "results" / "official_metadata.json", selected_only=True)
+    names = [Path(p).name for p in meta["placement"]["placement11"]["proposal_edits_paths"]]
+    assert names == ["placement_0011_S2b_selected.py", "placement_0011_S2a_selected.py"]
