@@ -228,6 +228,8 @@ Every outcome is reported as-is, including misses, failed tasks, invalid JSON ra
 
 S3 and S4 ran as a 60 s speed race only (B2 series and rounds), so they have no official B1 scores. B1 is the mean over views of the official `evaluation.py` `selected_*` scores on 512x512 Cycles renders (photometric MSE; `n_clip = 1 - CLIP ViT-B/32 cosine similarity`). Chamfer is `null` upstream.
 
+**Post-hoc (not pre-registered):** placement_0011 and lighting_0008 improved under all 8 systems run (S1, S2a, S2b, S2b-v2, S3, S3-v2, S4, S4-v2), with improvement ratios of 0.06 to 0.16 and 0.18 to 0.37.
+
 ### Blend-shape (P1) extension (`bench/blendshape_instances.txt`, 10 tasks)
 
 The list was committed before the run: `random.Random(20261219).sample` over all 85 parseable blend-shape tasks (goal keys are a subset of start keys, and every assignment is a literal shape-key value). Only S2b ran on these tasks; S1 was not run for blend shapes. Shape-key parameter error is the absolute difference between the hidden `goal.py` key value and the final state (`bench/param_error.py` and `bench/goal_parser.py`). The same amended formula and 60 s budget apply. The headline P0 tables above stay on the 30 pre-registered Placement and Lighting tasks. Blend-shape numbers live in `summary.json -> family_breakdown.blend_shapes`.

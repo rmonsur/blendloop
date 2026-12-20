@@ -1,0 +1,83 @@
+{
+  "basket": {
+    "ball_location": [
+      0.19,
+      -0.19,
+      0.37
+    ],
+    "basket_center": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "inside_basket_bbox": true
+  },
+  "best_edits": [
+    {
+      "location": [
+        0.18999999999999997,
+        -0.19,
+        0.37000000000000005
+      ],
+      "object": "Soccer Ball",
+      "op": "set_transform",
+      "rotation_euler_deg": [
+        0,
+        0,
+        70
+      ],
+      "scale": [
+        2.0,
+        2.0,
+        2.0
+      ]
+    }
+  ],
+  "best_v": 1.4064969438537438,
+  "blender_instance_id": "placement11",
+  "error": "",
+  "est_usd_total": 0.023783232,
+  "final_param_error": {
+    "missing": [],
+    "position_error_m": 0.45727453460694706,
+    "rotation_error_deg": 0,
+    "total": 0.45727453460694706
+  },
+  "finished": true,
+  "improvement_ratio": 0.2647809895073032,
+  "operator_result": [
+    "FINISHED"
+  ],
+  "rounds_completed": 3,
+  "run": 1,
+  "served_models": {
+    "deepseek-v4p1-flash-1214-ultrafast": 2,
+    "glm-5p3-flash": 1
+  },
+  "settings": {
+    "budget_seconds": 60,
+    "fast_lane": false,
+    "micro_polish": true,
+    "model": "auto",
+    "reasoning_effort_env": "low",
+    "scope": "placement",
+    "second_camera": null,
+    "selected": [
+      "Basket",
+      "Soccer Ball"
+    ]
+  },
+  "site_id": "placement_0011",
+  "start_param_error": {
+    "missing": [],
+    "position_error_m": 1.7269915618104996,
+    "rotation_error_deg": 0,
+    "total": 1.7269915618104996
+  },
+  "start_v": 1.412508404566476,
+  "status": "Done: 3 rounds, V=1.406",
+  "stop_reason": "budget",
+  "success": true,
+  "task_family": "placement",
+  "wall_s": 73.2
+}

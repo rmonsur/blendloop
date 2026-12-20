@@ -1,0 +1,72 @@
+{
+  "best_edits": [
+    {
+      "color": [
+        1.0,
+        0.42,
+        0.72
+      ],
+      "energy": 9.931141204376223,
+      "light": "front_area",
+      "location": [
+        -0.6500000000000001,
+        -0.36999999999999994,
+        0.45
+      ],
+      "op": "set_light"
+    }
+  ],
+  "best_v": 1.0873550885933556,
+  "blender_instance_id": "lighting8",
+  "error": "",
+  "est_usd_total": 0.025817490000000002,
+  "final_param_error": {
+    "color_rgb_distance": 1.9628752630635227,
+    "energy_rel_pct": 124.57193619013934,
+    "missing": [],
+    "position_error_m": 0.3520623665982803,
+    "rotation_error_deg": 0,
+    "total": 126.88687381980114
+  },
+  "finished": true,
+  "improvement_ratio": 0.25393072328635985,
+  "operator_result": [
+    "FINISHED"
+  ],
+  "rounds_completed": 6,
+  "run": 3,
+  "served_models": {
+    "deepseek-v4p1-flash-1214-ultrafast": 6
+  },
+  "settings": {
+    "budget_seconds": 60,
+    "fast_lane": false,
+    "micro_polish": true,
+    "model": "auto",
+    "reasoning_effort_env": "low",
+    "scope": "lighting",
+    "second_camera": null,
+    "selected": [
+      "front_area",
+      "side_area_1",
+      "side_area_2",
+      "top_area",
+      "top_point"
+    ]
+  },
+  "site_id": "lighting_0008",
+  "start_param_error": {
+    "color_rgb_distance": 2.6456642508993746,
+    "energy_rel_pct": 497.0452441623226,
+    "missing": [],
+    "position_error_m": 1.0559368889926452e-07,
+    "rotation_error_deg": 0,
+    "total": 499.69090851881566
+  },
+  "start_v": 1.2248308197043933,
+  "status": "Done: 6 rounds, V=1.087",
+  "stop_reason": "budget",
+  "success": true,
+  "task_family": "lighting",
+  "wall_s": 67.7
+}
