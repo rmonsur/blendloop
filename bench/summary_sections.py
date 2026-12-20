@@ -1,6 +1,8 @@
 """Summary sections for bench/summarize.py: hypotheses, TTFT curve, misses."""
 
+import json
 import statistics
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 MAX_MISSES = 5
@@ -14,6 +16,90 @@ CONTEXT_B8 = {
         {"name": "BlenderGym paper: human baseline (published)", "score": "reported in paper"},
     ],
 }
+def _blender_id_of(record: Dict[str, Any]) -> Optional[str]:
+    blender_id = record.get("blender_instance_id")
+    if not blender_id:
+        source = record.get("source") or {}
+        if source.get("instance_dir_path"):
+            blender_id = Path(source["instance_dir_path"]).name
+    return blender_id
+
+
+def load_eval_scores(
+    eval_dir: Optional[Path],
+    records: List[Dict[str, Any]],
+    s1_eval_dir: Optional[Path] = None,
+) -> Dict[str, Dict[str, Any]]:
+    """Map '<instance_id>:<system>' -> {'photometric', 'clip_similarity'}.
+
+    ``eval_dir`` holds BlendLoop-exported proposals named
+    ``<instance_id>_<system>_selected``; ``s1_eval_dir`` holds the official S1
+    metadata evaluation (per-instance scores.json with ``selected_scores`` /
+    ``best_n_clip`` / ``best_pl``).
+    """
+    scores: Dict[str, Dict[str, Any]] = {}
+    if s1_eval_dir is not None and Path(s1_eval_dir).is_dir():
+        for record in records:
+            blender_id = _blender_id_of(record)
+            if not blender_id:
+                continue
+            scores_path = Path(s1_eval_dir) / blender_id / "scores.json"
+            if not scores_path.is_file():
+                continue
+            try:
+                per_instance = json.loads(scores_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            selected = per_instance.get("selected_scores")
+            if isinstance(selected, list) and len(selected) == 2 and isinstance(selected[1], dict):
+                n_clip = selected[1].get("avg_n_clip")
+                pl = selected[1].get("avg_pl")
+            else:
+                best_clip = per_instance.get("best_n_clip")
+                best_pl = per_instance.get("best_pl")
+                n_clip = best_clip[1] if isinstance(best_clip, list) and len(best_clip) == 2 else None
+                pl = best_pl[1] if isinstance(best_pl, list) and len(best_pl) == 2 else None
+            if n_clip is not None and pl is not None:
+                scores["%s:S1" % record["instance_id"]] = {
+                    "photometric": float(pl),
+                    "clip_similarity": 1.0 - float(n_clip),
+                }
+    if eval_dir is None or not eval_dir.is_dir():
+        return scores
+    for record in records:
+        blender_id = record.get("blender_instance_id")
+        if not blender_id:
+            source = record.get("source") or {}
+            if source.get("instance_dir_path"):
+                blender_id = Path(source["instance_dir_path"]).name
+        if not blender_id:
+            continue
+        scores_path = eval_dir / blender_id / "scores.json"
+        if not scores_path.is_file():
+            continue
+        try:
+            per_instance = json.loads(scores_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        prefix = record["instance_id"]
+        for name, value in per_instance.items():
+            if not isinstance(value, dict) or "avg_n_clip" not in value:
+                continue
+            system = None
+            if name == "start":
+                system = "S0"
+            elif name.startswith(prefix + "_"):
+                tail = name[len(prefix) + 1:]
+                if "_" in tail:
+                    system = tail.rsplit("_", 1)[0]
+            if system:
+                scores["%s:%s" % (prefix, system)] = {
+                    "photometric": float(value["avg_pl"]),
+                    "clip_similarity": 1.0 - float(value["avg_n_clip"]),
+                }
+    return scores
+
+
 HYPOTHESIS_STATEMENTS = {
     "H1": "Deterministic verifier beats the AI verifier on median B2 ratio at equal budget",
     "H2": "Ultra-fast beats standard speed on B2 and rounds at equal 60 s budget",

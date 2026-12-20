@@ -37,6 +37,7 @@ from bench.summary_sections import (
     build_hypotheses,
     build_misses,
     build_ttft_curve,
+    load_eval_scores,
 )
 
 def load_instances(results_dir: Path) -> List[Dict[str, Any]]:
@@ -51,45 +52,6 @@ def load_instances(results_dir: Path) -> List[Dict[str, Any]]:
             if isinstance(record, dict) and record.get("instance_id"):
                 records.append(record)
     return records
-
-
-def load_eval_scores(eval_dir: Optional[Path], records: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
-    """Map '<instance_id>:<system>' -> {'photometric', 'clip_similarity'}."""
-    scores: Dict[str, Dict[str, Any]] = {}
-    if eval_dir is None or not eval_dir.is_dir():
-        return scores
-    for record in records:
-        blender_id = record.get("blender_instance_id")
-        if not blender_id:
-            source = record.get("source") or {}
-            if source.get("instance_dir_path"):
-                blender_id = Path(source["instance_dir_path"]).name
-        if not blender_id:
-            continue
-        scores_path = eval_dir / blender_id / "scores.json"
-        if not scores_path.is_file():
-            continue
-        try:
-            per_instance = json.loads(scores_path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        prefix = record["instance_id"]
-        for name, value in per_instance.items():
-            if not isinstance(value, dict) or "avg_n_clip" not in value:
-                continue
-            system = None
-            if name == "start":
-                system = "S0"
-            elif name.startswith(prefix + "_"):
-                tail = name[len(prefix) + 1:]
-                if "_" in tail:
-                    system = tail.rsplit("_", 1)[0]
-            if system:
-                scores["%s:%s" % (prefix, system)] = {
-                    "photometric": float(value["avg_pl"]),
-                    "clip_similarity": 1.0 - float(value["avg_n_clip"]),
-                }
-    return scores
 
 
 def _system_rows(record: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
@@ -266,10 +228,19 @@ def build_summary(
     }
 
 
-def summarize(results_dir: Any, eval_dir: Optional[Any] = None, run_id: Optional[str] = None) -> Dict[str, Any]:
+def summarize(
+    results_dir: Any,
+    eval_dir: Optional[Any] = None,
+    run_id: Optional[str] = None,
+    s1_eval_dir: Optional[Any] = None,
+) -> Dict[str, Any]:
     root = Path(results_dir)
     records = load_instances(root)
-    eval_scores = load_eval_scores(Path(eval_dir) if eval_dir else None, records)
+    eval_scores = load_eval_scores(
+        Path(eval_dir) if eval_dir else None,
+        records,
+        Path(s1_eval_dir) if s1_eval_dir else None,
+    )
     summary = build_summary(records, eval_scores, run_id or ("blendloop-" + root.name))
     atomic_write_json(root / "summary.json", summary)
     return summary
@@ -281,8 +252,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--eval-dir", default=None,
                         help="eval_renders/<output_dir_name> from evaluation.py")
     parser.add_argument("--run-id", default=None)
+    parser.add_argument("--s1-eval-dir", default=None,
+                        help="eval_renders/outputs_s1 from the official S1 evaluation")
     args = parser.parse_args(argv)
-    summary = summarize(args.results_dir, args.eval_dir, args.run_id)
+    summary = summarize(args.results_dir, args.eval_dir, args.run_id, args.s1_eval_dir)
     print("wrote %s/summary.json (n=%d)" % (args.results_dir, summary["n_instances"]))
     return 0
 

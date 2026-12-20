@@ -562,3 +562,111 @@ def test_build_summary_hypothesis_details_when_inputs_missing():
     assert "not run" in summary["hypotheses"]["H2"]["detail"]
     assert summary["hypotheses"]["H4"]["verdict"] == "pass"
     assert "100.0%" in summary["hypotheses"]["H4"]["detail"]
+
+
+# ---------------------------------------------------------------------------
+# S1 merge + S1 eval score mapping
+# ---------------------------------------------------------------------------
+
+from bench.merge_s1 import (  # noqa: E402
+    build_s1_metadata,
+    merge_s1_results,
+    s1_metrics_for_instance,
+)
+from bench.summarize import load_eval_scores  # noqa: E402
+
+
+def _s1_fixture(tmp_path):
+    clone = tmp_path / "BlenderGym-Open"
+    bench_data = clone / "bench_data"
+    instance_dir = bench_data / "lighting11"
+    instance_dir.mkdir(parents=True)
+    (instance_dir / "start.py").write_text(
+        "import bpy\ntop = bpy.data.objects['top']\ntop.data.energy = 0.0\n"
+    )
+    (instance_dir / "goal.py").write_text(
+        "import bpy\ntop = bpy.data.objects['top']\ntop.data.energy = 400.0\n"
+    )
+    script = clone / "system/outputs/run/scripts/2_abc.py"
+    script.parent.mkdir(parents=True)
+    script.write_text("import bpy\ntop = bpy.data.objects['top']\ntop.data.energy = 400.1\n")
+    s1_dir = clone / "info_saved/s1/lighting11"
+    s1_dir.mkdir(parents=True)
+    metadata = {
+        "output_dir_name": "outputs_run",
+        "generator_type": "fireworks-auto",
+        "verifier_type": "fireworks-auto",
+        "tree_dims": [3, 4],
+        "lighting": {"lighting11": {
+            "instance_dir_path": str(instance_dir),
+            "blender_file_path": str(instance_dir / "blender_file.blend"),
+            "start_script_path": str(instance_dir / "start.py"),
+            "goal_script_path": str(instance_dir / "goal.py"),
+            "proposal_edits_paths": [str(script)],
+            "proposal_renders_paths": [],
+            "selected_edit_path": "system/outputs/run/scripts/2_abc.py",
+            "selected_render_path": None,
+        }},
+    }
+    (s1_dir / "intermediate_metadata_12-20-00-00-00.json").write_text(json.dumps(metadata))
+    results_dir = tmp_path / "results"
+    (results_dir / "instances").mkdir(parents=True)
+    record = {
+        "instance_id": "lighting_0011", "blender_instance_id": "lighting11",
+        "task_family": "lighting", "system": "S2b", "per_system": {},
+    }
+    (results_dir / "instances" / "lighting_0011.json").write_text(json.dumps(record))
+    logs_dir = tmp_path / "logs"
+    logs_dir.mkdir()
+    (logs_dir / "s1_lighting11.log").write_text(
+        "usage={'completion_tokens': 10, 'prompt_tokens': 20, 'cost': 0.003, "
+        "'cost_details': {'uncached_input': 0.001}}\n"
+        "usage={'completion_tokens': 10, 'prompt_tokens': 20, 'cost': 0.002, "
+        "'cost_details': {'uncached_input': 0.001}}\n"
+    )
+    return clone, bench_data, results_dir, logs_dir, script
+
+
+def test_build_s1_metadata_merges_instances(tmp_path):
+    clone, bench_data, results_dir, logs_dir, script = _s1_fixture(tmp_path)
+    meta_path = results_dir / "s1_official_metadata.json"
+    meta = build_s1_metadata(clone, meta_path)
+    assert meta["output_dir_name"] == "outputs_s1"
+    assert set(meta["lighting"]) == {"lighting11"}
+    assert meta_path.is_file()
+
+
+def test_merge_s1_results_computes_metrics_and_cost(tmp_path):
+    clone, bench_data, results_dir, logs_dir, script = _s1_fixture(tmp_path)
+    counts = merge_s1_results(results_dir, clone, bench_data, logs_dir)
+    assert counts == {"merged": 1, "skipped": 0}
+    rec = json.loads((results_dir / "instances" / "lighting_0011.json").read_text())
+    row = rec["per_system"]["S1"]
+    assert row["improvement_ratio"] == pytest.approx(0.1 / 400.0)
+    assert row["success"] is True
+    assert row["final_param_error"] == pytest.approx(0.1 / 400.0 * 100.0)
+    assert row["est_usd_total"] == pytest.approx(0.005)
+    assert row["metric_formula"] == "amendment-1"
+
+
+def test_s1_zero_proposal_scores_as_start_scene(tmp_path):
+    clone, bench_data, results_dir, logs_dir, script = _s1_fixture(tmp_path)
+    info = {"proposal_edits_paths": [], "selected_edit_path": "system//abs/start.py"}
+    metrics = s1_metrics_for_instance(clone, bench_data, "lighting11", info)
+    assert metrics["improvement_ratio"] == pytest.approx(1.0)
+    assert metrics["success"] is False
+    assert metrics["proposals"] == 0
+
+
+def test_load_eval_scores_maps_s1_selected_scores(tmp_path):
+    s1_eval = tmp_path / "outputs_s1"
+    (s1_eval / "lighting11").mkdir(parents=True)
+    (s1_eval / "lighting11" / "scores.json").write_text(json.dumps({
+        "0_abc": {"avg_n_clip": 0.2, "avg_pl": 0.05},
+        "selected_scores": ["0_abc", {"avg_n_clip": 0.2, "avg_pl": 0.05}],
+        "best_n_clip": ["0_abc", 0.2], "best_pl": ["0_abc", 0.05],
+    }))
+    records = [{"instance_id": "lighting_0011", "blender_instance_id": "lighting11"}]
+    scores = load_eval_scores(None, records, s1_eval)
+    assert scores["lighting_0011:S1"]["photometric"] == pytest.approx(0.05)
+    assert scores["lighting_0011:S1"]["clip_similarity"] == pytest.approx(0.8)
