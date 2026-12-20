@@ -1,7 +1,7 @@
 {
   "results_schema_version": 1,
   "run_id": "blendloop-results",
-  "generated_utc": "2026-12-20T08:58:31Z",
+  "generated_utc": "2026-12-20T09:01:18Z",
   "n_instances": 30,
   "families": {
     "lighting": 15,
@@ -59,8 +59,8 @@
     "S2b": {
       "label": "Deterministic + Stage-2 Micro-Polish",
       "metrics": {
-        "B1_photometric": 0.007896,
-        "B1_clip": 0.975203,
+        "B1_photometric": 0.007889,
+        "B1_clip": 0.975769,
         "B1_chamfer": null,
         "B2_median_improvement_ratio": 1.0,
         "B3_success_rate": 0.433333,
