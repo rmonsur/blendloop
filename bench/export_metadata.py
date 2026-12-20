@@ -197,7 +197,12 @@ def build_metadata(
         selected_path: Optional[str] = None
         seen_keys = set()
         for row_system, suffix, edits in _round_edit_sets(record):
-            key = "%s:%s" % (row_system, json.dumps(edits, sort_keys=True, separators=(",", ":")))
+            # Dedup within a (system, suffix) only: the headline "selected"
+            # entry must always be written even when its edits equal a round
+            # winner, otherwise evaluation.py would never see the instance.
+            key = "%s:%s:%s" % (
+                row_system, suffix, json.dumps(edits, sort_keys=True, separators=(",", ":"))
+            )
             if key in seen_keys:
                 continue
             seen_keys.add(key)

@@ -503,3 +503,18 @@ def test_export_includes_ablation_system_selected_proposals(tmp_path):
     assert "placement_0011_S2b_selected.py" in names
     assert Path(info["selected_edit_path"]).name == "placement_0011_S2b_selected.py"
     assert "0.1" in Path([p for p in info["proposal_edits_paths"] if p.endswith("S2a_selected.py")][0]).read_text()
+
+
+def test_export_keeps_selected_when_best_edits_duplicates_round_winner(tmp_path):
+    output = make_loop_output(tmp_path)
+    duplicate = [{"op": "set_transform", "object": "Chair", "location": [0.2, 0.0, 0.0]}]
+    output["rounds"][0]["dsl"]["candidates"][0]["edits"] = duplicate
+    output["best_edits"] = duplicate
+    metadata = export([output], tmp_path / "results" / "official_metadata.json")
+    assert set(metadata["placement"]) == {"placement11"}
+    info = metadata["placement"]["placement11"]
+    names = [Path(p).name for p in info["proposal_edits_paths"]]
+    assert "placement_0011_S2b_selected.py" in names
+    assert "placement_0011_S2b_r0.py" in names
+    assert Path(info["selected_edit_path"]).name == "placement_0011_S2b_selected.py"
+    assert Path(info["selected_edit_path"]).is_file()

@@ -175,7 +175,7 @@ def _render_pair(instance_dir: Path, best_edits: List[Dict[str, Any]]) -> Tuple[
     exec(compile(start_source, str(instance_dir / "start.py"), "exec"), {"__name__": "__main__"})
     if best_edits:
         code = edits_to_bpy_code(best_edits)
-        exec(compile(code, "<best_edits>", "exec"), {"__name__": "__main__"})
+        exec(compile(code, "<best_edits>", "exec"), {"__name__": "__main__", "bpy": bpy})
     bpy.context.view_layer.update()
     _install_novel_camera(bpy.context.scene)
     _configure_render(bpy.context.scene, final_png)
