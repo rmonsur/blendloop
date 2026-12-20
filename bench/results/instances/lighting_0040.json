@@ -197,7 +197,11 @@
   },
   "improvement_ratio": 0.806976126358718,
   "success": true,
-  "b1": null,
+  "b1": {
+    "photometric": 0.012372509110718966,
+    "clip_similarity": 0.9904693216085434,
+    "chamfer": null
+  },
   "b6_heldout": {
     "photometric": 0.0,
     "silhouette_iou": 1.0

@@ -1,7 +1,7 @@
 {
   "results_schema_version": 1,
   "run_id": "blendloop-results",
-  "generated_utc": "2026-12-20T07:54:25Z",
+  "generated_utc": "2026-12-20T08:58:31Z",
   "n_instances": 30,
   "families": {
     "lighting": 15,
@@ -11,6 +11,9 @@
     "S0": {
       "label": "Start scene (baseline)",
       "metrics": {
+        "B1_photometric": 0.013716,
+        "B1_clip": 0.959994,
+        "B1_chamfer": null,
         "B2_median_improvement_ratio": 1.0,
         "B3_success_rate": 0.0
       }
@@ -39,8 +42,8 @@
     "S2a": {
       "label": "Deterministic VLM-only",
       "metrics": {
-        "B1_photometric": null,
-        "B1_clip": null,
+        "B1_photometric": 0.008776,
+        "B1_clip": 0.973763,
         "B1_chamfer": null,
         "B2_median_improvement_ratio": 1.0,
         "B3_success_rate": 0.4,
@@ -56,8 +59,8 @@
     "S2b": {
       "label": "Deterministic + Stage-2 Micro-Polish",
       "metrics": {
-        "B1_photometric": null,
-        "B1_clip": null,
+        "B1_photometric": 0.007896,
+        "B1_clip": 0.975203,
         "B1_chamfer": null,
         "B2_median_improvement_ratio": 1.0,
         "B3_success_rate": 0.433333,
