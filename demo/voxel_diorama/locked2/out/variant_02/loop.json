@@ -1,0 +1,338 @@
+{
+  "beam_v": [
+    1.1907871417992852,
+    1.192693010175955
+  ],
+  "best_edits": [
+    {
+      "location": [
+        1.08,
+        -1.16,
+        0.22999999999999998
+      ],
+      "object": "House",
+      "op": "set_transform"
+    },
+    {
+      "location": [
+        2.1999999999999997,
+        2.94,
+        0.0
+      ],
+      "object": "Tree2",
+      "op": "set_transform"
+    },
+    {
+      "location": [
+        -2.1,
+        2.9,
+        0.0
+      ],
+      "object": "Tree1",
+      "op": "set_transform"
+    }
+  ],
+  "best_v": 1.1907871417992852,
+  "blender_version": "5.3.1",
+  "budget_s": 60.0,
+  "cameras": [
+    "Camera",
+    "Camera2"
+  ],
+  "est_usd_total": 0.076742179,
+  "final": {
+    "V": 1.1907871417992852,
+    "est_usd_at_reference_price": 1.0781943999999999,
+    "est_usd_total": 0.076742179,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 4,
+      "glm-5p3-flash": 1
+    },
+    "rounds_completed": 5
+  },
+  "final_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/voxel_diorama/locked2/out/variant_02/tmp/renders/render_0091_rgb.png",
+  "max_tokens": 8192,
+  "model_mix": {
+    "deepseek-v4p1-flash-1214-ultrafast": 4,
+    "glm-5p3-flash": 1
+  },
+  "prefix_hash": "71405ffdc7257e5a92b0f2a761c6f1ea46bfa1d23b82a18fff3670e9fc7bfc8b",
+  "reasoning_effort": "low",
+  "rounds": [
+    {
+      "V_after_polish": 1.1948302469088963,
+      "V_before_polish": 1.1955426632958814,
+      "cache_hit_pct": 96.1172069041406,
+      "cached_tokens": 30572,
+      "candidate_render": "rounds/r0_candidate.png",
+      "completion_tokens": 13691,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  1.146666666666667,
+                  -1.1199999999999999,
+                  0.14666666666666672
+                ],
+                "object": "House",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  2.686666666666666,
+                  2.98,
+                  0.0
+                ],
+                "object": "Tree2",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Stronger House shift toward the red centre lobe with a Tree2 correction. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.021213628999999998,
+      "est_usd_at_reference_price": 0.28487439999999997,
+      "heatmap": "rounds/r0_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 1302.6379579678178,
+      "prompt_tokens": 31807,
+      "render_ms": 281.77233319729567,
+      "requested_model": "auto",
+      "round_idx": 0,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 984.3762051900037,
+      "ttft_ms": 5586.278874892741,
+      "v_score": 1.1948302469088963
+    },
+    {
+      "V_after_polish": 1.192693010175955,
+      "V_before_polish": 1.1934415103728693,
+      "cache_hit_pct": 92.062188325022,
+      "cached_tokens": 15692,
+      "candidate_render": "rounds/r1_candidate.png",
+      "completion_tokens": 7951,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -2.2199999999999998,
+                  2.8400000000000003,
+                  0.08
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  1.3800000000000001,
+                  -1.22,
+                  0.15
+                ],
+                "object": "House",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Move Tree1 right and nudge House slightly toward camera (+X,-Y) to close the red band along the house's lower edge. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.012543719000000002,
+      "est_usd_at_reference_price": 0.16757039999999998,
+      "heatmap": "rounds/r1_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 1304.3810417875648,
+      "prompt_tokens": 17045,
+      "render_ms": 47.697000205516815,
+      "requested_model": "auto",
+      "round_idx": 1,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 930.7925924790292,
+      "ttft_ms": 8542.182290926576,
+      "v_score": 1.192693010175955
+    },
+    {
+      "V_after_polish": 1.1907871417992852,
+      "V_before_polish": 1.1920130879865964,
+      "cache_hit_pct": 91.88511635511472,
+      "cached_tokens": 16860,
+      "candidate_render": "rounds/r2_candidate.png",
+      "completion_tokens": 7136,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  1.08,
+                  -1.16,
+                  0.22999999999999998
+                ],
+                "object": "House",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  2.1999999999999997,
+                  2.94,
+                  0.0
+                ],
+                "object": "Tree2",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  -2.1,
+                  2.9,
+                  0.0
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Conservative House/Tree2 shift plus small Tree1 nudge toward the reference back-left tree. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.011380395,
+      "est_usd_at_reference_price": 0.152048,
+      "heatmap": "rounds/r2_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 1302.134667057544,
+      "prompt_tokens": 18349,
+      "render_ms": 41.453542187809944,
+      "requested_model": "auto",
+      "round_idx": 2,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 946.0646636482703,
+      "ttft_ms": 7542.824792210013,
+      "v_score": 1.1907871417992852
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 95.3265836847022,
+      "cached_tokens": 37756,
+      "candidate_render": "rounds/r3_candidate.png",
+      "completion_tokens": 9401,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  1.08,
+                  -1.16,
+                  0.22999999999999998
+                ],
+                "object": "House",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  2.1999999999999997,
+                  2.94,
+                  0.0
+                ],
+                "object": "Tree2",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  -2.1,
+                  2.9,
+                  0.0
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Conservative House/Tree2 shift plus small Tree1 nudge toward the reference back-left tree. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.015059916999999999,
+      "est_usd_at_reference_price": 0.2029752,
+      "heatmap": "rounds/r3_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 39607,
+      "render_ms": 39.87929131835699,
+      "requested_model": "auto",
+      "round_idx": 3,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 415.8650927468769,
+      "ttft_ms": 2907.192791812122,
+      "v_score": 1.1907871417992852
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 45.92162010125633,
+      "cached_tokens": 19592,
+      "candidate_render": "rounds/r4_candidate.png",
+      "completion_tokens": 8726,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  1.08,
+                  -1.16,
+                  0.22999999999999998
+                ],
+                "object": "House",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  2.1999999999999997,
+                  2.94,
+                  0.0
+                ],
+                "object": "Tree2",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  -2.1,
+                  2.9,
+                  0.0
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Conservative House/Tree2 shift plus small Tree1 nudge toward the reference back-left tree. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.016544519,
+      "est_usd_at_reference_price": 0.2707264,
+      "heatmap": "rounds/r4_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 42664,
+      "render_ms": 0.0,
+      "requested_model": "auto",
+      "round_idx": 4,
+      "served_model": "glm-5p3-flash",
+      "tps": 80.76405671523244,
+      "ttft_ms": 6611.852124799043,
+      "v_score": 1.1907871417992852
+    }
+  ],
+  "rounds_completed": 5,
+  "start_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/voxel_diorama/locked2/out/variant_02/tmp/renders/render_0001_rgb.png",
+  "start_v": 1.200588167769303,
+  "stop_reason": "budget",
+  "system": "S2b-v2-two-view",
+  "task_text": "Move the House, trees, lamp posts and rocks so both rendered views match the references.",
+  "two_view": true,
+  "wall_clock_s": 70.3
+}

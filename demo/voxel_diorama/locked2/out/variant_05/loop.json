@@ -1,0 +1,128 @@
+{
+  "beam_v": [
+    1.1943391463878412,
+    1.19445831633349
+  ],
+  "best_edits": [],
+  "best_v": 1.1943391463878412,
+  "blender_version": "5.3.1",
+  "budget_s": 60.0,
+  "cameras": [
+    "Camera",
+    "Camera2"
+  ],
+  "est_usd_total": 0.061479363,
+  "final": {
+    "V": 1.1943391463878412,
+    "est_usd_at_reference_price": 0.8253108,
+    "est_usd_total": 0.061479363,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 3
+    },
+    "rounds_completed": 3
+  },
+  "final_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/voxel_diorama/locked2/out/variant_05/tmp/renders/render_0001_rgb.png",
+  "max_tokens": 8192,
+  "model_mix": {
+    "deepseek-v4p1-flash-1214-ultrafast": 3
+  },
+  "prefix_hash": "71405ffdc7257e5a92b0f2a761c6f1ea46bfa1d23b82a18fff3670e9fc7bfc8b",
+  "reasoning_effort": "low",
+  "rounds": [
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 96.1172069041406,
+      "cached_tokens": 30572,
+      "candidate_render": "rounds/r0_candidate.png",
+      "completion_tokens": 10996,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [],
+            "rationale": "initial scene"
+          }
+        ]
+      },
+      "est_usd": 0.017171129,
+      "est_usd_at_reference_price": 0.23097440000000002,
+      "heatmap": "rounds/r0_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 31807,
+      "render_ms": 262.2247920371592,
+      "requested_model": "auto",
+      "round_idx": 0,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 744.2349904821175,
+      "ttft_ms": 3767.6272089593112,
+      "v_score": 1.1943391463878412
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 93.13843710479104,
+      "cached_tokens": 31668,
+      "candidate_render": "rounds/r1_candidate.png",
+      "completion_tokens": 16384,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [],
+            "rationale": "initial scene"
+          }
+        ]
+      },
+      "est_usd": 0.025672551000000002,
+      "est_usd_at_reference_price": 0.34334560000000003,
+      "heatmap": "rounds/r1_heatmap.png",
+      "invalid_json_count": 1,
+      "polish_ms": 0.0,
+      "prompt_tokens": 34001,
+      "render_ms": 0.0,
+      "requested_model": "auto",
+      "round_idx": 1,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 1022.1322875355585,
+      "ttft_ms": 8014.618166256696,
+      "v_score": 1.1943391463878412
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 96.77455766571663,
+      "cached_tokens": 34294,
+      "candidate_render": "rounds/r2_candidate.png",
+      "completion_tokens": 11978,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [],
+            "rationale": "initial scene"
+          }
+        ]
+      },
+      "est_usd": 0.018635683,
+      "est_usd_at_reference_price": 0.2509908,
+      "heatmap": "rounds/r2_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 35437,
+      "render_ms": 60.89029088616371,
+      "requested_model": "auto",
+      "round_idx": 2,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 776.7870877141928,
+      "ttft_ms": 4873.9224169403315,
+      "v_score": 1.1943391463878412
+    }
+  ],
+  "rounds_completed": 3,
+  "start_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/voxel_diorama/locked2/out/variant_05/tmp/renders/render_0001_rgb.png",
+  "start_v": 1.1943391463878412,
+  "stop_reason": "stall",
+  "system": "S2b-v2-two-view",
+  "task_text": "Move the House, trees, lamp posts and rocks so both rendered views match the references.",
+  "two_view": true,
+  "wall_clock_s": 49.3
+}

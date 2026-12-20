@@ -1,0 +1,44 @@
+{
+  "best_edits": [],
+  "est_usd_total": 0.061479363,
+  "goal_sha256": "71a51394af563fa2834616ba5bc924eb8e118c2900b21d1fc42b65aba36f0cce",
+  "lock_commit": "f0c2f97ac21e560da8e74a06d4695c002928b492",
+  "model_mix": {
+    "deepseek-v4p1-flash-1214-ultrafast": 3
+  },
+  "rounds_completed": 3,
+  "scores": {
+    "house_yaw_error_deg": 30.0,
+    "house_yaw_matched": false,
+    "mean_position_error_m": {
+      "final": 0.6157,
+      "start": 0.6157
+    },
+    "moved_objects": {
+      "House": {
+        "final_m": 1.513,
+        "start_m": 1.513
+      },
+      "Tree1": {
+        "final_m": 1.404,
+        "start_m": 1.404
+      },
+      "Tree2": {
+        "final_m": 1.393,
+        "start_m": 1.393
+      }
+    },
+    "moved_wrongly": [],
+    "objects_within_hit_radius": {
+      "final": 4,
+      "of": 7,
+      "start": 4
+    },
+    "ratio": 1.0,
+    "success": false
+  },
+  "status": "scored",
+  "stop_reason": "stall",
+  "two_view": true,
+  "variant": "variant_05"
+}

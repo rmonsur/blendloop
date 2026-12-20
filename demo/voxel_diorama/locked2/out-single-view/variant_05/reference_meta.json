@@ -1,0 +1,12 @@
+{
+  "blender_version": "5.3.1",
+  "cameras": [
+    "Camera",
+    "Camera2"
+  ],
+  "goal_sha256": "71a51394af563fa2834616ba5bc924eb8e118c2900b21d1fc42b65aba36f0cce",
+  "lock_commit": "f0c2f97ac21e560da8e74a06d4695c002928b492",
+  "locked": true,
+  "two_view": true,
+  "variant": "variant_05"
+}

@@ -1,0 +1,55 @@
+{
+  "best_edits": [
+    {
+      "object": "House",
+      "op": "set_transform",
+      "rotation_euler_deg": [
+        -5.0,
+        11.0,
+        28.5
+      ]
+    }
+  ],
+  "est_usd_total": 0.090811925,
+  "goal_sha256": "73e8e1b1cf408aaa64ed2a446f66a65832fefbeebb7f1a7597f54e3726253caa",
+  "lock_commit": "f0c2f97ac21e560da8e74a06d4695c002928b492",
+  "model_mix": {
+    "deepseek-v4p1-flash-1214-ultrafast": 5,
+    "glm-5p3-flash": 1
+  },
+  "rounds_completed": 6,
+  "scores": {
+    "house_yaw_error_deg": 43.5,
+    "house_yaw_matched": false,
+    "mean_position_error_m": {
+      "final": 0.6541,
+      "start": 0.6541
+    },
+    "moved_objects": {
+      "House": {
+        "final_m": 1.2,
+        "start_m": 1.2
+      },
+      "Tree1": {
+        "final_m": 1.253,
+        "start_m": 1.253
+      },
+      "Tree2": {
+        "final_m": 2.126,
+        "start_m": 2.126
+      }
+    },
+    "moved_wrongly": [],
+    "objects_within_hit_radius": {
+      "final": 4,
+      "of": 7,
+      "start": 4
+    },
+    "ratio": 1.0,
+    "success": false
+  },
+  "status": "scored",
+  "stop_reason": "budget",
+  "two_view": true,
+  "variant": "variant_04"
+}

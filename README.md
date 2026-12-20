@@ -504,6 +504,39 @@ details in `demo/loop_movie/README.md`.
 | Light energy relative % | 10.46 | 6.76 |
 | Improvement ratio (final/start) | — | **0.7335 (success)** |
 
+### Stretch: two-view verifier (`demo/voxel_diorama/locked2/`, 5 new locked goals)
+
+To test the 2D-vs-3D miss directly, a second fixed camera (`Camera2` at
+`(-11, -9, 17)`, opposite side of the island) was added behind an optional
+two-view path: the worker renders both cameras, the verifier scores both
+(`verifier.score_views`, V = mean of the two view scores), and the prompt still
+shows the primary view. New goals were generated with seed 20261220 and
+committed before any run (`locked2/goals/LOCK.json`, commit `f0c2f97`); both
+cameras' visibility is checked by the generator. A single-view control ran the
+unchanged pre-freeze loop on the same locked2 goals so the comparison is
+paired.
+
+| Variant | Single-view ratio (success) | Two-view ratio (success) |
+| :--- | ---: | ---: |
+| variant_01 | 0.937 (yes) | 1.011 (no) |
+| variant_02 | 0.680 (yes) | 0.369 (yes) |
+| variant_03 | 0.756 (yes) | 0.711 (yes) |
+| variant_04 | 1.049 (no) | 1.000 (no) |
+| variant_05 | 0.823 (yes) | 1.000 (no) |
+| **Success** | **4/5** | **2/5** |
+
+**Honest result: the stretch did not work on this set.** The two-view verifier
+won on 2 variants (variant_02 and variant_03) and lost on 3, finishing with
+2/5 success vs 4/5 for the single-view control. Caveats: N=5 is small; the
+prompt still shows only the primary render/heatmap, so the model never sees
+the second view; the two views are averaged 50/50 without re-tuning weights;
+and the locked2 goals are a new seed, so these numbers are not comparable to
+the earlier locked/out-post-freeze 3/5. The optional two-view path is kept
+(default off; single-view code and all earlier results unchanged) and the
+negative result is reported as-is. Assets and JSON live in
+`demo/voxel_diorama/locked2/out/` (two-view) and `locked2/out-single-view/`
+(control).
+
 ### Real input: guard tower showcase (`demo/showcase/`, qualitative)
 
 Run on the user's own voxel guard tower image (no hidden goal exists for an
@@ -620,6 +653,10 @@ with 30-second install steps.
   (0.00789 / 0.976), matching its edge on success rate; the deterministic
   verifier did not beat it on this split. S3/S4 are race-only and have no
   official B1. Chamfer distance is not implemented in upstream `evaluation.py`.
+- **Two-view stretch (locked2):** adding a second camera to the verifier did
+  not improve the 5 locked2 voxel goals (2/5 success vs 4/5 for the single-view
+  control on the same goals); reported in full above and kept behind an
+  optional default-off path.
 - **Placement stall cases:** 7 Placement instances ended with ratio 1.000
   (`stop_reason = "stall"`, `best_edits = []`): the loop found nothing better
   than the start scene within its 3-round stall window. These pre-freeze S2b

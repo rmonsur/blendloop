@@ -1,0 +1,202 @@
+{
+  "beam_v": [
+    1.2282924986018762,
+    1.2294673245291832
+  ],
+  "best_edits": [
+    {
+      "location": [
+        -3.3699999999999988,
+        0.9650000000000001,
+        0.12500000000000006
+      ],
+      "object": "Tree1",
+      "op": "set_transform"
+    }
+  ],
+  "best_v": 1.2282924986018762,
+  "blender_version": "5.3.1",
+  "budget_s": 60.0,
+  "est_usd_total": 0.05518065800000001,
+  "final": {
+    "V": 1.2282924986018762,
+    "est_usd_at_reference_price": 0.7411487999999999,
+    "est_usd_total": 0.05518065800000001,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 4
+    },
+    "rounds_completed": 4
+  },
+  "final_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/voxel_diorama/locked2/out-single-view/variant_05/tmp/renders/render_0016_rgb.png",
+  "max_tokens": 8192,
+  "model_mix": {
+    "deepseek-v4p1-flash-1214-ultrafast": 4
+  },
+  "prefix_hash": "71405ffdc7257e5a92b0f2a761c6f1ea46bfa1d23b82a18fff3670e9fc7bfc8b",
+  "reasoning_effort": "low",
+  "rounds": [
+    {
+      "V_after_polish": 1.2282924986018762,
+      "V_before_polish": 1.2298423628541173,
+      "cache_hit_pct": 93.7145736238821,
+      "cached_tokens": 14880,
+      "candidate_render": "rounds/r0_candidate.png",
+      "completion_tokens": 3690,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -3.3699999999999988,
+                  0.9650000000000001,
+                  0.12500000000000006
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Move Tree1 along -Y (screen left-down) to clear the blue excess in the upper-left. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.00601341,
+      "est_usd_at_reference_price": 0.080768,
+      "heatmap": "rounds/r0_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 816.9020838104188,
+      "prompt_tokens": 15878,
+      "render_ms": 395.87245788425207,
+      "requested_model": "auto",
+      "round_idx": 0,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 785.8400775446696,
+      "ttft_ms": 4695.611875038594,
+      "v_score": 1.2282924986018762
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 95.51054008761356,
+      "cached_tokens": 32486,
+      "candidate_render": "rounds/r1_candidate.png",
+      "completion_tokens": 16384,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -3.3699999999999988,
+                  0.9650000000000001,
+                  0.12500000000000006
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Move Tree1 along -Y (screen left-down) to clear the blue excess in the upper-left. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.025376027000000002,
+      "est_usd_at_reference_price": 0.34028519999999995,
+      "heatmap": "rounds/r1_heatmap.png",
+      "invalid_json_count": 1,
+      "polish_ms": 0.0,
+      "prompt_tokens": 34013,
+      "render_ms": 0.0,
+      "requested_model": "auto",
+      "round_idx": 1,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 1168.0319686990226,
+      "ttft_ms": 7013.506667222828,
+      "v_score": 1.2282924986018762
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 96.56547502036003,
+      "cached_tokens": 34386,
+      "candidate_render": "rounds/r2_candidate.png",
+      "completion_tokens": 9705,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -3.3699999999999988,
+                  0.9650000000000001,
+                  0.12500000000000006
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Move Tree1 along -Y (screen left-down) to clear the blue excess in the upper-left. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.015256827,
+      "est_usd_at_reference_price": 0.20586919999999997,
+      "heatmap": "rounds/r2_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 35609,
+      "render_ms": 70.46895893290639,
+      "requested_model": "auto",
+      "round_idx": 2,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 558.474435621776,
+      "ttft_ms": 2709.1660844162107,
+      "v_score": 1.2282924986018762
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 92.42408321950194,
+      "cached_tokens": 17592,
+      "candidate_render": "rounds/r3_candidate.png",
+      "completion_tokens": 5247,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -3.3699999999999988,
+                  0.9650000000000001,
+                  0.12500000000000006
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Move Tree1 along -Y (screen left-down) to clear the blue excess in the upper-left. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.008534394,
+      "est_usd_at_reference_price": 0.11422639999999999,
+      "heatmap": "rounds/r3_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 19034,
+      "render_ms": 86.33204130455852,
+      "requested_model": "auto",
+      "round_idx": 3,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 848.9316925216416,
+      "ttft_ms": 6180.709291715175,
+      "v_score": 1.2282924986018762
+    }
+  ],
+  "rounds_completed": 4,
+  "start_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/voxel_diorama/locked2/out-single-view/variant_05/tmp/renders/render_0001_rgb.png",
+  "start_v": 1.230877980520531,
+  "stop_reason": "stall",
+  "system": "S2b-v2",
+  "task_text": "Move the House, trees, lamp posts and rocks so the rendered scene matches the reference image.",
+  "wall_clock_s": 45.8
+}
