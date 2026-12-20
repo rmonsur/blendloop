@@ -196,6 +196,27 @@ P0_FAMILIES = ("placement", "lighting")
 BREAKDOWN_SYSTEMS = ("S1", "S2a", "S2b")
 
 
+def _add_final_param_error(
+    system: str, records: List[Dict[str, Any]], metrics: Dict[str, Any]
+) -> Dict[str, Any]:
+    """Median final B2 parameter error for the S2a/S2b rows (same records)."""
+    if system not in ("S2a", "S2b"):
+        return metrics
+    final_errors = []
+    for record in records:
+        row = _system_rows(record).get(system)
+        if row is None:
+            continue
+        value = row.get("final_param_error")
+        if value is None and record.get("system") == system:
+            value = ((record.get("param_errors") or {}).get("final") or {}).get("total")
+        if value is not None:
+            final_errors.append(float(value))
+    if final_errors:
+        metrics["B2_median_final_param_error"] = _round(_median(final_errors))
+    return metrics
+
+
 def build_summary(
     records: List[Dict[str, Any]],
     eval_scores: Optional[Dict[str, Dict[str, Any]]] = None,
@@ -217,21 +238,10 @@ def build_summary(
         metrics = _metrics_for_system(system, p0_records, eval_scores)
         if not metrics:
             continue
-        if system in ("S2a", "S2b"):
-            final_errors = []
-            for record in records:
-                rows = _system_rows(record)
-                row = rows.get(system)
-                if row is None:
-                    continue
-                value = row.get("final_param_error")
-                if value is None and record.get("system") == system:
-                    value = ((record.get("param_errors") or {}).get("final") or {}).get("total")
-                if value is not None:
-                    final_errors.append(float(value))
-            if final_errors:
-                metrics["B2_median_final_param_error"] = _round(_median(final_errors))
-        systems[system] = {"label": label, "metrics": metrics}
+        systems[system] = {
+            "label": label,
+            "metrics": _add_final_param_error(system, p0_records, metrics),
+        }
     cost_per_solved = [
         {"system": system,
          "usd_per_solved_scene": systems[system]["metrics"].get("B7_usd_per_solved_scene")}
@@ -244,7 +254,7 @@ def build_summary(
         for system in BREAKDOWN_SYSTEMS:
             metrics = _metrics_for_system(system, family_records, eval_scores)
             if metrics:
-                rows[system] = metrics
+                rows[system] = _add_final_param_error(system, family_records, metrics)
         if rows:
             family_breakdown[family] = rows
     return {
