@@ -1,0 +1,195 @@
+{
+  "beam_v": [
+    1.2407279866783434,
+    1.2407279866783434
+  ],
+  "best_edits": [
+    {
+      "location": [
+        0.0,
+        0.4,
+        0.0
+      ],
+      "object": "Rock1",
+      "op": "set_transform"
+    },
+    {
+      "location": [
+        -0.3,
+        -0.3,
+        0.0
+      ],
+      "object": "LampPost1",
+      "op": "set_transform"
+    }
+  ],
+  "best_v": 1.2407279866783434,
+  "blender_version": "5.3.1",
+  "budget_s": 60.0,
+  "est_usd_total": 0.034431952,
+  "final": {
+    "V": 1.2407279866783434,
+    "est_usd_total": 0.034431952,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 3
+    },
+    "rounds_completed": 3
+  },
+  "final_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/voxel_diorama/locked/out/variant_01/tmp/renders/render_0005_rgb.png",
+  "max_tokens": 8192,
+  "model_mix": {
+    "deepseek-v4p1-flash-1214-ultrafast": 3
+  },
+  "prefix_hash": "2d2a44394ebc7cbcc0529f4693d43ace1f45b48ee73abb7c6504b952016e92bb",
+  "reasoning_effort": "low",
+  "rounds": [
+    {
+      "V_after_polish": 1.2407279866783434,
+      "V_before_polish": 1.2407279866783434,
+      "cache_hit_pct": 49.32567511820518,
+      "cached_tokens": 15544,
+      "candidate_render": "rounds/r0_candidate.png",
+      "completion_tokens": 9528,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  0.0,
+                  0.4,
+                  0.0
+                ],
+                "object": "Rock1",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  -0.3,
+                  -0.3,
+                  0.0
+                ],
+                "object": "LampPost1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Nudge Rock1 and LampPost1 toward the red residual near the bottom-center."
+          }
+        ]
+      },
+      "est_usd": 0.020389183,
+      "heatmap": "rounds/r0_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 897.7240002714097,
+      "prompt_tokens": 31513,
+      "render_ms": 418.0639171972871,
+      "requested_model": "auto",
+      "round_idx": 0,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 519.4250535825215,
+      "ttft_ms": 2572.0746251754463,
+      "v_score": 1.2407279866783434
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 94.30322150094037,
+      "cached_tokens": 15544,
+      "candidate_render": "rounds/r1_candidate.png",
+      "completion_tokens": 5927,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  0.0,
+                  0.4,
+                  0.0
+                ],
+                "object": "Rock1",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  -0.3,
+                  -0.3,
+                  0.0
+                ],
+                "object": "LampPost1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Nudge Rock1 and LampPost1 toward the red residual near the bottom-center."
+          }
+        ]
+      },
+      "est_usd": 0.009351433000000001,
+      "heatmap": "rounds/r1_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 16483,
+      "render_ms": 117.16933315619826,
+      "requested_model": "auto",
+      "round_idx": 1,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 896.5657085922454,
+      "ttft_ms": 6610.781500115991,
+      "v_score": 1.2407279866783434
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 94.18631530282016,
+      "cached_tokens": 16298,
+      "candidate_render": "rounds/r2_candidate.png",
+      "completion_tokens": 2800,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  0.0,
+                  0.4,
+                  0.0
+                ],
+                "object": "Rock1",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  -0.3,
+                  -0.3,
+                  0.0
+                ],
+                "object": "LampPost1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Nudge Rock1 and LampPost1 toward the red residual near the bottom-center."
+          }
+        ]
+      },
+      "est_usd": 0.004691336,
+      "heatmap": "rounds/r2_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 17304,
+      "render_ms": 65.79100014641881,
+      "requested_model": "auto",
+      "round_idx": 2,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 652.825547529078,
+      "ttft_ms": 4289.047833066434,
+      "v_score": 1.2407279866783434
+    }
+  ],
+  "rounds_completed": 3,
+  "start_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/voxel_diorama/locked/out/variant_01/tmp/renders/render_0001_rgb.png",
+  "start_v": 1.2420506253805006,
+  "stop_reason": "stall",
+  "system": "voxel-locked",
+  "task_text": "Move the House, trees, lamp posts and rocks so the rendered scene matches the reference image.",
+  "wall_clock_s": 30.1
+}

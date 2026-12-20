@@ -1,0 +1,225 @@
+{
+  "beam_v": [
+    1.2197142999281843,
+    1.2222289282564054
+  ],
+  "best_edits": [
+    {
+      "object": "House",
+      "op": "set_transform",
+      "rotation_euler_deg": [
+        19.0,
+        11.5,
+        19.0
+      ]
+    }
+  ],
+  "best_v": 1.2197142999281843,
+  "blender_version": "5.3.1",
+  "budget_s": 60.0,
+  "est_usd_total": 0.084264719,
+  "final": {
+    "V": 1.2197142999281843,
+    "est_usd_total": 0.084264719,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 5
+    },
+    "rounds_completed": 5
+  },
+  "final_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/voxel_diorama/locked/out/variant_05/tmp/renders/render_0020_rgb.png",
+  "max_tokens": 8192,
+  "model_mix": {
+    "deepseek-v4p1-flash-1214-ultrafast": 5
+  },
+  "prefix_hash": "2d2a44394ebc7cbcc0529f4693d43ace1f45b48ee73abb7c6504b952016e92bb",
+  "reasoning_effort": "low",
+  "rounds": [
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 97.59796922100587,
+      "cached_tokens": 30758,
+      "candidate_render": "rounds/r0_candidate.png",
+      "completion_tokens": 9959,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [],
+            "rationale": "initial scene"
+          }
+        ]
+      },
+      "est_usd": 0.015437681000000002,
+      "heatmap": "rounds/r0_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 31515,
+      "render_ms": 353.91058400273323,
+      "requested_model": "auto",
+      "round_idx": 0,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 453.25029621119756,
+      "ttft_ms": 3898.50820787251,
+      "v_score": 1.240632405399971
+    },
+    {
+      "V_after_polish": 1.2197142999281843,
+      "V_before_polish": 1.235289812922191,
+      "cache_hit_pct": 94.60232459076249,
+      "cached_tokens": 15546,
+      "candidate_render": "rounds/r1_candidate.png",
+      "completion_tokens": 2109,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  19.0,
+                  11.5,
+                  19.0
+                ]
+              }
+            ],
+            "rationale": "Rotate House 30 deg about Z so its roof reads angled like the reference instead of island-aligned. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.0036049470000000003,
+      "heatmap": "rounds/r1_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 712.0676250196993,
+      "prompt_tokens": 16433,
+      "render_ms": 61.31320772692561,
+      "requested_model": "auto",
+      "round_idx": 1,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 623.7686772108765,
+      "ttft_ms": 3381.0610841028392,
+      "v_score": 1.2197142999281843
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 96.60263303205556,
+      "cached_tokens": 33240,
+      "candidate_render": "rounds/r2_candidate.png",
+      "completion_tokens": 16384,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  19.0,
+                  11.5,
+                  19.0
+                ]
+              }
+            ],
+            "rationale": "Rotate House 30 deg about Z so its roof reads angled like the reference instead of island-aligned. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.025247054999999997,
+      "heatmap": "rounds/r2_heatmap.png",
+      "invalid_json_count": 1,
+      "polish_ms": 0.0,
+      "prompt_tokens": 34409,
+      "render_ms": 0.0,
+      "requested_model": "auto",
+      "round_idx": 2,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 927.9100610079993,
+      "ttft_ms": 8828.441833145916,
+      "v_score": 1.2197142999281843
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 96.62915103515354,
+      "cached_tokens": 34772,
+      "candidate_render": "rounds/r3_candidate.png",
+      "completion_tokens": 9321,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  19.0,
+                  11.5,
+                  19.0
+                ]
+              }
+            ],
+            "rationale": "Rotate House 30 deg about Z so its roof reads angled like the reference instead of island-aligned. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.014679778999999999,
+      "heatmap": "rounds/r3_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 35985,
+      "render_ms": 129.49841702356935,
+      "requested_model": "auto",
+      "round_idx": 3,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 400.75182676373805,
+      "ttft_ms": 2817.2048749402165,
+      "v_score": 1.2197142999281843
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 96.70610128937923,
+      "cached_tokens": 36376,
+      "candidate_render": "rounds/r4_candidate.png",
+      "completion_tokens": 16384,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  19.0,
+                  11.5,
+                  19.0
+                ]
+              }
+            ],
+            "rationale": "Rotate House 30 deg about Z so its roof reads angled like the reference instead of island-aligned. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.025295257,
+      "heatmap": "rounds/r4_heatmap.png",
+      "invalid_json_count": 1,
+      "polish_ms": 0.0,
+      "prompt_tokens": 37615,
+      "render_ms": 0.0,
+      "requested_model": "auto",
+      "round_idx": 4,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 1004.0234782608856,
+      "ttft_ms": 8159.171749837697,
+      "v_score": 1.2197142999281843
+    }
+  ],
+  "rounds_completed": 5,
+  "start_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/voxel_diorama/locked/out/variant_05/tmp/renders/render_0001_rgb.png",
+  "start_v": 1.240632405399971,
+  "stop_reason": "stall",
+  "system": "voxel-locked",
+  "task_text": "Move the House, trees, lamp posts and rocks so the rendered scene matches the reference image.",
+  "wall_clock_s": 72.7
+}

@@ -1,0 +1,7 @@
+{
+  "blender_version": "5.3.1",
+  "goal_sha256": "03630ea84c06eac8ed44fc6c40b972801e2bdc93783f42ed7f1246184f83c12d",
+  "lock_commit": "493841ceb7955ad3e3aebbe1c2af6c1fd3ce5a29",
+  "locked": true,
+  "variant": "variant_04"
+}

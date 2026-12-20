@@ -1,0 +1,64 @@
+{
+  "best_edits": [
+    {
+      "location": [
+        0.0,
+        0.4,
+        0.0
+      ],
+      "object": "Rock1",
+      "op": "set_transform"
+    },
+    {
+      "location": [
+        -0.3,
+        -0.3,
+        0.0
+      ],
+      "object": "LampPost1",
+      "op": "set_transform"
+    }
+  ],
+  "est_usd_total": 0.034431952,
+  "goal_sha256": "6c33334e31b5210db3774c59218f6ae52ef384b5a93311c6629417b757ef2991",
+  "lock_commit": "493841ceb7955ad3e3aebbe1c2af6c1fd3ce5a29",
+  "model_mix": {
+    "deepseek-v4p1-flash-1214-ultrafast": 3
+  },
+  "rounds_completed": 3,
+  "scores": {
+    "house_yaw_error_deg": 0.0,
+    "house_yaw_matched": true,
+    "mean_position_error_m": {
+      "final": 1.6335,
+      "start": 0.7944
+    },
+    "moved_objects": {
+      "LampPost2": {
+        "final_m": 1.838,
+        "start_m": 1.838
+      },
+      "Rock1": {
+        "final_m": 4.768,
+        "start_m": 2.377
+      },
+      "Tree2": {
+        "final_m": 1.345,
+        "start_m": 1.345
+      }
+    },
+    "moved_wrongly": [
+      "LampPost1"
+    ],
+    "objects_within_hit_radius": {
+      "final": 3,
+      "of": 7,
+      "start": 4
+    },
+    "ratio": 2.0562,
+    "success": false
+  },
+  "status": "scored",
+  "stop_reason": "stall",
+  "variant": "variant_01"
+}

@@ -1,0 +1,177 @@
+{
+  "beam_v": [
+    1.2317940793143538,
+    1.2356192598548443
+  ],
+  "best_edits": [
+    {
+      "location": [
+        -1.46,
+        3.585,
+        0.08
+      ],
+      "object": "Tree1",
+      "op": "set_transform"
+    }
+  ],
+  "best_v": 1.2317940793143538,
+  "blender_version": "5.3.1",
+  "budget_s": 60.0,
+  "est_usd_total": 0.049446461,
+  "final": {
+    "V": 1.2317940793143538,
+    "est_usd_total": 0.049446461,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 3
+    },
+    "rounds_completed": 3
+  },
+  "final_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/voxel_diorama/locked/out/variant_02/tmp/renders/render_0027_rgb.png",
+  "max_tokens": 8192,
+  "model_mix": {
+    "deepseek-v4p1-flash-1214-ultrafast": 3
+  },
+  "prefix_hash": "2d2a44394ebc7cbcc0529f4693d43ace1f45b48ee73abb7c6504b952016e92bb",
+  "reasoning_effort": "low",
+  "rounds": [
+    {
+      "V_after_polish": 1.2357143934294867,
+      "V_before_polish": 1.236590190386509,
+      "cache_hit_pct": 96.0812311597652,
+      "cached_tokens": 30280,
+      "candidate_render": "rounds/r0_candidate.png",
+      "completion_tokens": 9117,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  0.2,
+                  -1.66,
+                  -0.2
+                ],
+                "object": "House",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  -2.06,
+                  -2.6,
+                  0.0
+                ],
+                "object": "LampPost1",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  2.3,
+                  -3.0,
+                  0.0
+                ],
+                "object": "LampPost2",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Nudge House and both lamp posts toward the red center-bottom residual lobe. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.014350585,
+      "heatmap": "rounds/r0_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 657.9253752715886,
+      "prompt_tokens": 31515,
+      "render_ms": 380.1694172434509,
+      "requested_model": "auto",
+      "round_idx": 0,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 425.3912428444788,
+      "ttft_ms": 2174.4688344188035,
+      "v_score": 1.2357143934294867
+    },
+    {
+      "V_after_polish": 1.2317940793143538,
+      "V_before_polish": 1.23296917763237,
+      "cache_hit_pct": 94.15541154381927,
+      "cached_tokens": 15546,
+      "candidate_render": "rounds/r1_candidate.png",
+      "completion_tokens": 6232,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -1.46,
+                  3.585,
+                  0.08
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Aggressive +1.6/+1.6 move of Tree1 in case the perspective offset is underestimated. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.009818697,
+      "heatmap": "rounds/r1_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 697.1159162931144,
+      "prompt_tokens": 16511,
+      "render_ms": 107.78224980458617,
+      "requested_model": "auto",
+      "round_idx": 1,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 920.3113600324317,
+      "ttft_ms": 6771.621291060001,
+      "v_score": 1.2317940793143538
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 96.41386064464095,
+      "cached_tokens": 33472,
+      "candidate_render": "rounds/r2_candidate.png",
+      "completion_tokens": 16384,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -1.46,
+                  3.585,
+                  0.08
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Aggressive +1.6/+1.6 move of Tree1 in case the perspective offset is underestimated. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.025277179,
+      "heatmap": "rounds/r2_heatmap.png",
+      "invalid_json_count": 1,
+      "polish_ms": 0.0,
+      "prompt_tokens": 34717,
+      "render_ms": 0.0,
+      "requested_model": "auto",
+      "round_idx": 2,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 1014.6358150719857,
+      "ttft_ms": 8073.83287511766,
+      "v_score": 1.2317940793143538
+    }
+  ],
+  "rounds_completed": 3,
+  "start_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/voxel_diorama/locked/out/variant_02/tmp/renders/render_0001_rgb.png",
+  "start_v": 1.237433779798256,
+  "stop_reason": "stall",
+  "system": "voxel-locked",
+  "task_text": "Move the House, trees, lamp posts and rocks so the rendered scene matches the reference image.",
+  "wall_clock_s": 42.6
+}
