@@ -3,7 +3,7 @@
 import json
 import statistics
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 MAX_MISSES = 5
 H4_SUCCESS_THRESHOLD = 0.65
@@ -274,6 +274,128 @@ def build_post_freeze_comparison(
         "success": {baseline: base_success, candidate: cand_success},
         "stop_reasons": {baseline: _reason_counts(base_stops), candidate: _reason_counts(cand_stops)},
         "instances": instances,
+    }
+
+
+POST_FREEZE_RACE_SYSTEMS = ("S3-v2", "S4-v2")
+POST_FREEZE_RACE_HYPOTHESIS = (
+    "S4-v2 completes more rounds than S3-v2 in 60 s and reaches lower median final B2 parameter error"
+)
+RACE_HYPOTHESIS_MIN_PAIRED = 10
+
+
+def _race_wall_time(record: Dict[str, Any], system: str) -> Optional[float]:
+    entry = (record.get("race") or {}).get(system)
+    if not isinstance(entry, dict):
+        return None
+    series = entry.get("series") or []
+    if not series:
+        return None
+    return float(series[-1][0])
+
+
+def _race_instance_row(record: Dict[str, Any], row: Dict[str, Any], system: str) -> Dict[str, Any]:
+    telemetry = row.get("telemetry") or {}
+    return {
+        "rounds": row.get("rounds"),
+        "final_param_error": row.get("final_param_error"),
+        "improvement_ratio": row.get("improvement_ratio"),
+        "success": bool(row.get("success")),
+        "stop_reason": row.get("stop_reason"),
+        "est_usd_total": row.get("est_usd_total"),
+        "invalid_rounds": int(telemetry.get("invalid_rounds") or 0),
+        "rounds_total": int(telemetry.get("rounds_total") or 0),
+        "wall_time_s": _race_wall_time(record, system),
+        "model_mix": telemetry.get("model_mix") or {},
+    }
+
+
+def _race_system_metrics(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+    rounds = [float(r["rounds"]) for r in rows if r["rounds"] is not None]
+    errors = [float(r["final_param_error"]) for r in rows if r["final_param_error"] is not None]
+    ratios = [float(r["improvement_ratio"]) for r in rows if r["improvement_ratio"] is not None]
+    walls = [float(r["wall_time_s"]) for r in rows if r["wall_time_s"] is not None]
+    invalid = sum(r["invalid_rounds"] for r in rows)
+    rounds_total = sum(r["rounds_total"] for r in rows)
+    cost = sum(float(r["est_usd_total"] or 0.0) for r in rows)
+    models: Dict[str, int] = {}
+    for row in rows:
+        for model, count in (row.get("model_mix") or {}).items():
+            models[model] = models.get(model, 0) + int(count)
+    return {
+        "n": len(rows),
+        "median_rounds": round(statistics.median(rounds), 3) if rounds else None,
+        "median_final_param_error": round(statistics.median(errors), 6) if errors else None,
+        "median_improvement_ratio": round(statistics.median(ratios), 6) if ratios else None,
+        "success": sum(1 for r in rows if r["success"]),
+        "invalid_json_rate": round(invalid / rounds_total, 6) if rounds_total else None,
+        "invalid_rounds": invalid,
+        "rounds_total": rounds_total,
+        "cost_usd_total": round(cost, 6),
+        "median_wall_time_s": round(statistics.median(walls), 3) if walls else None,
+        "model_mix": dict(sorted(models.items())),
+    }
+
+
+def build_post_freeze_race(
+    records: List[Dict[str, Any]],
+    systems: Tuple[str, ...] = POST_FREEZE_RACE_SYSTEMS,
+    label: str = POST_FREEZE_LABEL,
+) -> Optional[Dict[str, Any]]:
+    """Post-freeze fast-lane race comparison (S3-v2 vs S4-v2), misses as-is."""
+    baseline, candidate = systems[0], systems[1]
+    instances: List[Dict[str, Any]] = []
+    per_system_rows: Dict[str, List[Dict[str, Any]]] = {baseline: [], candidate: []}
+    misses: List[Dict[str, Any]] = []
+    for record in records:
+        rows = record.get("per_system") or {}
+        if baseline not in rows or candidate not in rows:
+            continue
+        item: Dict[str, Any] = {
+            "instance_id": record["instance_id"],
+            "task_family": record.get("task_family"),
+        }
+        for system in systems:
+            row_data = _race_instance_row(record, rows[system], system)
+            item[system] = row_data
+            per_system_rows[system].append(row_data)
+        instances.append(item)
+        if not (item[baseline]["success"] and item[candidate]["success"]):
+            misses.append(item)
+    if not instances:
+        return None
+    metrics = {system: _race_system_metrics(per_system_rows[system]) for system in systems}
+    paired = len(instances) >= RACE_HYPOTHESIS_MIN_PAIRED
+    base_m, cand_m = metrics[baseline], metrics[candidate]
+    conclusive = paired and base_m["median_rounds"] is not None and cand_m["median_rounds"] is not None
+    passed = (
+        conclusive
+        and cand_m["median_rounds"] > base_m["median_rounds"]
+        and cand_m["median_final_param_error"] is not None
+        and base_m["median_final_param_error"] is not None
+        and cand_m["median_final_param_error"] < base_m["median_final_param_error"]
+    )
+    detail = (
+        "%s %.1f rounds / %.3f error vs %s %.1f rounds / %.3f error over %d instances." % (
+            candidate, cand_m["median_rounds"] or 0.0, cand_m["median_final_param_error"] or 0.0,
+            baseline, base_m["median_rounds"] or 0.0, base_m["median_final_param_error"] or 0.0,
+            len(instances),
+        )
+        if conclusive else "fewer than %d paired instances; H5 inconclusive." % RACE_HYPOTHESIS_MIN_PAIRED
+    )
+    return {
+        "label": label,
+        "systems": list(systems),
+        "metrics": metrics,
+        "hypothesis": {
+            "id": "H5",
+            "statement": POST_FREEZE_RACE_HYPOTHESIS,
+            "verdict": "pass" if passed else ("fail" if conclusive else "inconclusive"),
+            "detail": detail,
+        },
+        "n_paired": len(instances),
+        "instances": instances,
+        "misses": misses,
     }
 
 

@@ -130,6 +130,69 @@ def _post_freeze_section(summary):
   </div>"""
 
 
+def _post_freeze_race_section(summary):
+    block = summary.get("post_freeze_race")
+    if not block:
+        return ""
+    systems = block.get("systems") or []
+    if len(systems) < 2:
+        return ""
+    base_id, cand_id = systems[0], systems[1]
+    metrics = block.get("metrics") or {}
+    label = block.get("label", "post-freeze")
+    hypothesis = block.get("hypothesis") or {}
+    system_rows = []
+    for sys_id in systems:
+        m = metrics.get(sys_id) or {}
+        system_rows.append(
+            f'<tr><th scope="row">{util.esc(sys_id)}</th>'
+            f'<td class="num">{util.esc(util.fmt_int(m.get("n")))}</td>'
+            f'<td class="num">{util.esc(util.fmt_num(m.get("median_rounds"), 1))}</td>'
+            f'<td class="num">{util.esc(util.fmt_num(m.get("median_final_param_error"), 3))}</td>'
+            f'<td class="num">{util.esc(util.fmt_num(m.get("median_improvement_ratio"), 3))}</td>'
+            f'<td class="num">{int(m.get("success") or 0)}/{int(m.get("n") or 0)}</td>'
+            f'<td class="num">{util.esc(util.fmt_pct(m.get("invalid_json_rate")))}</td>'
+            f'<td class="num">{util.esc(util.fmt_usd(m.get("cost_usd_total")))}</td>'
+            f'<td class="num">{util.esc(util.fmt_num(m.get("median_wall_time_s"), 1))} s</td></tr>'
+        )
+    instance_rows = []
+    for item in block.get("instances", []):
+        base = item.get(base_id) or {}
+        cand = item.get(cand_id) or {}
+        def summary_cell(data):
+            ok = "yes" if data.get("success") else "no"
+            return (
+                f'{util.esc(util.fmt_num(data.get("rounds"), 0))} r / '
+                f'{util.esc(util.fmt_num(data.get("final_param_error"), 2))} err / '
+                f'{util.esc(util.fmt_num(data.get("improvement_ratio"), 3))} ({ok})'
+            )
+        instance_rows.append(
+            f'<tr><th scope="row">{util.esc(item.get("instance_id", ""))}</th>'
+            f'<td>{util.esc(item.get("task_family", ""))}</td>'
+            f'<td>{summary_cell(base)}</td><td>{summary_cell(cand)}</td>'
+            f'<td class="num">{util.esc(util.fmt_num(base.get("invalid_rounds"), 0))}/'
+            f'{util.esc(util.fmt_num(base.get("rounds_total"), 0))}</td>'
+            f'<td class="num">{util.esc(util.fmt_num(cand.get("invalid_rounds"), 0))}/'
+            f'{util.esc(util.fmt_num(cand.get("rounds_total"), 0))}</td></tr>'
+        )
+    return f"""  <h3>{util.esc(label)} race: {util.esc(base_id)} vs {util.esc(cand_id)} (fast lane, 60 s)</h3>
+  <div class="table-scroll">
+    <table class="post-freeze-race-table">
+      <caption>{util.esc(label)} fast-lane race on {int(block.get("n_paired") or 0)} pre-registered P0 instances (same verifier, polish and 60 s budget). Misses are listed as-is below.</caption>
+      <thead><tr><th scope="col">System</th><th scope="col">N</th><th scope="col">Median rounds</th><th scope="col">Median final B2 error</th><th scope="col">Median ratio</th><th scope="col">Success</th><th scope="col">Invalid JSON</th><th scope="col">Cost</th><th scope="col">Median wall time</th></tr></thead>
+      <tbody>{"".join(system_rows)}</tbody>
+    </table>
+  </div>
+  <p class="caption">{util.esc(hypothesis.get("id", ""))} {util.esc(str(hypothesis.get("verdict", "")).upper())}: {util.esc(hypothesis.get("statement", ""))} — {util.esc(hypothesis.get("detail", ""))}</p>
+  <div class="table-scroll">
+    <table class="post-freeze-race-instances-table">
+      <caption>{util.esc(label)} per-instance race results (rounds / final B2 error / ratio (success))</caption>
+      <thead><tr><th scope="col">Instance</th><th scope="col">Family</th><th scope="col">{util.esc(base_id)}</th><th scope="col">{util.esc(cand_id)}</th><th scope="col">Invalid rounds {util.esc(base_id)}</th><th scope="col">Invalid rounds {util.esc(cand_id)}</th></tr></thead>
+      <tbody>{"".join(instance_rows)}</tbody>
+    </table>
+  </div>"""
+
+
 def _hypotheses(summary):
     cards = []
     for hyp_id, hyp in summary.get("hypotheses", {}).items():
@@ -220,6 +283,7 @@ def render_tables(summary):
 {_metrics_table(summary)}
 {_model_mix(summary)}
 {_post_freeze_section(summary)}
+{_post_freeze_race_section(summary)}
   <h3>H1-H4 pre-registered hypotheses</h3>
   <div class="hypothesis-grid">
 {_hypotheses(summary)}

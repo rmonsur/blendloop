@@ -236,6 +236,40 @@ def test_post_freeze_block_absent_on_mock(index_html):
     assert "post-freeze" not in index_html.lower()
 
 
+def test_post_freeze_race_section_rendered_when_present(tmp_path):
+    copy = tmp_path / "results"
+    shutil.copytree(MOCK_RESULTS, copy)
+    summary_path = copy / "summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    row = {
+        "rounds": 8, "final_param_error": 0.3, "improvement_ratio": 0.3, "success": True,
+        "invalid_rounds": 0, "rounds_total": 8,
+    }
+    summary["post_freeze_race"] = {
+        "label": "post-freeze", "systems": ["S3-v2", "S4-v2"], "n_paired": 1,
+        "metrics": {
+            "S3-v2": {"n": 1, "median_rounds": 5.0, "median_final_param_error": 0.4,
+                      "median_improvement_ratio": 0.4, "success": 0, "invalid_json_rate": 0.2,
+                      "cost_usd_total": 0.02, "median_wall_time_s": 59.0},
+            "S4-v2": {"n": 1, "median_rounds": 8.0, "median_final_param_error": 0.3,
+                      "median_improvement_ratio": 0.3, "success": 1, "invalid_json_rate": 0.0,
+                      "cost_usd_total": 0.03, "median_wall_time_s": 58.0},
+        },
+        "hypothesis": {"id": "H5", "statement": "S4-v2 beats S3-v2", "verdict": "pass",
+                       "detail": "S4-v2 8 rounds / 0.300 error"},
+        "instances": [{"instance_id": "placement_0011", "task_family": "placement",
+                       "S3-v2": row, "S4-v2": row}],
+        "misses": [],
+    }
+    summary_path.write_text(json.dumps(summary), encoding="utf-8")
+    index = build(copy, tmp_path / "dist", addon_zip=False, demo_dir=False)
+    text = index.read_text(encoding="utf-8")
+    assert "post-freeze race: S3-v2 vs S4-v2" in text
+    assert "post-freeze-race-table" in text
+    assert "H5 PASS" in text
+    assert "placement_0011" in text
+
+
 def test_navigation_tabs_present(index_html):
     for section_id in ("hero", "explorer", "race", "results", "misses"):
         assert f'id="{section_id}"' in index_html

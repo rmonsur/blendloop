@@ -263,6 +263,48 @@ def test_build_summary_omits_post_freeze_block_without_s2b_v2():
     assert "post_freeze_placement" not in summary
 
 
+def test_build_summary_post_freeze_race_comparison():
+    def race_row(rounds, error, ratio, success, invalid, total):
+        return {
+            "rounds": rounds, "final_param_error": error, "improvement_ratio": ratio,
+            "success": success, "stop_reason": "budget", "est_usd_total": 0.02,
+            "telemetry": {"rounds_total": total, "invalid_rounds": invalid,
+                          "model_mix": {"m": rounds}},
+        }
+
+    records = []
+    for index in range(12):
+        records.append(_summary_record(
+            instance_id="placement_%04d" % index,
+            race={"budget_s": 60.0,
+                  "S3-v2": {"model": "m", "rounds": 5, "series": [[0.0, 1.0], [59.0, 0.4]]},
+                  "S4-v2": {"model": "m", "rounds": 8, "series": [[0.0, 1.0], [58.0, 0.3]]}},
+            per_system={
+                "S2b": {"improvement_ratio": 0.5, "success": True},
+                "S3-v2": race_row(5, 0.40, 0.40, index != 0, 1, 5),
+                "S4-v2": race_row(8, 0.30, 0.30, True, 0, 8),
+            },
+        ))
+    summary = build_summary(records)
+    block = summary["post_freeze_race"]
+    assert block["systems"] == ["S3-v2", "S4-v2"]
+    assert block["n_paired"] == 12
+    s3, s4 = block["metrics"]["S3-v2"], block["metrics"]["S4-v2"]
+    assert s3["median_rounds"] == pytest.approx(5.0)
+    assert s4["median_rounds"] == pytest.approx(8.0)
+    assert s3["median_final_param_error"] == pytest.approx(0.40)
+    assert s4["median_final_param_error"] == pytest.approx(0.30)
+    assert s3["invalid_json_rate"] == pytest.approx(12 / 60)
+    assert s4["invalid_json_rate"] == pytest.approx(0.0)
+    assert s3["success"] == 11 and s4["success"] == 12
+    assert s3["cost_usd_total"] == pytest.approx(12 * 0.02)
+    assert s3["median_wall_time_s"] == pytest.approx(59.0)
+    assert block["hypothesis"]["id"] == "H5"
+    assert block["hypothesis"]["verdict"] == "pass"
+    assert len(block["misses"]) == 1
+    assert block["misses"][0]["instance_id"] == "placement_0000"
+
+
 # ---------------------------------------------------------------------------
 # bench/heldout_view.py pure helpers
 # ---------------------------------------------------------------------------

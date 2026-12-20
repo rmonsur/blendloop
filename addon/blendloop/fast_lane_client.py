@@ -18,11 +18,26 @@ SINGLE_CANDIDATE_PROMPT = (
 )
 SCHEMA_REJECT_STATUSES = (400, 404, 422)
 SCHEMA_REJECT_MARKERS = ("response_format", "json_schema", "schema", "unsupported", "not supported")
+VECTOR3 = {"type": "array", "items": {"type": "number"}}
 EDIT_SCHEMA = {
     "type": "object",
-    "properties": {"op": {"type": "string", "enum": [
-        "set_transform", "set_light", "set_shape_key", "set_material_input",
-    ]}},
+    "properties": {
+        "op": {"type": "string", "enum": [
+            "set_transform", "set_light", "set_shape_key", "set_material_input",
+        ]},
+        "object": {"type": "string"},
+        "light": {"type": "string"},
+        "location": VECTOR3,
+        "rotation_euler_deg": VECTOR3,
+        "scale": VECTOR3,
+        "color": VECTOR3,
+        "energy": {"type": "number"},
+        "key": {"type": "string"},
+        "value": {"oneOf": [{"type": "number"}, VECTOR3]},
+        "material": {"type": "string"},
+        "node": {"type": "string"},
+        "input": {"type": "string"},
+    },
     "required": ["op"],
 }
 CANDIDATE_SCHEMA = {

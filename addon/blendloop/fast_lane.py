@@ -32,10 +32,16 @@ from .loop_types import MIN_IMPROVEMENT, LoopConfig, LoopDeps, LoopResult
 __all__ = ["run_loop"]
 
 
+def _render_candidate(deps: LoopDeps, edits, rationale):
+    outcome = deps.render(list(edits))
+    entry, _out, verdict = score_one(deps, edits, rationale, outcome)
+    return entry, outcome, verdict
+
+
 def _collect_round(
     futures, deps: LoopDeps, cfg: LoopConfig, started: float, clock: Callable[[], float]
 ):
-    """Consume futures as they finish: validate, render and verify immediately."""
+    """Consume model futures as they finish: validate, then render immediately."""
     scored: List[BeamEntry] = []
     filmstrip_entries: List[Dict[str, Any]] = []
     render_cache: Dict[str, Tuple[Any, Any]] = {}
@@ -43,29 +49,33 @@ def _collect_round(
     telemetries: List[Dict[str, Any]] = []
     validation_invalid = 0
     budget_expired = False
-    for future in as_completed(futures):
-        candidate, telemetry = future.result()
-        telemetries.append(telemetry)
-        if candidate is None:
-            continue
-        result = dsl.validate(candidate, deps.scene_index, deps.scope)
-        if not result.ok:
-            validation_invalid += 1
-            continue
-        edits, rationale = result.edits, str(candidate.get("rationale", ""))
-        if clock() - started >= cfg.wall_clock_budget_s:
-            budget_expired = True
-            continue
-        try:
-            outcome = deps.render(list(edits))
-            entry, _out, verdict = score_one(deps, edits, rationale, outcome)
-        except Exception as exc:
-            filmstrip_entries.append(failed_filmstrip_entry(edits, rationale, exc))
-            continue
-        render_ms = max(render_ms, float(_get(outcome, "render_ms", 0.0) or 0.0))
-        scored.append(entry)
-        render_cache[_edits_key(edits)] = (outcome, verdict)
-        filmstrip_entries.append(filmstrip_entry(entry))
+    workers = max(1, int(cfg.k_candidates))
+    with ThreadPoolExecutor(max_workers=workers) as render_executor:
+        pending: List[Tuple[Any, str, Any]] = []
+        for future in as_completed(futures):
+            candidate, telemetry = future.result()
+            telemetries.append(telemetry)
+            if candidate is None:
+                continue
+            result = dsl.validate(candidate, deps.scene_index, deps.scope)
+            if not result.ok:
+                validation_invalid += 1
+                continue
+            edits, rationale = result.edits, str(candidate.get("rationale", ""))
+            if clock() - started >= cfg.wall_clock_budget_s:
+                budget_expired = True
+                continue
+            pending.append((edits, rationale, render_executor.submit(_render_candidate, deps, edits, rationale)))
+        for edits, rationale, render_future in pending:
+            try:
+                entry, outcome, verdict = render_future.result()
+            except Exception as exc:
+                filmstrip_entries.append(failed_filmstrip_entry(edits, rationale, exc))
+                continue
+            render_ms = max(render_ms, float(_get(outcome, "render_ms", 0.0) or 0.0))
+            scored.append(entry)
+            render_cache[_edits_key(edits)] = (outcome, verdict)
+            filmstrip_entries.append(filmstrip_entry(entry))
     telemetry = fast_lane_client.aggregate_telemetry(telemetries)
     telemetry["invalid_json_count"] = int(telemetry.get("invalid_json_count", 0) or 0) + validation_invalid
     return scored, filmstrip_entries, render_cache, render_ms, budget_expired, telemetry

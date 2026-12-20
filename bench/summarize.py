@@ -37,6 +37,7 @@ from bench.summary_sections import (
     build_hypotheses,
     build_misses,
     build_post_freeze_comparison,
+    build_post_freeze_race,
     build_ttft_curve,
     load_eval_scores,
 )
@@ -275,6 +276,9 @@ def build_summary(
     post_freeze = build_post_freeze_comparison(records)
     if post_freeze:
         summary["post_freeze_placement"] = post_freeze
+    post_freeze_race = build_post_freeze_race(records)
+    if post_freeze_race:
+        summary["post_freeze_race"] = post_freeze_race
     return summary
 
 

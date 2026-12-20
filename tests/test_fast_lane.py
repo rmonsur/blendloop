@@ -50,6 +50,12 @@ def test_single_candidate_request_uses_schema_and_token_cap():
     assert candidate["edits"][0]["location"][0] == 0.5
     assert transport.payloads[0]["max_tokens"] == fast_lane_client.FAST_LANE_MAX_TOKENS == 8894
     assert transport.payloads[0]["response_format"]["type"] == "json_schema"
+    edit_schema = (
+        transport.payloads[0]["response_format"]["json_schema"]["schema"]["properties"]
+        ["candidates"]["items"]["properties"]["edits"]["items"]
+    )
+    for field in ("op", "object", "location", "rotation_euler_deg", "scale", "light", "energy"):
+        assert field in edit_schema["properties"], field
     assert telemetry["structured_output"] is True
     assert telemetry["est_usd_at_reference_price"] > telemetry["est_usd"]
     single_text = json.dumps(transport.payloads[0]["messages"][-1])
