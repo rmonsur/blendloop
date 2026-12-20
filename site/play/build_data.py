@@ -9,6 +9,7 @@ Usage: .venv/bin/python site/play/build_data.py [--out-dir site/play]
 
 import argparse
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -19,6 +20,11 @@ REPO = HERE.parents[1]
 DEMO_DIR = REPO / "demo" / "voxel_diorama"
 LOCKED_DIR = DEMO_DIR / "locked"
 RECORDED_OUT = "out-post-freeze"
+VARIANT_ID_PATTERN = re.compile(r"^variant_\d+$")
+
+
+def _inside(path: Path, root: Path) -> bool:
+    return path.resolve().is_relative_to(root.resolve())
 
 
 def _load(path: Path) -> Any:
@@ -57,9 +63,15 @@ def build(out_dir: Path = HERE) -> Path:
     assets_dir = out_dir / "assets"
     assets_dir.mkdir(parents=True, exist_ok=True)
     variants: List[Dict[str, Any]] = []
+    recorded_root = LOCKED_DIR / RECORDED_OUT
     for variant_id in sorted(lock["variants"]):
-        goal = _load(goals_dir / ("%s.json" % variant_id))
-        run_dir = LOCKED_DIR / RECORDED_OUT / variant_id
+        if not VARIANT_ID_PATTERN.fullmatch(str(variant_id)):
+            raise ValueError("invalid variant id in LOCK.json: %r" % (variant_id,))
+        goal_path = goals_dir / ("%s.json" % variant_id)
+        run_dir = recorded_root / variant_id
+        if not (_inside(goal_path, goals_dir) and _inside(run_dir, recorded_root)):
+            raise ValueError("variant path escapes locked root: %r" % (variant_id,))
+        goal = _load(goal_path)
         start_state = _load(run_dir / "start_state.json")
         final_state = _load(run_dir / "final_state.json")
         loop = _load(run_dir / "loop.json")
@@ -67,8 +79,12 @@ def build(out_dir: Path = HERE) -> Path:
         scores = result.get("scores") or {}
         reference_name = "%s_reference.png" % variant_id
         start_name = "%s_start.png" % variant_id
-        shutil.copyfile(run_dir / "reference.png", assets_dir / reference_name)
-        shutil.copyfile(run_dir / "start.png", assets_dir / start_name)
+        reference_target = assets_dir / reference_name
+        start_target = assets_dir / start_name
+        if not (_inside(reference_target, assets_dir) and _inside(start_target, assets_dir)):
+            raise ValueError("asset path escapes assets dir: %r" % (variant_id,))
+        shutil.copyfile(run_dir / "reference.png", reference_target)
+        shutil.copyfile(run_dir / "start.png", start_target)
         variants.append({
             "id": variant_id,
             "reference_image": "assets/%s" % reference_name,

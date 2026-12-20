@@ -181,6 +181,7 @@ def execute_run(
     polish_enabled=None,
     on_round=None,
     should_stop=None,
+    fast_lane=False,
 ):
     """Thread-safe run (no bpy): spawn workers, run the loop, shut down."""
     work_dir = prepared["work_dir"]
@@ -230,15 +231,28 @@ def execute_run(
             float(wall_clock_budget_s) if wall_clock_budget_s is not None else prepared["budget"]
         )
         polish = prepared["polish"] if polish_enabled is None else bool(polish_enabled)
-        result = loop.run_loop(
-            deps,
-            loop.LoopConfig(
-                wall_clock_budget_s=budget,
-                max_rounds=max_rounds,
-                polish_enabled=polish,
-                system=prepared["system"],
-            ),
+        config = loop.LoopConfig(
+            wall_clock_budget_s=budget,
+            max_rounds=max_rounds,
+            polish_enabled=polish,
+            system=prepared["system"],
         )
+        if fast_lane:
+            from . import fast_lane, fast_lane_client
+
+            active_transport = transport or fireworks_client.make_urllib_transport()
+            schema_state = {"supported": True}
+
+            def single_request(prefix_arg, tail_arg):
+                return fast_lane_client.single_candidate_request(
+                    prefix_arg, tail_arg, active_transport, api_key=api_key,
+                    model=prepared["model"], reasoning_effort=prepared.get("reasoning_effort"),
+                    schema_state=schema_state,
+                )
+
+            result = fast_lane.run_loop(deps, config, single_request=single_request)
+        else:
+            result = loop.run_loop(deps, config)
     finally:
         pool.shutdown()
     return {

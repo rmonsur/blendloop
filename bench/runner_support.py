@@ -18,10 +18,16 @@ REASONING_EFFORT_ENV = "BLENDLOOP_REASONING_EFFORT"
 SYSTEM_MODELS = {
     "S3": "deepseek-v4p1-flash-1214",
     "S4": "deepseek-v4p1-flash-1214-ultrafast",
+    "S3-v2": "deepseek-v4p1-flash-1214",
+    "S4-v2": "deepseek-v4p1-flash-1214-ultrafast",
 }
-SYSTEM_POLISH = {"S2a": False, "S2b": True, "S2b-v2": True, "S3": True, "S4": True}
-SUPPORTED_SYSTEMS = ("S2a", "S2b", "S2b-v2", "S3", "S4")
-RACE_SYSTEMS = ("S3", "S4")
+SYSTEM_POLISH = {
+    "S2a": False, "S2b": True, "S2b-v2": True, "S3": True, "S4": True,
+    "S3-v2": True, "S4-v2": True,
+}
+SUPPORTED_SYSTEMS = ("S2a", "S2b", "S2b-v2", "S3", "S4", "S3-v2", "S4-v2")
+RACE_SYSTEMS = ("S3", "S4", "S3-v2", "S4-v2")
+FAST_LANE_SYSTEMS = ("S3-v2", "S4-v2")
 LAST_FINISHED_FILENAME = "last_finished.json"
 SYSTEM_CA_BUNDLES = (
     "/etc/ssl/cert.pem",
@@ -66,7 +72,10 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
 def system_settings(system: str, args: argparse.Namespace) -> Dict[str, Any]:
     model = args.model or SYSTEM_MODELS.get(system) or "auto"
     polish = SYSTEM_POLISH.get(system, True) and not getattr(args, "no_polish", False)
-    return {"model": model, "polish": bool(polish)}
+    settings = {"model": model, "polish": bool(polish)}
+    if system in FAST_LANE_SYSTEMS:
+        settings["fast_lane"] = True
+    return settings
 
 
 def resolve_instances(spec: str, bench_data: Any) -> List[str]:

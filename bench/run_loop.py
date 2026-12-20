@@ -160,6 +160,7 @@ def run_instance(
             wall_clock_budget_s=float(args.budget),
             polish_enabled=bool(settings["polish"]),
             on_round=on_round,
+            fast_lane=bool(settings.get("fast_lane", False)),
         )
         return _collect_output(
             output, blender_id, site_id, task, args, system, settings, instance_dir,
