@@ -1,0 +1,14 @@
+# Pre-registered blend-shape (P1) eval list — committed BEFORE the run.
+# Seed: random.Random(20261219).sample(sorted(parseable blendshape instances 1..85), 10)
+# All 85 blendshape instances parse with literal shape-key assignments (goal keys
+# subset of start keys). Run: bench/run_loop.py --system S2b --instances @bench/blendshape_instances.txt
+blendshape21
+blendshape23
+blendshape27
+blendshape41
+blendshape45
+blendshape66
+blendshape68
+blendshape70
+blendshape76
+blendshape77

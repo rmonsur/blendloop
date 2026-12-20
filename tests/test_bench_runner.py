@@ -919,3 +919,23 @@ def test_asset_prefix_separates_ablation_assets():
     assert run_loop.asset_prefix("placement_0011", "S2b", {"system": "S2b"}) == "placement_0011"
     assert run_loop.asset_prefix("placement_0011", "S3", {"system": "S2b"}) == "placement_0011_S3"
     assert run_loop.asset_prefix("placement_0011", "S1", {"system": "S2b"}) == "placement_0011_S1"
+
+
+def test_build_summary_keeps_p0_headline_and_adds_blend_shape_breakdown():
+    p0 = [_summary_record(instance_id="placement_0011", task_family="placement")]
+    blend = _summary_record(
+        instance_id="blend_shapes_0021", blender_instance_id="blendshape21",
+        task_family="blend_shapes", improvement_ratio=0.4, success=True,
+        param_errors={"start": {"total": 1.0}, "final": {"total": 0.4}},
+    )
+    summary = build_summary(p0 + [blend])
+    assert summary["n_instances"] == 2
+    assert summary["families"] == {"blend_shapes": 1, "placement": 1}
+    # headline S2b metrics stay on the P0 instance only
+    assert summary["systems"]["S2b"]["metrics"]["B2_median_improvement_ratio"] == pytest.approx(0.25)
+    assert summary["systems"]["S2b"]["metrics"]["B3_success_rate"] == pytest.approx(1.0)
+    # blend-shape family row reported separately
+    row = summary["family_breakdown"]["blend_shapes"]["S2b"]
+    assert row["B2_median_improvement_ratio"] == pytest.approx(0.4)
+    assert row["B2_median_final_param_error"] == pytest.approx(0.4)
+    assert summary["family_breakdown"]["placement"]["S2b"]["B2_median_improvement_ratio"] == pytest.approx(0.25)

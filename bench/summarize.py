@@ -192,6 +192,10 @@ def _metrics_for_system(
     return metrics
 
 
+P0_FAMILIES = ("placement", "lighting")
+BREAKDOWN_SYSTEMS = ("S1", "S2a", "S2b")
+
+
 def build_summary(
     records: List[Dict[str, Any]],
     eval_scores: Optional[Dict[str, Dict[str, Any]]] = None,
@@ -202,9 +206,15 @@ def build_summary(
     for record in records:
         family = record.get("task_family") or "unknown"
         families[family] = families.get(family, 0) + 1
+    # Headline systems tables stay on the pre-registered P0 set (Placement +
+    # Lighting, 30 instances); blend-shape (P1) instances are reported in
+    # family_breakdown so published P0 numbers do not drift.
+    p0_records = [r for r in records if (r.get("task_family") or "") in P0_FAMILIES]
+    if not p0_records:
+        p0_records = list(records)
     systems: Dict[str, Dict[str, Any]] = {}
     for system, label in SYSTEM_LABELS.items():
-        metrics = _metrics_for_system(system, records, eval_scores)
+        metrics = _metrics_for_system(system, p0_records, eval_scores)
         if not metrics:
             continue
         if system in ("S2a", "S2b"):
@@ -227,6 +237,16 @@ def build_summary(
          "usd_per_solved_scene": systems[system]["metrics"].get("B7_usd_per_solved_scene")}
         for system in ("S1", "S2a", "S2b") if system in systems
     ]
+    family_breakdown: Dict[str, Dict[str, Any]] = {}
+    for family in sorted(families):
+        family_records = [r for r in records if (r.get("task_family") or "unknown") == family]
+        rows: Dict[str, Any] = {}
+        for system in BREAKDOWN_SYSTEMS:
+            metrics = _metrics_for_system(system, family_records, eval_scores)
+            if metrics:
+                rows[system] = metrics
+        if rows:
+            family_breakdown[family] = rows
     return {
         "results_schema_version": RESULTS_SCHEMA_VERSION,
         "run_id": run_id,
@@ -234,10 +254,11 @@ def build_summary(
         "n_instances": len(records),
         "families": dict(sorted(families.items())),
         "systems": systems,
-        "hypotheses": build_hypotheses(systems, len(records)),
-        "ttft_curve": build_ttft_curve(records),
+        "family_breakdown": family_breakdown,
+        "hypotheses": build_hypotheses(systems, len(p0_records)),
+        "ttft_curve": build_ttft_curve(p0_records),
         "cost_per_solved": cost_per_solved,
-        "misses": build_misses(records),
+        "misses": build_misses(p0_records),
         "context_b8": CONTEXT_B8,
     }
 
