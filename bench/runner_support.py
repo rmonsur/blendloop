@@ -19,8 +19,8 @@ SYSTEM_MODELS = {
     "S3": "deepseek-v4p1-flash-1214",
     "S4": "deepseek-v4p1-flash-1214-ultrafast",
 }
-SYSTEM_POLISH = {"S2a": False, "S2b": True, "S3": True, "S4": True}
-SUPPORTED_SYSTEMS = ("S2a", "S2b", "S3", "S4")
+SYSTEM_POLISH = {"S2a": False, "S2b": True, "S2b-v2": True, "S3": True, "S4": True}
+SUPPORTED_SYSTEMS = ("S2a", "S2b", "S2b-v2", "S3", "S4")
 RACE_SYSTEMS = ("S3", "S4")
 LAST_FINISHED_FILENAME = "last_finished.json"
 SYSTEM_CA_BUNDLES = (

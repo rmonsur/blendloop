@@ -7,7 +7,8 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 BEAM_WIDTH = 2
 K_CANDIDATES = 4
 STALL_ROUNDS = 3
-STALL_IMPROVEMENT_THRESHOLD = 0.005
+# S2b-v2: 0.01% relative (was 0.5%); V deltas on real scenes are often 0.1-0.4%.
+STALL_IMPROVEMENT_THRESHOLD = 0.0001
 DEFAULT_WALL_CLOCK_BUDGET_S = 60.0
 DEFAULT_POLISH_MAX_EVALS = 12
 MIN_IMPROVEMENT = 1e-6

@@ -4,10 +4,11 @@ Public seam:
     run_loop(deps, config) -> LoopResult
 
 Per round: build the dynamic tail message from the current beam leader
-(render + signed residual heatmap + quadrant errors + top-3 history), call the
-injected proposer, validate candidates through dsl, render + verify them, update
-the beam (width 2), and run zero-token micro-polish on a new leader. Stops on
-wall-clock budget, max_rounds, or 3 consecutive rounds with < 0.5% improvement.
+(render + signed residual heatmap + quadrant errors + top-3 history + the
+previous round's candidate outcomes), call the injected proposer, validate
+candidates through dsl, render + verify them, update the beam (width 2), and
+run zero-token micro-polish on a new leader. Stops on wall-clock budget,
+max_rounds, or 3 consecutive rounds with < 0.01% improvement (S2b-v2).
 """
 
 import copy
@@ -15,7 +16,7 @@ import dataclasses
 from collections import Counter
 from typing import Any, Dict, List, Optional, Tuple
 
-from . import micro_polish, prompt_builder
+from . import loop_feedback, micro_polish, prompt_builder
 from .loop_helpers import (
     BeamEntry,
     _build_round_record,
@@ -154,6 +155,8 @@ def run_loop(deps: LoopDeps, config: Any = None) -> LoopResult:
     filmstrip_rounds: List[Tuple[Dict[str, Any], ...]] = []
     tail: List[Dict[str, Any]] = []
     history: List[Dict[str, Any]] = []
+    tried_keys = {_edits_key(())}
+    last_feedback: Optional[List[Dict[str, Any]]] = None
     stall_count = 0
     stop_reason = "max_rounds"
     round_idx = 0
@@ -180,6 +183,7 @@ def run_loop(deps: LoopDeps, config: Any = None) -> LoopResult:
                 image_uri(deps, leader.heatmap_path),
                 leader.quadrant_errors,
                 history,
+                last_round=last_feedback,
             )
         )
         valid, telemetry, invalid_count = propose_and_validate(deps, tail, cfg)
@@ -209,6 +213,12 @@ def run_loop(deps: LoopDeps, config: Any = None) -> LoopResult:
             render_ms = 0.0
             budget_expired = False
         filmstrip_rounds.append(round_entries)
+        last_feedback = loop_feedback.build_round_feedback(
+            round_entries, prev_best_v, tried_keys, MIN_IMPROVEMENT
+        )
+        tried_keys = loop_feedback.update_tried_keys(
+            tried_keys, last_feedback, beam[0].edits
+        )
         round_best = beam[0]
         rounds.append(
             _build_round_record(

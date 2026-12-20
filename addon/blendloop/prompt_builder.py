@@ -15,6 +15,11 @@ from typing import Any, Dict, List, Optional, Tuple
 SYSTEM_PROMPT_FILENAME = "generator_system.md"
 EXAMPLES_DIRNAME = "examples"
 MAX_HISTORY_ITEMS = 3
+REPEAT_GUARD_NOTE = (
+    "Edits are absolute against the start scene. Do not resubmit any candidate "
+    "listed in the last round result (accepted_new_best, rejected, duplicate, "
+    "no_change, failed); propose a different edit set relative to the current best."
+)
 _PACKAGE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -128,6 +133,7 @@ def make_round_message(
     quadrant_errors: Dict[str, Any],
     top_history: Optional[List[Dict[str, Any]]] = None,
     note: Optional[str] = None,
+    last_round: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Dynamic per-round user message appended after the static prefix."""
     history = list(top_history or [])[-MAX_HISTORY_ITEMS:]
@@ -137,6 +143,11 @@ def make_round_message(
         MAX_HISTORY_ITEMS,
         json.dumps(history, separators=(",", ":"), sort_keys=True),
     )
+    if last_round:
+        header += "\nLast round candidates (JSON): %s" % json.dumps(
+            list(last_round), separators=(",", ":"), sort_keys=True
+        )
+        note = REPEAT_GUARD_NOTE if note is None else "%s %s" % (note, REPEAT_GUARD_NOTE)
     if note:
         header += "\nNOTE: %s" % note
     return {

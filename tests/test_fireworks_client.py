@@ -279,6 +279,21 @@ def test_make_round_message_carries_render_heatmap_quadrants_and_history():
     assert urls == ["data:image/png;base64,BBBB", "data:image/png;base64,CCCC"]
 
 
+def test_make_round_message_includes_last_round_outcome_and_repeat_guard():
+    message = prompt_builder.make_round_message(
+        round_idx=1,
+        candidate_render_uri="data:image/png;base64,BBBB",
+        heatmap_uri="data:image/png;base64,CCCC",
+        quadrant_errors={},
+        top_history=[],
+        last_round=[{"edits": [], "rationale": "r", "V": 0.9, "status": "rejected"}],
+    )
+    text = message["content"][0]["text"]
+    assert "Last round candidates" in text
+    assert '"status":"rejected"' in text
+    assert "Do not resubmit" in text
+
+
 def test_correction_message_contains_error_text():
     message = prompt_builder.correction_message("edits[0]: unknown_object: Ghost")
     assert message["role"] == "user"

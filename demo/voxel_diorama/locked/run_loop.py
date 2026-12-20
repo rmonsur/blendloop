@@ -92,7 +92,7 @@ def run(variant_dir, budget, effort, max_rounds):
         reference_image=reference_png, scope_placement=True, scope_lighting=False,
         scope_shape_keys=False, scope_materials=False, constraint=CONSTRAINT,
         budget_seconds=budget, micro_polish=True, model=fireworks_client.MODEL_AUTO,
-        system="voxel-locked", reasoning_effort=effort,
+        system="S2b-v2", reasoning_effort=effort,
     )
     prepared = runner.prepare_run(
         bpy.context.scene, settings, task_text=TASK_TEXT,

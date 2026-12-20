@@ -225,10 +225,11 @@ def test_beam_keeps_top_two_and_leader_is_best_edits():
     assert result.beam_v == pytest.approx((0.09, 0.16))
 
 
-def test_stall_stop_after_three_rounds_below_half_percent():
-    values = [0.9, 0.8991, 0.8982009, 0.897302, 0.8964]
+def test_stall_stop_after_three_rounds_without_improvement():
+    worse = [cand(3.0), cand(3.1), cand(3.2), cand(3.3)]
     responses = [
-        {"candidates": [cand(x_for_v(v))], "telemetry": make_telemetry()} for v in values
+        {"candidates": [cand(0.5)], "telemetry": make_telemetry()},
+        *[{"candidates": [item], "telemetry": make_telemetry()} for item in worse],
     ]
     harness = Harness(responses)
     result = loop.run_loop(
@@ -239,8 +240,22 @@ def test_stall_stop_after_three_rounds_below_half_percent():
     assert result.rounds_completed == 4
 
 
-def test_large_improvement_resets_stall_counter():
-    values = [0.9, 0.8991, 0.8982, 0.5, 0.4995, 0.499, 0.4985, 0.1]
+def test_small_improvements_below_half_percent_are_not_a_stall():
+    values = [0.9, 0.8991, 0.8982009, 0.897302, 0.8964]
+    responses = [
+        {"candidates": [cand(x_for_v(v))], "telemetry": make_telemetry()} for v in values
+    ]
+    harness = Harness(responses)
+    result = loop.run_loop(
+        harness.deps,
+        loop.LoopConfig(wall_clock_budget_s=600.0, max_rounds=5, polish_enabled=False),
+    )
+    assert result.stop_reason == "max_rounds"
+    assert result.rounds_completed == 5
+
+
+def test_small_and_large_improvements_reset_stall_counter():
+    values = [0.9, 0.8991, 0.5, 0.4995, 0.4995, 0.4995, 0.4995]
     responses = [
         {"candidates": [cand(x_for_v(v))], "telemetry": make_telemetry()} for v in values
     ]
@@ -251,6 +266,62 @@ def test_large_improvement_resets_stall_counter():
     )
     assert result.stop_reason == "stall"
     assert result.rounds_completed == 7
+
+
+def test_next_round_reports_accepted_and_rejected_candidates():
+    responses = [
+        {"candidates": [cand(0.5, "accepted move")], "telemetry": make_telemetry()},
+        {"candidates": [cand(3.0, "wrong way")], "telemetry": make_telemetry()},
+        {"candidates": [cand(0.2, "next move")], "telemetry": make_telemetry()},
+    ]
+    harness = Harness(responses)
+    loop.run_loop(
+        harness.deps,
+        loop.LoopConfig(wall_clock_budget_s=600.0, max_rounds=3, polish_enabled=False),
+    )
+    round_one_text = harness.propose_calls[1][1][-1]["content"][0]["text"]
+    assert "Last round candidates" in round_one_text
+    assert "accepted_new_best" in round_one_text
+    assert "accepted move" in round_one_text
+    assert "Do not resubmit" in round_one_text
+    round_two_text = harness.propose_calls[2][1][-1]["content"][0]["text"]
+    assert "rejected" in round_two_text
+    assert "wrong way" in round_two_text
+    assert '"V":4.0' in round_two_text
+
+
+def test_duplicate_and_empty_candidates_are_flagged_in_feedback():
+    empty = {"edits": [], "rationale": "do nothing"}
+    responses = [
+        {"candidates": [cand(0.5, "accepted move")], "telemetry": make_telemetry()},
+        {"candidates": [cand(0.5, "repeat"), empty], "telemetry": make_telemetry()},
+        {"candidates": [cand(0.2, "next move")], "telemetry": make_telemetry()},
+    ]
+    harness = Harness(responses)
+    loop.run_loop(
+        harness.deps,
+        loop.LoopConfig(wall_clock_budget_s=600.0, max_rounds=3, polish_enabled=False),
+    )
+    round_two_text = harness.propose_calls[2][1][-1]["content"][0]["text"]
+    assert "duplicate" in round_two_text
+    assert "no_change" in round_two_text
+    assert "repeat" in round_two_text and "do nothing" in round_two_text
+
+
+def test_resubmitting_the_current_leader_is_marked_duplicate():
+    responses = [
+        {"candidates": [cand(0.5, "first")], "telemetry": make_telemetry()},
+        {"candidates": [cand(0.5, "again")], "telemetry": make_telemetry()},
+        {"candidates": [cand(0.2, "next")], "telemetry": make_telemetry()},
+    ]
+    harness = Harness(responses)
+    loop.run_loop(
+        harness.deps,
+        loop.LoopConfig(wall_clock_budget_s=600.0, max_rounds=3, polish_enabled=False),
+    )
+    round_two_text = harness.propose_calls[2][1][-1]["content"][0]["text"]
+    assert "duplicate" in round_two_text
+    assert '"V":0.25' in round_two_text
 
 
 def test_micro_polish_runs_on_new_leader_and_logs_before_after():

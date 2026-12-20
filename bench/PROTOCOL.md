@@ -238,3 +238,29 @@ their `best_edits` kept for future recomputation); rows from the pre-amendment
 run that lacked saved edits carry `metric_formula: "pre-amendment"` until the
 S2a re-run replaces them. Normalized `start_state` is persisted in each record
 so future recomputations do not depend on re-parsing `start.py`.
+
+## Amendment 2 (2026-12-20, post-freeze): S2b-v2 loop stall fix
+
+**Context.** The saved S2b/S3/S4 results and the locked voxel demo all stop with
+`stop_reason = "stall"` after 3-5 rounds, often using under half the 60 s
+budget. Round logs show two loop defects: (1) the prompt tail only ever
+contained the beam leader's V and edits, so a model whose candidate was
+accepted or rejected saw the same render, heatmap and history and resubmitted
+the identical edit set in every later round (e.g. locked variant_01 rounds 0-2
+and variant_04 rounds 0-3); (2) the 0.5% relative improvement threshold counted
+real 0.1-0.3% V gains as stalls (variant_02 rounds 0-1, variant_03 round 2).
+
+**Change (new system ID `S2b-v2`, same model, verifier weights, polish, budget,
+instances and goals).**
+- Every round after the first now carries a `Last round candidates (JSON)` block
+  listing each candidate from the previous round with its V and a status
+  (`accepted_new_best`, `rejected`, `duplicate`, `no_change`, `failed`) plus an
+  explicit no-resubmit instruction (`addon/blendloop/loop_feedback.py`,
+  `prompt_builder.py`; system prompt v2 in `prompts/generator_system.md`).
+- Stall means no meaningful progress: 3 consecutive rounds with < 0.01%
+  relative improvement (was 0.5%). All other loop constants are unchanged.
+
+**Scope.** Existing S2a/S2b/S3/S4 and pre-freeze voxel results were produced by
+the original loop and are kept untouched. The locked voxel demo is re-run under
+S2b-v2 into `demo/voxel_diorama/locked/out-post-freeze/` beside the original
+`out/`. The bench runner accepts `--system S2b-v2` for future placement runs.

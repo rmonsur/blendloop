@@ -35,6 +35,7 @@ def test_system_settings_models_and_polish():
     args = run_loop.parse_args(["--system", "S2a", "--instances", "placement11"])
     assert run_loop.system_settings("S2a", args) == {"model": "auto", "polish": False}
     assert run_loop.system_settings("S2b", args) == {"model": "auto", "polish": True}
+    assert run_loop.system_settings("S2b-v2", args) == {"model": "auto", "polish": True}
     assert run_loop.system_settings("S3", args) == {
         "model": "deepseek-v4p1-flash-1214", "polish": True}
     assert run_loop.system_settings("S4", args) == {

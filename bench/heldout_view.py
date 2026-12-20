@@ -208,7 +208,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         record = json.loads(path.read_text(encoding="utf-8"))
         if wanted is not None and record.get("instance_id") not in wanted:
             continue
-        if not record.get("best_edits") and record.get("system") not in ("S2a", "S2b", "S3", "S4"):
+        if not record.get("best_edits") and record.get("system") not in ("S2a", "S2b", "S2b-v2", "S3", "S4"):
             continue
         try:
             result = evaluate_instance(record)
