@@ -34,7 +34,18 @@ def draw_panel(layout, settings, state, strip, api_k_candidates=4):
         result = run_state["result"]
         pill_record = state.get("live_record") or (result.rounds[-1] if result.rounds else None)
         if pill_record is not None:
-            col.label(text=ui_helpers.format_telemetry_pill(pill_record))
+            previous = None
+            for index, record in enumerate(result.rounds):
+                if record is pill_record:
+                    previous = result.rounds[index - 1] if index > 0 else None
+                    break
+            changed = ui_helpers.served_model_changed(pill_record, previous)
+            if changed and hasattr(col, "alert"):
+                col.alert = True
+            suffix = " · model changed" if changed else ""
+            col.label(text=ui_helpers.format_telemetry_pill(pill_record) + suffix)
+            if changed and hasattr(col, "alert"):
+                col.alert = False
         col.separator()
         candidates = strip.candidates()
         grid = col.grid_flow(row_major=True, columns=2, even_columns=True, align=True)

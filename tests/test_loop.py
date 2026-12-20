@@ -22,6 +22,7 @@ ROUND_TELEMETRY_KEYS = {
     "cache_hit_pct",
     "completion_tokens",
     "est_usd",
+    "est_usd_at_reference_price",
     "render_ms",
     "polish_ms",
     "V_before_polish",
@@ -71,6 +72,7 @@ def make_telemetry(**overrides):
         "cache_hit_pct": 60.0,
         "completion_tokens": 100,
         "est_usd": 0.001,
+        "est_usd_at_reference_price": 0.002,
         "invalid_json_count": 0,
         "text_only_model_alert": False,
         "attempts": 1,
@@ -175,6 +177,7 @@ def test_budget_stop_and_round_telemetry_fields():
         assert record["cache_hit_pct"] == pytest.approx(60.0)
         assert record["completion_tokens"] == 100
         assert record["est_usd"] == pytest.approx(0.001)
+        assert record["est_usd_at_reference_price"] == pytest.approx(0.002)
         assert record["polish_ms"] == 0.0
         assert record["V_before_polish"] is None
         assert record["V_after_polish"] is None
@@ -192,6 +195,7 @@ def test_budget_stop_and_round_telemetry_fields():
     assert result.final["V"] == pytest.approx(result.best_v)
     assert result.final["rounds_completed"] == 3
     assert result.final["est_usd_total"] == pytest.approx(0.003)
+    assert result.final["est_usd_at_reference_price"] == pytest.approx(0.006)
     assert result.final["model_mix"] == {"deepseek-v4p1-flash-1214-ultrafast": 3}
     assert result.est_usd_total == pytest.approx(0.003)
     # prefix is byte-identical across rounds and the tail grows by one message per round

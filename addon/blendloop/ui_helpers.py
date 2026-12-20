@@ -65,7 +65,20 @@ def format_telemetry_pill(telemetry: Optional[Dict[str, Any]]) -> str:
     tps = float(telemetry.get("tps", 0.0) or 0.0)
     cache = float(telemetry.get("cache_hit_pct", 0.0) or 0.0)
     usd = float(telemetry.get("est_usd", 0.0) or 0.0)
-    return "%s · %.0f tok/s · %.0f%% cached · $%.4f" % (model, tps, cache, usd)
+    text = "%s · %.0f tok/s · %.0f%% cached · $%.4f est." % (model, tps, cache, usd)
+    reference_usd = telemetry.get("est_usd_at_reference_price")
+    if reference_usd is not None:
+        text += " · Claude Opus 5.5 list $%.4f est." % float(reference_usd)
+    return text
+
+
+def served_model_changed(
+    current: Optional[Dict[str, Any]], previous: Optional[Dict[str, Any]]
+) -> bool:
+    """True when the served model differs from the previous round's served model."""
+    if not current or not previous:
+        return False
+    return str(current.get("served_model") or "") != str(previous.get("served_model") or "")
 
 
 def format_candidate_label(v_score: float, is_best: bool = False, diff_lens: bool = False) -> str:

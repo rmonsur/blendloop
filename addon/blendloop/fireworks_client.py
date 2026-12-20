@@ -225,6 +225,7 @@ def propose(
         "completion_tokens": 0,
         "reasoning_tokens": 0,
         "est_usd": 0.0,
+        "est_usd_at_reference_price": 0.0,
     }
     last: Dict[str, Any] = {}
     attempts = 0
@@ -240,7 +241,10 @@ def propose(
         )
         transport_attempts_total += transport_attempts
         attempt = _attempt_telemetry(response, model, latency_ms)
-        for key in ("prompt_tokens", "cached_tokens", "completion_tokens", "reasoning_tokens", "est_usd"):
+        for key in (
+            "prompt_tokens", "cached_tokens", "completion_tokens", "reasoning_tokens",
+            "est_usd", "est_usd_at_reference_price",
+        ):
             totals[key] += attempt[key]
         last = attempt
         candidates, parse_error = parse_candidates_from_content(extract_content(response))

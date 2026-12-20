@@ -106,11 +106,15 @@ def _finalize_result(
     deps: LoopDeps,
 ) -> LoopResult:
     est_usd_total = float(sum(record["est_usd"] for record in rounds))
+    est_reference_total = float(
+        sum(record.get("est_usd_at_reference_price", 0.0) for record in rounds)
+    )
     model_mix = dict(Counter(record["served_model"] for record in rounds if record["served_model"]))
     best = beam[0]
     final = {
         "V": float(best.v),
         "est_usd_total": est_usd_total,
+        "est_usd_at_reference_price": est_reference_total,
         "model_mix": model_mix,
         "rounds_completed": len(rounds),
     }

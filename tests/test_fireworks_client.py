@@ -139,6 +139,24 @@ def test_telemetry_from_recorded_response_ultrafast_pricing():
     assert "fw-test-key" not in json.dumps(telemetry)
 
 
+def test_reference_price_estimate_uses_documented_opus_list_prices():
+    from blendloop import fireworks_telemetry as telemetry_mod
+
+    prices = telemetry_mod.REFERENCE_PRICES
+    for key in ("input", "cache_hit", "output"):
+        assert prices[key]["source_url"].startswith("https://docs.claude.com/")
+        assert prices[key]["source_date"] == "2026-12-20"
+    assert prices["input"]["usd_per_mtok"] == pytest.approx(4.0)
+    assert prices["output"]["usd_per_mtok"] == pytest.approx(20.0)
+    assert prices["cache_hit"]["usd_per_mtok"] == pytest.approx(0.20)
+    # uncached 400 * 4 + cached 600 * 0.20 + output 100 * 20 = 3720 -> $0.00372
+    assert telemetry_mod.estimate_reference_cost(1000, 600, 100) == pytest.approx(3720 / 1e6)
+    transport = MockTransport([recorded_response()])
+    _candidates, telemetry = fireworks_client.propose(make_prefix(), [], transport, api_key="k")
+    expected = (612 * 4.0 + 2400 * 0.20 + 248 * 20.0) / 1e6
+    assert telemetry["est_usd_at_reference_price"] == pytest.approx(expected)
+
+
 def test_standard_model_pricing():
     response = recorded_response(model="deepseek-v4p1-flash-1214", prompt=1000, cached=0, completion=100)
     transport = MockTransport([response])

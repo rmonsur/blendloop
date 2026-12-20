@@ -19,6 +19,20 @@ KNOWN_PRICING = {
 TEXT_ONLY_MODELS = frozenset(
     ("glm-5p3", "glm-latest", "glm-fast-latest", "minimax-m3", "minimax-latest")
 )
+# Reference list price for the "what would these tokens cost elsewhere" estimate.
+# Source: Anthropic pricing docs, read 2026-12-20 (Claude Opus 5.5, USD per 1M
+# tokens: input $4, output $20, cache hit $0.20). Estimate only; Fireworks
+# usage reports cached prompt tokens as cache hits and no cache-write count.
+REFERENCE_MODEL = "Claude Opus 5.5"
+_PRICE_SOURCE = {
+    "source_url": "https://docs.claude.com/en/docs/about-claude/pricing",
+    "source_date": "2026-12-20",
+}
+REFERENCE_PRICES = {
+    "input": dict(usd_per_mtok=4.0, **_PRICE_SOURCE),
+    "cache_hit": dict(usd_per_mtok=0.20, **_PRICE_SOURCE),
+    "output": dict(usd_per_mtok=20.0, **_PRICE_SOURCE),
+}
 REASONING_EFFORT_ENV = "BLENDLOOP_REASONING_EFFORT"
 ALLOWED_REASONING_EFFORTS = frozenset(("low", "medium", "high", "minimal"))
 
@@ -65,6 +79,19 @@ def estimate_cost(
         uncached * input_rate
         + int(cached_tokens) * cached_rate
         + int(completion_tokens) * output_rate
+    ) / TOKENS_PER_MILLION
+    return float(cost)
+
+
+def estimate_reference_cost(
+    prompt_tokens: int, cached_tokens: int, completion_tokens: int
+) -> float:
+    """Estimate the same tokens at the REFERENCE_PRICES list price (USD)."""
+    uncached = max(int(prompt_tokens) - int(cached_tokens), 0)
+    cost = (
+        uncached * REFERENCE_PRICES["input"]["usd_per_mtok"]
+        + int(cached_tokens) * REFERENCE_PRICES["cache_hit"]["usd_per_mtok"]
+        + int(completion_tokens) * REFERENCE_PRICES["output"]["usd_per_mtok"]
     ) / TOKENS_PER_MILLION
     return float(cost)
 
@@ -123,6 +150,11 @@ def _attempt_telemetry(response: Any, requested_model: str, latency_ms: float) -
         "completion_tokens": usage["completion_tokens"],
         "est_usd": estimate_cost(
             served_model,
+            usage["prompt_tokens"],
+            usage["cached_tokens"],
+            usage["completion_tokens"],
+        ),
+        "est_usd_at_reference_price": estimate_reference_cost(
             usage["prompt_tokens"],
             usage["cached_tokens"],
             usage["completion_tokens"],

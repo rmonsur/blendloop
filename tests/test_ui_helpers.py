@@ -46,10 +46,28 @@ def test_format_telemetry_pill():
             "tps": 1180.4,
             "cache_hit_pct": 84.1,
             "est_usd": 0.0062,
+            "est_usd_at_reference_price": 0.1234,
         }
     )
-    assert pill == "deepseek-v4p1-flash-1214-ultrafast · 1180 tok/s · 84% cached · $0.0062"
+    assert pill == (
+        "deepseek-v4p1-flash-1214-ultrafast · 1180 tok/s · 84% cached · "
+        "$0.0062 est. · Claude Opus 5.5 list $0.1234 est."
+    )
     assert ui_helpers.format_telemetry_pill(None) == "BlendLoop idle"
+    no_reference = ui_helpers.format_telemetry_pill(
+        {"served_model": "m", "tps": 1.0, "cache_hit_pct": 0.0, "est_usd": 0.001}
+    )
+    assert "Claude Opus 5.5 list" not in no_reference
+
+
+def test_served_model_changed_flags_only_model_switches():
+    assert ui_helpers.served_model_changed(
+        {"served_model": "glm-5p3-flash"}, {"served_model": "deepseek-v4p1-flash-1214-ultrafast"}
+    )
+    assert not ui_helpers.served_model_changed(
+        {"served_model": "m"}, {"served_model": "m"}
+    )
+    assert not ui_helpers.served_model_changed({"served_model": "m"}, None)
 
 
 def test_format_candidate_label():

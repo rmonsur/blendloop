@@ -47,6 +47,9 @@ def _merge_telemetry(first: Dict[str, Any], second: Dict[str, Any]) -> Dict[str,
     for key in ("prompt_tokens", "cached_tokens", "completion_tokens"):
         merged[key] = int(first.get(key, 0) or 0) + int(second.get(key, 0) or 0)
     merged["est_usd"] = float(first.get("est_usd", 0.0) or 0.0) + float(second.get("est_usd", 0.0) or 0.0)
+    merged["est_usd_at_reference_price"] = float(
+        first.get("est_usd_at_reference_price", 0.0) or 0.0
+    ) + float(second.get("est_usd_at_reference_price", 0.0) or 0.0)
     merged["cache_hit_pct"] = cache_hit_pct(merged["cached_tokens"], merged["prompt_tokens"])
     merged["invalid_json_count"] = int(first.get("invalid_json_count", 0) or 0) + int(
         second.get("invalid_json_count", 0) or 0
@@ -100,6 +103,9 @@ def _build_round_record(
         "cache_hit_pct": float(telemetry.get("cache_hit_pct", 0.0)),
         "completion_tokens": int(telemetry.get("completion_tokens", 0)),
         "est_usd": float(telemetry.get("est_usd", 0.0)),
+        "est_usd_at_reference_price": float(
+            telemetry.get("est_usd_at_reference_price", 0.0)
+        ),
         "render_ms": float(render_ms),
         "polish_ms": float(polish_ms),
         "V_before_polish": None if v_before is None else float(v_before),
