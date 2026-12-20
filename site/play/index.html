@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You vs BlendLoop — locked voxel challenge</title>
+<meta name="description" content="Try the locked voxel placement challenge in 3D against a recorded BlendLoop run. No login, no key, no API calls.">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports": {"three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/"}}
+</script>
+</head>
+<body>
+<header class="play-header">
+  <div>
+    <h1>You vs BlendLoop</h1>
+    <p class="sub">Locked voxel placement challenge: drag three objects into place in 60 seconds, then compare with BlendLoop's recorded run.</p>
+  </div>
+  <a class="back-link" href="../index.html">&larr; Results explorer</a>
+</header>
+<main>
+  <section class="controls" aria-label="Challenge controls">
+    <label for="variant">Variant
+      <select id="variant"></select>
+    </label>
+    <button type="button" id="reset">Reset scene</button>
+    <button type="button" id="score">Score my attempt</button>
+    <button type="button" id="rotate-left" disabled>Rotate House &minus;15&deg; (Q)</button>
+    <button type="button" id="rotate-right" disabled>Rotate House +15&deg; (E)</button>
+    <button type="button" id="replay">Play recorded BlendLoop run</button>
+    <span id="timer" class="timer" aria-live="polite">60.0 s</span>
+  </section>
+  <section class="stage">
+    <figure>
+      <figcaption>Locked reference image (the hidden goal render)</figcaption>
+      <img id="reference" alt="Locked reference render for the selected variant" width="256" height="256">
+    </figure>
+    <figure>
+      <figcaption id="view-label">Your attempt: drag an object to move it on the ground, select the House and press Q or E to rotate it 15 degrees</figcaption>
+      <canvas id="view" width="560" height="560" aria-label="3D view of the voxel island"></canvas>
+    </figure>
+  </section>
+  <section class="readout" id="readout" aria-live="polite">
+    <p>Loading the voxel island...</p>
+  </section>
+  <section class="method">
+    <h2>How this is scored</h2>
+    <p>The scorer is the same formula as <code>demo/voxel_diorama/locked/score.py</code>: mean 3D position error over the 7 movable objects (Island excluded), ratio = your mean error divided by the start scene's mean error, success when the ratio is below 1.0. House yaw error is reported separately (matched within 10 degrees).</p>
+    <p class="note">Recorded runs: the BlendLoop playback replays the logged <code>loop.json</code> rounds from <code>locked/out-post-freeze/</code> in this 3D view. It is labelled as a recorded run, not a live model call. This page makes no network requests to any model or API; the goal positions were locked and committed before those runs.</p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

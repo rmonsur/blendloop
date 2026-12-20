@@ -88,7 +88,7 @@ def test_all_references_resolve_locally(built):
             )
             if ref.startswith(("#", "data:")):
                 continue
-            target = out_dir / ref.split("#")[0]
+            target = html_file.parent / ref.split("#")[0]
             assert target.is_file(), f"{ref} ({tag}.{attr}) missing from dist"
 
 
@@ -174,6 +174,18 @@ def test_ttft_curve_and_cost_present(index_html, mock_summary):
     assert 'class="cost-table"' in index_html
     for row in mock_summary["cost_per_solved"]:
         assert row["system"] in index_html
+
+
+def test_play_page_copied_and_linked(built, index_html):
+    out_dir, _ = built
+    play = out_dir / "play"
+    assert (play / "index.html").is_file()
+    assert (play / "app.js").is_file()
+    assert (play / "scorer.js").is_file()
+    assert (play / "data" / "variants.json").is_file()
+    assert (play / "vendor" / "three.module.min.js").is_file()
+    assert (play / "assets" / "voxel_island.glb").is_file()
+    assert 'href="play/index.html"' in index_html
 
 
 def test_misses_gallery_present(index_html, mock_summary):

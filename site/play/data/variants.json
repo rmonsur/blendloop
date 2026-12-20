@@ -1,0 +1,4166 @@
+{
+  "camera": {
+    "lens_mm": 45.0,
+    "location": [
+      10.0,
+      -10.0,
+      18.0
+    ],
+    "sensor_width": 36.0,
+    "target": [
+      0.0,
+      0.0,
+      1.5
+    ]
+  },
+  "movable_objects": [
+    "Tree1",
+    "Tree2",
+    "House",
+    "LampPost1",
+    "LampPost2",
+    "Rock1",
+    "Rock2"
+  ],
+  "variants": [
+    {
+      "goal": {
+        "moved": [
+          "LampPost2",
+          "Rock1",
+          "Tree2"
+        ],
+        "objects": {
+          "House": {
+            "location": [
+              0.5,
+              -2.2,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost1": {
+            "location": [
+              -2.5,
+              -3.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost2": {
+            "location": [
+              3.9,
+              -4.7,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock1": {
+            "location": [
+              4.7,
+              1.2,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock2": {
+            "location": [
+              -4.0,
+              -1.2,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1": {
+            "location": [
+              -3.2,
+              1.8,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2": {
+            "location": [
+              2.5,
+              3.6,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "variant_id": "variant_01"
+      },
+      "id": "variant_01",
+      "recorded": {
+        "best_edits": [
+          {
+            "location": [
+              0.21999999999999997,
+              -2.68,
+              0.0
+            ],
+            "object": "House",
+            "op": "set_transform",
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              45.0
+            ]
+          }
+        ],
+        "est_usd_total": 0.11406764700000001,
+        "final_state": {
+          "lights": {
+            "KeyLight": {
+              "color": [
+                1.0,
+                0.949999988079071,
+                0.8999999761581421
+              ],
+              "energy": 2600.0,
+              "location": [
+                8.0,
+                -7.0,
+                9.0
+              ],
+              "rotation_euler_deg": [
+                54.795479484372436,
+                1.7018579162889858e-06,
+                48.81407450742258
+              ]
+            },
+            "LampLight1": {
+              "color": [
+                1.0,
+                0.800000011920929,
+                0.550000011920929
+              ],
+              "energy": 140.0,
+              "location": [
+                -2.5,
+                -3.0,
+                2.799999952316284
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampLight2": {
+              "color": [
+                1.0,
+                0.800000011920929,
+                0.550000011920929
+              ],
+              "energy": 140.0,
+              "location": [
+                2.5999999046325684,
+                -3.4000000953674316,
+                2.799999952316284
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "objects": {
+            "House": {
+              "location": [
+                0.2199999988079071,
+                -2.680000066757202,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                45.00000125223908
+              ]
+            },
+            "House.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "House.b02": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Island": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Island.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost1": {
+              "location": [
+                -2.5,
+                -3.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost1.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost2": {
+              "location": [
+                2.5999999046325684,
+                -3.4000000953674316,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost2.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Rock1": {
+              "location": [
+                3.799999952316284,
+                -1.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Rock2": {
+              "location": [
+                -4.0,
+                -1.2000000476837158,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1": {
+              "location": [
+                -3.200000047683716,
+                1.7999999523162842,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1.b02": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1.b03": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2": {
+              "location": [
+                3.4000000953674316,
+                2.5999999046325684,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2.b02": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2.b03": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "house_yaw_error_deg": 45.0,
+        "label": "recorded BlendLoop run",
+        "ratio": 1.0999,
+        "rounds": [
+          {
+            "cumulative_usd": 0.012994875,
+            "edits": [
+              {
+                "location": [
+                  -0.8333333333333333,
+                  -3.5333333333333328,
+                  -0.12000000000000004
+                ],
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  0.0,
+                  0.0,
+                  45.0
+                ]
+              }
+            ],
+            "est_usd": 0.012994875,
+            "invalid_json_count": 0,
+            "round_idx": 0,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 869.1283467804548,
+            "v_score": 1.2360476863777206
+          },
+          {
+            "cumulative_usd": 0.038395349999999995,
+            "edits": [
+              {
+                "location": [
+                  -0.8333333333333333,
+                  -3.5333333333333328,
+                  -0.12000000000000004
+                ],
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  0.0,
+                  0.0,
+                  45.0
+                ]
+              }
+            ],
+            "est_usd": 0.025400475,
+            "invalid_json_count": 1,
+            "round_idx": 1,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 1035.1809843859637,
+            "v_score": 1.2360476863777206
+          },
+          {
+            "cumulative_usd": 0.063172311,
+            "edits": [
+              {
+                "location": [
+                  0.21999999999999997,
+                  -2.68,
+                  0.0
+                ],
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  0.0,
+                  0.0,
+                  45.0
+                ]
+              }
+            ],
+            "est_usd": 0.024776961,
+            "invalid_json_count": 0,
+            "round_idx": 2,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 996.339616283949,
+            "v_score": 1.2352399805035035
+          },
+          {
+            "cumulative_usd": 0.07772747399999999,
+            "edits": [
+              {
+                "location": [
+                  0.21999999999999997,
+                  -2.68,
+                  0.0
+                ],
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  0.0,
+                  0.0,
+                  45.0
+                ]
+              }
+            ],
+            "est_usd": 0.014555163000000001,
+            "invalid_json_count": 0,
+            "round_idx": 3,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 399.28487849367804,
+            "v_score": 1.2352399805035035
+          },
+          {
+            "cumulative_usd": 0.08855018199999999,
+            "edits": [
+              {
+                "location": [
+                  0.21999999999999997,
+                  -2.68,
+                  0.0
+                ],
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  0.0,
+                  0.0,
+                  45.0
+                ]
+              }
+            ],
+            "est_usd": 0.010822708,
+            "invalid_json_count": 0,
+            "round_idx": 4,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 896.4750213142504,
+            "v_score": 1.2352399805035035
+          },
+          {
+            "cumulative_usd": 0.114067647,
+            "edits": [
+              {
+                "location": [
+                  0.21999999999999997,
+                  -2.68,
+                  0.0
+                ],
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  0.0,
+                  0.0,
+                  45.0
+                ]
+              }
+            ],
+            "est_usd": 0.025517465000000003,
+            "invalid_json_count": 1,
+            "round_idx": 5,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 1017.030970067576,
+            "v_score": 1.2352399805035035
+          }
+        ],
+        "rounds_completed": 6,
+        "source": "demo/voxel_diorama/locked/out-post-freeze/variant_01",
+        "stop_reason": "stall",
+        "success": false,
+        "system": "S2b-v2"
+      },
+      "reference_image": "assets/variant_01_reference.png",
+      "start_image": "assets/variant_01_start.png",
+      "start_state": {
+        "lights": {
+          "KeyLight": {
+            "color": [
+              1.0,
+              0.949999988079071,
+              0.8999999761581421
+            ],
+            "energy": 2600.0,
+            "location": [
+              8.0,
+              -7.0,
+              9.0
+            ],
+            "rotation_euler_deg": [
+              54.795479484372436,
+              1.7018579162889858e-06,
+              48.81407450742258
+            ]
+          },
+          "LampLight1": {
+            "color": [
+              1.0,
+              0.800000011920929,
+              0.550000011920929
+            ],
+            "energy": 140.0,
+            "location": [
+              -2.5,
+              -3.0,
+              2.799999952316284
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampLight2": {
+            "color": [
+              1.0,
+              0.800000011920929,
+              0.550000011920929
+            ],
+            "energy": 140.0,
+            "location": [
+              2.5999999046325684,
+              -3.4000000953674316,
+              2.799999952316284
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "objects": {
+          "House": {
+            "location": [
+              0.5,
+              -2.200000047683716,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "House.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "House.b02": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Island": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Island.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost1": {
+            "location": [
+              -2.5,
+              -3.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost1.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost2": {
+            "location": [
+              2.5999999046325684,
+              -3.4000000953674316,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost2.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock1": {
+            "location": [
+              3.799999952316284,
+              -1.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock2": {
+            "location": [
+              -4.0,
+              -1.2000000476837158,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1": {
+            "location": [
+              -3.200000047683716,
+              1.7999999523162842,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1.b02": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1.b03": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2": {
+            "location": [
+              3.4000000953674316,
+              2.5999999046325684,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2.b02": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2.b03": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "goal": {
+        "moved": [
+          "House",
+          "Rock1",
+          "Tree1"
+        ],
+        "objects": {
+          "House": {
+            "location": [
+              -0.1,
+              -1.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              -30.0
+            ]
+          },
+          "LampPost1": {
+            "location": [
+              -2.5,
+              -3.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost2": {
+            "location": [
+              2.6,
+              -3.4,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock1": {
+            "location": [
+              2.2,
+              0.9,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock2": {
+            "location": [
+              -4.0,
+              -1.2,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1": {
+            "location": [
+              -1.1,
+              2.9,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2": {
+            "location": [
+              3.4,
+              2.6,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "variant_id": "variant_02"
+      },
+      "id": "variant_02",
+      "recorded": {
+        "best_edits": [
+          {
+            "location": [
+              -0.9599999999999996,
+              4.724999999999999,
+              0.24999999999999997
+            ],
+            "object": "Tree1",
+            "op": "set_transform"
+          }
+        ],
+        "est_usd_total": 0.075928668,
+        "final_state": {
+          "lights": {
+            "KeyLight": {
+              "color": [
+                1.0,
+                0.949999988079071,
+                0.8999999761581421
+              ],
+              "energy": 2600.0,
+              "location": [
+                8.0,
+                -7.0,
+                9.0
+              ],
+              "rotation_euler_deg": [
+                54.795479484372436,
+                1.7018579162889858e-06,
+                48.81407450742258
+              ]
+            },
+            "LampLight1": {
+              "color": [
+                1.0,
+                0.800000011920929,
+                0.550000011920929
+              ],
+              "energy": 140.0,
+              "location": [
+                -2.5,
+                -3.0,
+                2.799999952316284
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampLight2": {
+              "color": [
+                1.0,
+                0.800000011920929,
+                0.550000011920929
+              ],
+              "energy": 140.0,
+              "location": [
+                2.5999999046325684,
+                -3.4000000953674316,
+                2.799999952316284
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "objects": {
+            "House": {
+              "location": [
+                0.5,
+                -2.200000047683716,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "House.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "House.b02": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Island": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Island.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost1": {
+              "location": [
+                -2.5,
+                -3.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost1.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost2": {
+              "location": [
+                2.5999999046325684,
+                -3.4000000953674316,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost2.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Rock1": {
+              "location": [
+                3.799999952316284,
+                -1.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Rock2": {
+              "location": [
+                -4.0,
+                -1.2000000476837158,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1": {
+              "location": [
+                -0.9599999785423279,
+                4.724999904632568,
+                0.25
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1.b02": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1.b03": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2": {
+              "location": [
+                3.4000000953674316,
+                2.5999999046325684,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2.b02": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2.b03": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "house_yaw_error_deg": 30.0,
+        "label": "recorded BlendLoop run",
+        "ratio": 0.9155,
+        "rounds": [
+          {
+            "cumulative_usd": 0.018808379,
+            "edits": [
+              {
+                "location": [
+                  -0.73,
+                  3.3250000000000006,
+                  0.12500000000000006
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "est_usd": 0.018808379,
+            "invalid_json_count": 0,
+            "round_idx": 0,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 889.6677001912038,
+            "v_score": 1.2328338932217926
+          },
+          {
+            "cumulative_usd": 0.033534,
+            "edits": [
+              {
+                "location": [
+                  -0.73,
+                  3.3250000000000006,
+                  0.12500000000000006
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "est_usd": 0.014725621000000001,
+            "invalid_json_count": 0,
+            "round_idx": 1,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 402.3548846036509,
+            "v_score": 1.2328338932217926
+          },
+          {
+            "cumulative_usd": 0.056144309,
+            "edits": [
+              {
+                "location": [
+                  -0.9599999999999996,
+                  4.724999999999999,
+                  0.24999999999999997
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "est_usd": 0.022610309,
+            "invalid_json_count": 0,
+            "round_idx": 2,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 937.0425553912281,
+            "v_score": 1.2316650250267656
+          },
+          {
+            "cumulative_usd": 0.06837784100000001,
+            "edits": [
+              {
+                "location": [
+                  -0.9599999999999996,
+                  4.724999999999999,
+                  0.24999999999999997
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "est_usd": 0.012233532,
+            "invalid_json_count": 0,
+            "round_idx": 3,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 948.3545542507377,
+            "v_score": 1.2316650250267656
+          },
+          {
+            "cumulative_usd": 0.07072959000000001,
+            "edits": [
+              {
+                "location": [
+                  -0.9599999999999996,
+                  4.724999999999999,
+                  0.24999999999999997
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "est_usd": 0.0023517489999999998,
+            "invalid_json_count": 0,
+            "round_idx": 4,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 432.17914293781604,
+            "v_score": 1.2316650250267656
+          },
+          {
+            "cumulative_usd": 0.075928668,
+            "edits": [
+              {
+                "location": [
+                  -0.9599999999999996,
+                  4.724999999999999,
+                  0.24999999999999997
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "est_usd": 0.005199077999999999,
+            "invalid_json_count": 0,
+            "round_idx": 5,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 723.5861622129901,
+            "v_score": 1.2316650250267656
+          }
+        ],
+        "rounds_completed": 6,
+        "source": "demo/voxel_diorama/locked/out-post-freeze/variant_02",
+        "stop_reason": "stall",
+        "success": true,
+        "system": "S2b-v2"
+      },
+      "reference_image": "assets/variant_02_reference.png",
+      "start_image": "assets/variant_02_start.png",
+      "start_state": {
+        "lights": {
+          "KeyLight": {
+            "color": [
+              1.0,
+              0.949999988079071,
+              0.8999999761581421
+            ],
+            "energy": 2600.0,
+            "location": [
+              8.0,
+              -7.0,
+              9.0
+            ],
+            "rotation_euler_deg": [
+              54.795479484372436,
+              1.7018579162889858e-06,
+              48.81407450742258
+            ]
+          },
+          "LampLight1": {
+            "color": [
+              1.0,
+              0.800000011920929,
+              0.550000011920929
+            ],
+            "energy": 140.0,
+            "location": [
+              -2.5,
+              -3.0,
+              2.799999952316284
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampLight2": {
+            "color": [
+              1.0,
+              0.800000011920929,
+              0.550000011920929
+            ],
+            "energy": 140.0,
+            "location": [
+              2.5999999046325684,
+              -3.4000000953674316,
+              2.799999952316284
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "objects": {
+          "House": {
+            "location": [
+              0.5,
+              -2.200000047683716,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "House.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "House.b02": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Island": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Island.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost1": {
+            "location": [
+              -2.5,
+              -3.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost1.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost2": {
+            "location": [
+              2.5999999046325684,
+              -3.4000000953674316,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost2.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock1": {
+            "location": [
+              3.799999952316284,
+              -1.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock2": {
+            "location": [
+              -4.0,
+              -1.2000000476837158,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1": {
+            "location": [
+              -3.200000047683716,
+              1.7999999523162842,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1.b02": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1.b03": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2": {
+            "location": [
+              3.4000000953674316,
+              2.5999999046325684,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2.b02": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2.b03": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "goal": {
+        "moved": [
+          "House",
+          "Rock1",
+          "Tree2"
+        ],
+        "objects": {
+          "House": {
+            "location": [
+              0.5,
+              0.4,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              -30.0
+            ]
+          },
+          "LampPost1": {
+            "location": [
+              -2.5,
+              -3.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost2": {
+            "location": [
+              2.6,
+              -3.4,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock1": {
+            "location": [
+              4.4,
+              -2.5,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock2": {
+            "location": [
+              -4.0,
+              -1.2,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1": {
+            "location": [
+              -3.2,
+              1.8,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2": {
+            "location": [
+              1.1,
+              3.7,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "variant_id": "variant_03"
+      },
+      "id": "variant_03",
+      "recorded": {
+        "best_edits": [
+          {
+            "location": [
+              -3.42,
+              1.7400000000000002,
+              0.28
+            ],
+            "object": "Tree1",
+            "op": "set_transform"
+          },
+          {
+            "location": [
+              3.02,
+              3.14,
+              0.0
+            ],
+            "object": "Tree2",
+            "op": "set_transform"
+          }
+        ],
+        "est_usd_total": 0.08772252999999999,
+        "final_state": {
+          "lights": {
+            "KeyLight": {
+              "color": [
+                1.0,
+                0.949999988079071,
+                0.8999999761581421
+              ],
+              "energy": 2600.0,
+              "location": [
+                8.0,
+                -7.0,
+                9.0
+              ],
+              "rotation_euler_deg": [
+                54.795479484372436,
+                1.7018579162889858e-06,
+                48.81407450742258
+              ]
+            },
+            "LampLight1": {
+              "color": [
+                1.0,
+                0.800000011920929,
+                0.550000011920929
+              ],
+              "energy": 140.0,
+              "location": [
+                -2.5,
+                -3.0,
+                2.799999952316284
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampLight2": {
+              "color": [
+                1.0,
+                0.800000011920929,
+                0.550000011920929
+              ],
+              "energy": 140.0,
+              "location": [
+                2.5999999046325684,
+                -3.4000000953674316,
+                2.799999952316284
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "objects": {
+            "House": {
+              "location": [
+                0.5,
+                -2.200000047683716,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "House.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "House.b02": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Island": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Island.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost1": {
+              "location": [
+                -2.5,
+                -3.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost1.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost2": {
+              "location": [
+                2.5999999046325684,
+                -3.4000000953674316,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost2.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Rock1": {
+              "location": [
+                3.799999952316284,
+                -1.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Rock2": {
+              "location": [
+                -4.0,
+                -1.2000000476837158,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1": {
+              "location": [
+                -3.4200000762939453,
+                1.7400000095367432,
+                0.2800000011920929
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1.b02": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1.b03": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2": {
+              "location": [
+                3.0199999809265137,
+                3.140000104904175,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2.b02": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2.b03": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "house_yaw_error_deg": 30.0,
+        "label": "recorded BlendLoop run",
+        "ratio": 0.9722,
+        "rounds": [
+          {
+            "cumulative_usd": 0.01221891,
+            "edits": [
+              {
+                "location": [
+                  -3.2,
+                  1.4400000000000002,
+                  0.14000000000000007
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  2.98,
+                  2.7400000000000015,
+                  0.0
+                ],
+                "object": "Tree2",
+                "op": "set_transform"
+              }
+            ],
+            "est_usd": 0.01221891,
+            "invalid_json_count": 0,
+            "round_idx": 0,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 1002.7665977128333,
+            "v_score": 1.230168825166475
+          },
+          {
+            "cumulative_usd": 0.037603341,
+            "edits": [
+              {
+                "location": [
+                  -3.2,
+                  1.4400000000000002,
+                  0.14000000000000007
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  2.98,
+                  2.7400000000000015,
+                  0.0
+                ],
+                "object": "Tree2",
+                "op": "set_transform"
+              }
+            ],
+            "est_usd": 0.025384431,
+            "invalid_json_count": 1,
+            "round_idx": 1,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 1062.7095265559815,
+            "v_score": 1.230168825166475
+          },
+          {
+            "cumulative_usd": 0.054333076,
+            "edits": [
+              {
+                "location": [
+                  -3.2,
+                  1.4400000000000002,
+                  0.14000000000000007
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  2.98,
+                  2.7400000000000015,
+                  0.0
+                ],
+                "object": "Tree2",
+                "op": "set_transform"
+              }
+            ],
+            "est_usd": 0.016729735000000003,
+            "invalid_json_count": 0,
+            "round_idx": 2,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 653.8688480429962,
+            "v_score": 1.230168825166475
+          },
+          {
+            "cumulative_usd": 0.065758099,
+            "edits": [
+              {
+                "location": [
+                  -3.42,
+                  1.7400000000000002,
+                  0.28
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  3.02,
+                  3.14,
+                  0.0
+                ],
+                "object": "Tree2",
+                "op": "set_transform"
+              }
+            ],
+            "est_usd": 0.011425023,
+            "invalid_json_count": 0,
+            "round_idx": 3,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 953.1491473970704,
+            "v_score": 1.2275553401190644
+          },
+          {
+            "cumulative_usd": 0.08772252999999999,
+            "edits": [
+              {
+                "location": [
+                  -3.42,
+                  1.7400000000000002,
+                  0.28
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  3.02,
+                  3.14,
+                  0.0
+                ],
+                "object": "Tree2",
+                "op": "set_transform"
+              }
+            ],
+            "est_usd": 0.021964431,
+            "invalid_json_count": 0,
+            "round_idx": 4,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 811.7774696285288,
+            "v_score": 1.2275553401190644
+          }
+        ],
+        "rounds_completed": 5,
+        "source": "demo/voxel_diorama/locked/out-post-freeze/variant_03",
+        "stop_reason": "budget",
+        "success": true,
+        "system": "S2b-v2"
+      },
+      "reference_image": "assets/variant_03_reference.png",
+      "start_image": "assets/variant_03_start.png",
+      "start_state": {
+        "lights": {
+          "KeyLight": {
+            "color": [
+              1.0,
+              0.949999988079071,
+              0.8999999761581421
+            ],
+            "energy": 2600.0,
+            "location": [
+              8.0,
+              -7.0,
+              9.0
+            ],
+            "rotation_euler_deg": [
+              54.795479484372436,
+              1.7018579162889858e-06,
+              48.81407450742258
+            ]
+          },
+          "LampLight1": {
+            "color": [
+              1.0,
+              0.800000011920929,
+              0.550000011920929
+            ],
+            "energy": 140.0,
+            "location": [
+              -2.5,
+              -3.0,
+              2.799999952316284
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampLight2": {
+            "color": [
+              1.0,
+              0.800000011920929,
+              0.550000011920929
+            ],
+            "energy": 140.0,
+            "location": [
+              2.5999999046325684,
+              -3.4000000953674316,
+              2.799999952316284
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "objects": {
+          "House": {
+            "location": [
+              0.5,
+              -2.200000047683716,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "House.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "House.b02": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Island": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Island.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost1": {
+            "location": [
+              -2.5,
+              -3.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost1.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost2": {
+            "location": [
+              2.5999999046325684,
+              -3.4000000953674316,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost2.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock1": {
+            "location": [
+              3.799999952316284,
+              -1.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock2": {
+            "location": [
+              -4.0,
+              -1.2000000476837158,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1": {
+            "location": [
+              -3.200000047683716,
+              1.7999999523162842,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1.b02": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1.b03": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2": {
+            "location": [
+              3.4000000953674316,
+              2.5999999046325684,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2.b02": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2.b03": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "goal": {
+        "moved": [
+          "LampPost2",
+          "Rock1",
+          "Tree2"
+        ],
+        "objects": {
+          "House": {
+            "location": [
+              0.5,
+              -2.2,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost1": {
+            "location": [
+              -2.5,
+              -3.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost2": {
+            "location": [
+              3.8,
+              -4.2,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock1": {
+            "location": [
+              4.4,
+              1.2,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock2": {
+            "location": [
+              -4.0,
+              -1.2,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1": {
+            "location": [
+              -3.2,
+              1.8,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2": {
+            "location": [
+              1.2,
+              2.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "variant_id": "variant_04"
+      },
+      "id": "variant_04",
+      "recorded": {
+        "best_edits": [
+          {
+            "location": [
+              3.04,
+              2.7400000000000015,
+              0.14000000000000007
+            ],
+            "object": "Tree2",
+            "op": "set_transform"
+          },
+          {
+            "location": [
+              3.98,
+              -0.42,
+              0.0
+            ],
+            "object": "Rock1",
+            "op": "set_transform"
+          }
+        ],
+        "est_usd_total": 0.096160086,
+        "final_state": {
+          "lights": {
+            "KeyLight": {
+              "color": [
+                1.0,
+                0.949999988079071,
+                0.8999999761581421
+              ],
+              "energy": 2600.0,
+              "location": [
+                8.0,
+                -7.0,
+                9.0
+              ],
+              "rotation_euler_deg": [
+                54.795479484372436,
+                1.7018579162889858e-06,
+                48.81407450742258
+              ]
+            },
+            "LampLight1": {
+              "color": [
+                1.0,
+                0.800000011920929,
+                0.550000011920929
+              ],
+              "energy": 140.0,
+              "location": [
+                -2.5,
+                -3.0,
+                2.799999952316284
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampLight2": {
+              "color": [
+                1.0,
+                0.800000011920929,
+                0.550000011920929
+              ],
+              "energy": 140.0,
+              "location": [
+                2.5999999046325684,
+                -3.4000000953674316,
+                2.799999952316284
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "objects": {
+            "House": {
+              "location": [
+                0.5,
+                -2.200000047683716,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "House.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "House.b02": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Island": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Island.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost1": {
+              "location": [
+                -2.5,
+                -3.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost1.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost2": {
+              "location": [
+                2.5999999046325684,
+                -3.4000000953674316,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost2.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Rock1": {
+              "location": [
+                3.9800000190734863,
+                -0.41999998688697815,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Rock2": {
+              "location": [
+                -4.0,
+                -1.2000000476837158,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1": {
+              "location": [
+                -3.200000047683716,
+                1.7999999523162842,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1.b02": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1.b03": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2": {
+              "location": [
+                3.0399999618530273,
+                2.740000009536743,
+                0.14000000059604645
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2.b02": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2.b03": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "house_yaw_error_deg": 0.0,
+        "label": "recorded BlendLoop run",
+        "ratio": 0.8502,
+        "rounds": [
+          {
+            "cumulative_usd": 0.025253879,
+            "edits": [],
+            "est_usd": 0.025253879,
+            "invalid_json_count": 1,
+            "round_idx": 0,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 971.6515778094908,
+            "v_score": 1.2347484343989619
+          },
+          {
+            "cumulative_usd": 0.044222856,
+            "edits": [
+              {
+                "location": [
+                  3.04,
+                  2.7400000000000015,
+                  0.14000000000000007
+                ],
+                "object": "Tree2",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  3.98,
+                  -0.42,
+                  0.0
+                ],
+                "object": "Rock1",
+                "op": "set_transform"
+              }
+            ],
+            "est_usd": 0.018968976999999998,
+            "invalid_json_count": 0,
+            "round_idx": 1,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 850.9440970879169,
+            "v_score": 1.2341776127212871
+          },
+          {
+            "cumulative_usd": 0.056819114,
+            "edits": [
+              {
+                "location": [
+                  3.04,
+                  2.7400000000000015,
+                  0.14000000000000007
+                ],
+                "object": "Tree2",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  3.98,
+                  -0.42,
+                  0.0
+                ],
+                "object": "Rock1",
+                "op": "set_transform"
+              }
+            ],
+            "est_usd": 0.012596257999999999,
+            "invalid_json_count": 0,
+            "round_idx": 2,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 946.1563184800738,
+            "v_score": 1.2341776127212871
+          },
+          {
+            "cumulative_usd": 0.073122909,
+            "edits": [
+              {
+                "location": [
+                  3.04,
+                  2.7400000000000015,
+                  0.14000000000000007
+                ],
+                "object": "Tree2",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  3.98,
+                  -0.42,
+                  0.0
+                ],
+                "object": "Rock1",
+                "op": "set_transform"
+              }
+            ],
+            "est_usd": 0.016303795,
+            "invalid_json_count": 1,
+            "round_idx": 3,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 603.6112668890637,
+            "v_score": 1.2341776127212871
+          },
+          {
+            "cumulative_usd": 0.096160086,
+            "edits": [
+              {
+                "location": [
+                  3.04,
+                  2.7400000000000015,
+                  0.14000000000000007
+                ],
+                "object": "Tree2",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  3.98,
+                  -0.42,
+                  0.0
+                ],
+                "object": "Rock1",
+                "op": "set_transform"
+              }
+            ],
+            "est_usd": 0.023037177000000002,
+            "invalid_json_count": 0,
+            "round_idx": 4,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 868.7188798510597,
+            "v_score": 1.2341776127212871
+          }
+        ],
+        "rounds_completed": 5,
+        "source": "demo/voxel_diorama/locked/out-post-freeze/variant_04",
+        "stop_reason": "budget",
+        "success": true,
+        "system": "S2b-v2"
+      },
+      "reference_image": "assets/variant_04_reference.png",
+      "start_image": "assets/variant_04_start.png",
+      "start_state": {
+        "lights": {
+          "KeyLight": {
+            "color": [
+              1.0,
+              0.949999988079071,
+              0.8999999761581421
+            ],
+            "energy": 2600.0,
+            "location": [
+              8.0,
+              -7.0,
+              9.0
+            ],
+            "rotation_euler_deg": [
+              54.795479484372436,
+              1.7018579162889858e-06,
+              48.81407450742258
+            ]
+          },
+          "LampLight1": {
+            "color": [
+              1.0,
+              0.800000011920929,
+              0.550000011920929
+            ],
+            "energy": 140.0,
+            "location": [
+              -2.5,
+              -3.0,
+              2.799999952316284
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampLight2": {
+            "color": [
+              1.0,
+              0.800000011920929,
+              0.550000011920929
+            ],
+            "energy": 140.0,
+            "location": [
+              2.5999999046325684,
+              -3.4000000953674316,
+              2.799999952316284
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "objects": {
+          "House": {
+            "location": [
+              0.5,
+              -2.200000047683716,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "House.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "House.b02": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Island": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Island.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost1": {
+            "location": [
+              -2.5,
+              -3.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost1.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost2": {
+            "location": [
+              2.5999999046325684,
+              -3.4000000953674316,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost2.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock1": {
+            "location": [
+              3.799999952316284,
+              -1.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock2": {
+            "location": [
+              -4.0,
+              -1.2000000476837158,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1": {
+            "location": [
+              -3.200000047683716,
+              1.7999999523162842,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1.b02": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1.b03": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2": {
+            "location": [
+              3.4000000953674316,
+              2.5999999046325684,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2.b02": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2.b03": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "goal": {
+        "moved": [
+          "House",
+          "LampPost2",
+          "Rock1"
+        ],
+        "objects": {
+          "House": {
+            "location": [
+              1.1,
+              0.1,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              30.0
+            ]
+          },
+          "LampPost1": {
+            "location": [
+              -2.5,
+              -3.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost2": {
+            "location": [
+              3.8,
+              -1.1,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock1": {
+            "location": [
+              4.7,
+              -2.7,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock2": {
+            "location": [
+              -4.0,
+              -1.2,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1": {
+            "location": [
+              -3.2,
+              1.8,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2": {
+            "location": [
+              3.4,
+              2.6,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "variant_id": "variant_05"
+      },
+      "id": "variant_05",
+      "recorded": {
+        "best_edits": [
+          {
+            "object": "House",
+            "op": "set_transform",
+            "rotation_euler_deg": [
+              19.0,
+              13.0,
+              20.0
+            ]
+          }
+        ],
+        "est_usd_total": 0.06553642700000001,
+        "final_state": {
+          "lights": {
+            "KeyLight": {
+              "color": [
+                1.0,
+                0.949999988079071,
+                0.8999999761581421
+              ],
+              "energy": 2600.0,
+              "location": [
+                8.0,
+                -7.0,
+                9.0
+              ],
+              "rotation_euler_deg": [
+                54.795479484372436,
+                1.7018579162889858e-06,
+                48.81407450742258
+              ]
+            },
+            "LampLight1": {
+              "color": [
+                1.0,
+                0.800000011920929,
+                0.550000011920929
+              ],
+              "energy": 140.0,
+              "location": [
+                -2.5,
+                -3.0,
+                2.799999952316284
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampLight2": {
+              "color": [
+                1.0,
+                0.800000011920929,
+                0.550000011920929
+              ],
+              "energy": 140.0,
+              "location": [
+                2.5999999046325684,
+                -3.4000000953674316,
+                2.799999952316284
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "objects": {
+            "House": {
+              "location": [
+                0.5,
+                -2.200000047683716,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                18.999999959540737,
+                12.999999792575526,
+                19.99999941818584
+              ]
+            },
+            "House.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "House.b02": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Island": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Island.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost1": {
+              "location": [
+                -2.5,
+                -3.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost1.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost2": {
+              "location": [
+                2.5999999046325684,
+                -3.4000000953674316,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LampPost2.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Rock1": {
+              "location": [
+                3.799999952316284,
+                -1.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Rock2": {
+              "location": [
+                -4.0,
+                -1.2000000476837158,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1": {
+              "location": [
+                -3.200000047683716,
+                1.7999999523162842,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1.b02": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree1.b03": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2": {
+              "location": [
+                3.4000000953674316,
+                2.5999999046325684,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2.b01": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2.b02": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tree2.b03": {
+              "location": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation_euler_deg": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "house_yaw_error_deg": 10.0,
+        "label": "recorded BlendLoop run",
+        "ratio": 1.0,
+        "rounds": [
+          {
+            "cumulative_usd": 0.00621591,
+            "edits": [
+              {
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  19.0,
+                  13.0,
+                  20.0
+                ]
+              }
+            ],
+            "est_usd": 0.00621591,
+            "invalid_json_count": 0,
+            "round_idx": 0,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 804.4979745200915,
+            "v_score": 1.2203267509384512
+          },
+          {
+            "cumulative_usd": 0.014831879000000001,
+            "edits": [
+              {
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  19.0,
+                  13.0,
+                  20.0
+                ]
+              }
+            ],
+            "est_usd": 0.008615969000000001,
+            "invalid_json_count": 0,
+            "round_idx": 1,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 760.4876217866453,
+            "v_score": 1.2203267509384512
+          },
+          {
+            "cumulative_usd": 0.040239224000000004,
+            "edits": [
+              {
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  19.0,
+                  13.0,
+                  20.0
+                ]
+              }
+            ],
+            "est_usd": 0.025407345,
+            "invalid_json_count": 1,
+            "round_idx": 2,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 1074.743170490302,
+            "v_score": 1.2203267509384512
+          },
+          {
+            "cumulative_usd": 0.06553642700000001,
+            "edits": [
+              {
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  19.0,
+                  13.0,
+                  20.0
+                ]
+              }
+            ],
+            "est_usd": 0.025297203,
+            "invalid_json_count": 1,
+            "round_idx": 3,
+            "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+            "tps": 983.3390383023193,
+            "v_score": 1.2203267509384512
+          }
+        ],
+        "rounds_completed": 4,
+        "source": "demo/voxel_diorama/locked/out-post-freeze/variant_05",
+        "stop_reason": "stall",
+        "success": false,
+        "system": "S2b-v2"
+      },
+      "reference_image": "assets/variant_05_reference.png",
+      "start_image": "assets/variant_05_start.png",
+      "start_state": {
+        "lights": {
+          "KeyLight": {
+            "color": [
+              1.0,
+              0.949999988079071,
+              0.8999999761581421
+            ],
+            "energy": 2600.0,
+            "location": [
+              8.0,
+              -7.0,
+              9.0
+            ],
+            "rotation_euler_deg": [
+              54.795479484372436,
+              1.7018579162889858e-06,
+              48.81407450742258
+            ]
+          },
+          "LampLight1": {
+            "color": [
+              1.0,
+              0.800000011920929,
+              0.550000011920929
+            ],
+            "energy": 140.0,
+            "location": [
+              -2.5,
+              -3.0,
+              2.799999952316284
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampLight2": {
+            "color": [
+              1.0,
+              0.800000011920929,
+              0.550000011920929
+            ],
+            "energy": 140.0,
+            "location": [
+              2.5999999046325684,
+              -3.4000000953674316,
+              2.799999952316284
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "objects": {
+          "House": {
+            "location": [
+              0.5,
+              -2.200000047683716,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "House.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "House.b02": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Island": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Island.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost1": {
+            "location": [
+              -2.5,
+              -3.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost1.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost2": {
+            "location": [
+              2.5999999046325684,
+              -3.4000000953674316,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LampPost2.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock1": {
+            "location": [
+              3.799999952316284,
+              -1.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Rock2": {
+            "location": [
+              -4.0,
+              -1.2000000476837158,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1": {
+            "location": [
+              -3.200000047683716,
+              1.7999999523162842,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1.b02": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree1.b03": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2": {
+            "location": [
+              3.4000000953674316,
+              2.5999999046325684,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2.b01": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2.b02": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Tree2.b03": {
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_euler_deg": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

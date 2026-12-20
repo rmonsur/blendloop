@@ -43,6 +43,7 @@ def render_page(summary, body, addon_meta=None):
             "Download add-on</a>"
         )
     scripts = "".join(f'<script src="{src}" defer></script>' for src in SCRIPTS)
+    play_link = '<a class="download-btn nav-download" href="play/index.html">Play: You vs BlendLoop</a>'
     run_id = util.esc(summary.get("run_id", ""))
     generated = util.esc(summary.get("generated_utc", ""))
     schema = util.esc(summary.get("results_schema_version", 1))
@@ -68,6 +69,7 @@ def render_page(summary, body, addon_meta=None):
   </div>
   <nav class="tabs" role="tablist" aria-label="Explorer sections">
     {"".join(tabs)}
+    {play_link}
     {download}
   </nav>
 </header>

@@ -17,6 +17,7 @@ TEMPLATES_DIR = SITE_DIR / "templates"
 STATIC_ASSETS = ("style.css", "tabs.js", "wipe.js", "scrub.js", "race.js")
 ADDON_ZIP_DEFAULT = SITE_DIR / "addon" / "blendloop-addon.zip"
 ADDON_ZIP_NAME = "blendloop-addon.zip"
+PLAY_DIR = SITE_DIR / "play"
 
 if str(SITE_DIR) not in sys.path:
     sys.path.insert(0, str(SITE_DIR))
@@ -101,6 +102,16 @@ def _attach_addon_zip(zip_path, out_dir):
     return {"name": ADDON_ZIP_NAME, "size_kb": max(1, round(zip_path.stat().st_size / 1024))}
 
 
+def _copy_play(out_dir):
+    """Copy the static site/play/ challenge page into dist/play."""
+    if not (PLAY_DIR / "index.html").is_file():
+        return
+    dest = out_dir / "play"
+    if dest.exists():
+        shutil.rmtree(dest)
+    shutil.copytree(PLAY_DIR, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+
+
 def _merge_demo(summary, demo, out_dir):
     """Copy demo assets and prepend its entry to photo_to_scene at build time."""
     assets_root = (out_dir / "assets").resolve()
@@ -127,6 +138,7 @@ def build(results_dir, out_dir, addon_zip=None, demo_dir=None):
     zip_path = _resolve_addon_zip(addon_zip)
     out_dir.mkdir(parents=True, exist_ok=True)
     _copy_assets(results_dir, out_dir, _collect_image_refs(summary, instances))
+    _copy_play(out_dir)
     if demo:
         _merge_demo(summary, demo, out_dir)
     addon_meta = _attach_addon_zip(zip_path, out_dir)
