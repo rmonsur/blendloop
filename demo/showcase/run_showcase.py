@@ -4,8 +4,9 @@
     blender -b --python demo/showcase/run_showcase.py -- [--budget 60] [--out demo/showcase]
 
 Qualitative example only: the reference is an external voxel image (no hidden
-goal), so there is no 3D parameter score. The deterministic verifier V on the
-256x256 center-cropped reference is reported before and after.
+goal and no success claim), so there is no 3D parameter score. The
+deterministic verifier V on the 256x256 center-cropped reference is reported
+before and after.
 """
 
 import argparse
@@ -83,7 +84,7 @@ def copy_round_images(result, rounds_dir):
 
 def write_log(path, result, start_state, final_state, notes):
     lines = [
-        "BlendLoop showcase run (qualitative example; no hidden 3D goal)",
+        "BlendLoop showcase run (qualitative example; no hidden 3D goal; no success claim)",
         "reference: %s" % notes["reference"],
         "start V %.4f -> final V %.4f (ratio %.4f), stop=%s, rounds=%d, cost=$%.4f" % (
             result.start_v, result.best_v,
@@ -158,6 +159,7 @@ def run(out_dir, budget, effort, max_rounds):
         "reference": "reference.png (user's voxel guard tower image, 2720x1530 RGB; verifier uses the 256x256 center crop)",
         "qualitative": True,
         "no_hidden_goal": True,
+        "success_claim": False,
         "score_note": "No 3D parameter score exists for an external reference image; V is the deterministic pixel + heatmap verifier score (lower is better).",
         "blender_version": bpy.app.version_string,
     }
@@ -168,7 +170,6 @@ def run(out_dir, budget, effort, max_rounds):
         blender_version=bpy.app.version_string, task_text=scene_spec.TASK_TEXT,
         constraint=scene_spec.CONSTRAINT, notes=notes,
         improvement_ratio=ratio,
-        success=bool(ratio is not None and ratio < 1.0),
         images={"reference": "reference.png", "start": "start.png", "final": "final.png"},
         wall_clock_s=round(time.perf_counter() - wall_start, 1),
     )

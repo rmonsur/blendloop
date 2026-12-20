@@ -103,7 +103,7 @@ START_SPEC = {
         "Ladder": {"blocks": _LADDER, "location": (1.12, 0.25, 2.25), "rotation_euler_deg": (0.0, 0.0, 0.0)},
         "Platform": {"blocks": _PLATFORM, "location": (0.0, 0.22, 3.7), "rotation_euler_deg": (0.0, 0.0, 8.0)},
         "Roof": {"blocks": _ROOF, "location": (-0.28, 0.18, 5.15), "rotation_euler_deg": (0.0, 0.0, -6.0)},
-        "Flag": {"blocks": _FLAG, "location": (0.15, 0.0, 6.5), "rotation_euler_deg": (0.0, 0.0, 25.0)},
+        "Flag": {"blocks": _FLAG, "location": (0.15, 0.0, 6.5), "rotation_euler_deg": (0.0, 0.0, 25.0), "parent": "Roof"},
         "Lantern": {"blocks": _LANTERN, "location": (1.75, -0.55, 4.55), "rotation_euler_deg": (0.0, 0.0, 0.0)},
     },
     "lights": {
@@ -115,7 +115,7 @@ START_SPEC = {
 }
 
 CAMERA_TARGET = (0.0, 0.0, 3.5)
-MOVABLE_OBJECTS = ("TowerBase", "TowerMid", "Ladder", "Platform", "Roof", "Flag", "Lantern")
+MOVABLE_OBJECTS = ("TowerBase", "TowerMid", "Ladder", "Platform", "Roof", "Lantern")
 EDITABLE_LIGHTS = ("KeyLight", "FillLight", "LanternLight")
 CONSTRAINT = "keep the Backdrop fixed"
 TASK_TEXT = "Move the tower pieces and adjust the lights so the rendered scene matches the reference image."
@@ -134,6 +134,13 @@ def validate_spec(spec):
         for block in entry["blocks"]:
             if len(block) != 7:
                 raise ValueError("bad block in %s: %r" % (name, block))
+    for name, entry in spec["objects"].items():
+        parent = entry.get("parent")
+        if parent is not None:
+            if parent not in spec["objects"] or parent == name:
+                raise ValueError("bad parent %r for %s" % (parent, name))
+            if name in MOVABLE_OBJECTS:
+                raise ValueError("parented object %s must not be separately movable" % name)
     for name in EDITABLE_LIGHTS:
         if name not in spec["lights"]:
             raise ValueError("missing light %s" % name)

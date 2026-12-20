@@ -83,6 +83,22 @@ def _build_objects(spec, cache, scene):
                 child.matrix_parent_inverse = Matrix.Identity(4)
 
 
+def _apply_parenting(spec, scene):
+    """Parent objects with a 'parent' key while keeping their start world pose."""
+    import bpy
+
+    bpy.context.view_layer.update()
+    for name, entry in spec["objects"].items():
+        parent_name = entry.get("parent")
+        if not parent_name:
+            continue
+        child = bpy.data.objects[name]
+        parent = bpy.data.objects[parent_name]
+        child.parent = parent
+        child.matrix_parent_inverse = parent.matrix_world.inverted()
+    bpy.context.view_layer.update()
+
+
 def _build_lights(spec, scene):
     for name, entry in spec["lights"].items():
         light_type = "POINT" if name == "LanternLight" else "AREA"
@@ -116,6 +132,7 @@ def build(spec, scene=None):
     scene = scene or bpy.context.scene
     cache = {}
     _build_objects(spec, cache, scene)
+    _apply_parenting(spec, scene)
     _build_lights(spec, scene)
     _build_camera(spec, scene)
     world = bpy.data.worlds.new("BlendLoopShowcaseWorld")

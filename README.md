@@ -383,6 +383,28 @@ Lighting median rounds 5 vs 9 (error 162.9 vs 168.5, success 7/15 both);
 (5) one transient DNS failure stopped S4-v2 at 18/30; the runner was made
 resumable on `TransportError` and resumed without duplicating instances.
 
+**Why fast lane costs more and fails more often.** `bench/analyze_fast_lane.py`
+reads only the committed rows. S4-v2 cost $5.33 vs $1.11 for S3-v2 (4.8x; 5.5x
+S2b) because each round fires 4 full-prompt requests and it ran 1.7x more
+rounds than S2b: prompt tokens were 25.4M vs 4.28M for S2b (5.9x; pooled
+~121k per round vs ~35k; median per instance 132.8k vs 28.2k per round). Cache
+hit was higher (91.2% vs 81.4% for S2b and 83.8% for S3-v2), but cached input
+is still billed ($0.007/M ultrafast vs $0.003/M standard) and S4-v2 is on the
+2.5x ultrafast price tier; prompt-side cost is only ~$1.00 of $5.33, with
+~$4.33 (implied ~2.9M completion tokens, ~13.8k per round vs 3.5k for S2b)
+from four single-candidate responses per round. Invalid rounds rose to 51.7%
+(S4-v2) and 36.4% (S3-v2) vs 26.8% (S2b). The committed rows do **not** record
+the requested split into JSON parse failures, DSL validation reasons or API
+errors (S3-v2/S4-v2 rows keep only aggregate telemetry: rounds_total,
+prompt_tokens, cached_tokens, invalid_rounds, model_mix; S2b rounds keep only
+the combined invalid_json_count; no API errors are recorded and all 30 rows
+completed), so that split cannot be computed without new logs. Mechanically a
+round is invalid when any of its 4 independent requests fails: S2b's
+candidate-slot invalid rate is 7.7%, which would predict a 27.5% round rate
+under independence, so the observed 51.7% also implies a higher per-request
+failure rate (~16.6% estimated vs 7.7%; S3-v2 ~10.7%); placement fails more
+often than lighting (S4-v2 61.2% vs 47.2%; S3-v2 62.1% vs 27.2%).
+
 Misses (19 instances where at least one system failed success, as-is; ratio
 S3-v2 / S4-v2): lighting_0012 34.700 / 5.128, lighting_0013 35.919 / 36.623,
 lighting_0016 0.815* / 1.564, lighting_0019 0.954* / 1.070, lighting_0032
@@ -540,18 +562,29 @@ negative result is reported as-is. Assets and JSON live in
 ### Real input: guard tower showcase (`demo/showcase/`, qualitative)
 
 Run on the user's own voxel guard tower image (no hidden goal exists for an
-external image, so there is no 3D parameter score; this is a qualitative
-example). A rough block-out scene (stone base, wooden mid section and ladder,
-railed platform, stepped roof, flag and lantern on a grey backdrop) starts
-slightly off in placement and lighting. BlendLoop with Placement + Lighting
-scope improved the deterministic verifier V from **1.1050 to 1.0619 (ratio
-0.9609, success)** in 4 rounds (60 s budget, $0.0694; 3 turns
-`deepseek-v4p1-flash-1214-ultrafast`, 1 turn `glm-5p3-flash` via `auto`). The
-winning edits lowered the Roof into place and dimmed KeyLight (380 -> 240) and
-FillLight (160 -> 110). Images: `demo/showcase/side_by_side.png`,
-`reference.png`, `start.png`, `final.png`; run log `run_log.txt` and
-`showcase.json`. Reproduce with `blender -b --python
-demo/showcase/run_showcase.py`.
+external image and there is no success claim, so this is a qualitative
+before/after example reporting only the verifier V). A rough block-out scene
+(stone base, wooden mid section and ladder, railed platform, stepped roof,
+flag and lantern on a grey backdrop) starts slightly off in placement and
+lighting. BlendLoop runs with Placement + Lighting scope, 60 s budget,
+`reasoning_effort: low`, `model: auto`.
+
+- **Run 1** (`demo/showcase/`, kept unchanged): V **1.1050 -> 1.0619** (ratio
+  0.9609) in 4 rounds, $0.0694 (3 turns `deepseek-v4p1-flash-1214-ultrafast`,
+  1 turn `glm-5p3-flash`); winning edits lowered the Roof to
+  `[-0.16, 0.30, 4.42]` and dimmed KeyLight 380 -> 240, FillLight 160 -> 110.
+  The Flag was a separate object then, so lowering the Roof left it floating.
+- **Run 2** (`demo/showcase/run2/`, after parenting the Flag pole+cloth to the
+  Roof so they move together): V **1.1050 -> 1.0604** (ratio 0.9597) in 5
+  rounds (stop `stall`), $0.0650, all 5 turns ultrafast; winning edits lowered
+  the Roof to `[-0.30, 0.18, 4.57]` (the Flag follows it) and dimmed KeyLight
+  380 -> 240, FillLight 160 -> 100.
+
+Images: `demo/showcase/run2/side_by_side.png` (reference | start | final),
+`reference.png`, `start.png`, `final.png`, `run_log.txt`, `showcase.json`
+(run 1 files remain beside it). Reproduce with `blender -b --python
+demo/showcase/run_showcase.py -- --out demo/showcase/run2` and
+`.venv/bin/python demo/showcase/make_strip.py --dir demo/showcase/run2`.
 
 ### Locked voxel demo (`demo/voxel_diorama/locked/`, 5 pre-registered variants)
 
