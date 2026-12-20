@@ -179,13 +179,25 @@ PY
   (cd "$CLONE_DIR" && PATH="$VENV_BIN:$PATH" "$VENV_BIN/python" evaluation.py \
     --inference_metadata_saved_path "$RESULTS_DIR/official_metadata.json" \
     --eval_render_save_dir "$EVAL_RENDER_DIR") > "$LOG_DIR/evaluation.log" 2>&1
-  log "evaluation.py exit=$?"
+  log "evaluation.py (S2) exit=$?"
+  # S1: build official metadata from info_saved/s1, merge S1 B2, evaluate B1.
+  "$VENV_BIN/python" -m bench.merge_s1 --results-dir "$RESULTS_DIR" \
+    --clone-dir "$CLONE_DIR" --bench-data "$CLONE_DIR/bench_data" \
+    --logs-dir "$LOG_DIR" >> "$LOG_DIR/s1_merge.log" 2>&1
+  log "merge_s1 exit=$?"
+  if [ -f "$RESULTS_DIR/s1_official_metadata.json" ]; then
+    (cd "$CLONE_DIR" && PATH="$VENV_BIN:$PATH" "$VENV_BIN/python" evaluation.py \
+      --inference_metadata_saved_path "$RESULTS_DIR/s1_official_metadata.json" \
+      --eval_render_save_dir "$CLONE_DIR/eval_renders/outputs_s1") > "$LOG_DIR/evaluation_s1.log" 2>&1
+    log "evaluation.py (S1) exit=$?"
+  fi
 fi
 
 if wants summarize; then
   log "summarize start"
   "$VENV_BIN/python" "$REPO_ROOT/bench/summarize.py" "$RESULTS_DIR" \
-    --eval-dir "$EVAL_RENDER_DIR" >> "$LOG_DIR/summarize.log" 2>&1
+    --eval-dir "$EVAL_RENDER_DIR" \
+    --s1-eval-dir "$CLONE_DIR/eval_renders/outputs_s1" >> "$LOG_DIR/summarize.log" 2>&1
   log "summarize exit=$?"
 fi
 
