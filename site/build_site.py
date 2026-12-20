@@ -14,7 +14,7 @@ from pathlib import Path
 
 SITE_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = SITE_DIR / "templates"
-STATIC_ASSETS = ("style.css", "tabs.js", "wipe.js", "scrub.js", "race.js")
+STATIC_ASSETS = ("style.css", "site.js", "wipe.js", "scrub.js", "race.js")
 ADDON_ZIP_DEFAULT = SITE_DIR / "addon" / "blendloop-addon.zip"
 ADDON_ZIP_NAME = "blendloop-addon.zip"
 PLAY_DIR = SITE_DIR / "play"
@@ -22,7 +22,7 @@ PLAY_DIR = SITE_DIR / "play"
 if str(SITE_DIR) not in sys.path:
     sys.path.insert(0, str(SITE_DIR))
 
-from templates import hero, layout, misses, photo, race, scrub, tables  # noqa: E402
+from templates import hero, home, layout, misses, photo, race, scrub, tables  # noqa: E402
 import voxel_demo  # noqa: E402
 
 
@@ -125,8 +125,38 @@ def _merge_demo(summary, demo, out_dir):
     summary["photo_to_scene"] = [demo["entry"]] + existing
 
 
+PAGE_SPECS = (
+    ("home", "index.html", None, None, ()),
+    ("curtain-wipe", "curtain-wipe.html", "Curtain wipe",
+     "Compare the start scene, BlendLoop's result, and the hidden goal picture.", ("assets/wipe.js",)),
+    ("round-explorer", "round-explorer.html", "Round explorer",
+     "See every round: the picture, the heatmap, the JSON edit, and the model call.", ("assets/scrub.js",)),
+    ("speed-race", "speed-race.html", "Speed race",
+     "Standard vs ultra-fast model on the same 60-second budget.", ("assets/race.js",)),
+    ("results", "results.html", "Results & ablations",
+     "The full scoreboard, failed hypotheses, and post-freeze checks.", ()),
+    ("misses", "misses.html", "Honest misses",
+     "The worst failures from the 30-task run, with the cause of each one.", ()),
+    ("photo-to-scene", "photo-to-scene.html", "Photo-to-scene",
+     "A voxel diorama matched to a reference picture, outside the benchmark.",
+     ("assets/wipe.js", "assets/scrub.js")),
+)
+
+
+def _page_bodies(summary, instances, addon_meta):
+    return {
+        "home": home.render_home(summary, addon_meta),
+        "curtain-wipe": hero.render_hero(instances),
+        "round-explorer": scrub.render_scrub(instances),
+        "speed-race": race.render_race(instances),
+        "results": tables.render_tables(summary),
+        "misses": misses.render_misses(summary),
+        "photo-to-scene": photo.render_photo(summary),
+    }
+
+
 def build(results_dir, out_dir, addon_zip=None, demo_dir=None):
-    """Render the explorer from results_dir into out_dir; return index.html path.
+    """Render the site from results_dir into out_dir; return index.html path.
 
     demo_dir=None auto-detects demo/voxel_diorama/out; False disables; an
     explicit path must contain voxel_diorama.json.
@@ -142,19 +172,14 @@ def build(results_dir, out_dir, addon_zip=None, demo_dir=None):
     if demo:
         _merge_demo(summary, demo, out_dir)
     addon_meta = _attach_addon_zip(zip_path, out_dir)
-    body = "\n".join(
-        [
-            hero.render_hero(instances, addon_meta),
-            scrub.render_scrub(instances),
-            race.render_race(instances),
-            tables.render_tables(summary),
-            misses.render_misses(summary),
-            photo.render_photo(summary),
-        ]
-    )
-    index_path = out_dir / "index.html"
-    index_path.write_text(layout.render_page(summary, body, addon_meta), encoding="utf-8")
-    return index_path
+    bodies = _page_bodies(summary, instances, addon_meta)
+    for key, filename, title, description, scripts in PAGE_SPECS:
+        html = layout.render_page(
+            summary, bodies[key], addon_meta, current=key, title=title,
+            description=description, scripts=scripts,
+        )
+        (out_dir / filename).write_text(html, encoding="utf-8")
+    return out_dir / "index.html"
 
 
 def main(argv=None):

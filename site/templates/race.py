@@ -1,20 +1,20 @@
-"""Standard vs Ultra-fast split-screen race with parameter-error-vs-seconds curve."""
+"""Speed race page: standard vs ultra-fast model on the same 60-second budget."""
 import math
 
-from . import util
+from . import layout, util
 
 SVG_W = 640
 SVG_H = 240
 PAD_L = 54
 PAD_R = 18
-PAD_T = 20
+PAD_T = 38
 PAD_B = 38
 PLOT_W = SVG_W - PAD_L - PAD_R
 PLOT_H = SVG_H - PAD_T - PAD_B
 SYSTEM_ORDER = ("S3", "S4")
-COLORS = {"S3": "#93a4c4", "S4": "#5eead4"}
-TITLES = {"S3": "S3 - Standard speed", "S4": "S4 - Ultra-fast"}
-GRID_STROKE = "#1f2a40"
+COLORS = {"S3": "#64748B", "S4": "#08294A"}
+TITLES = {"S3": "S3: standard speed", "S4": "S4: ultra-fast"}
+GRID_STROKE = "#E4DDC8"
 
 
 def _scaled(series, max_t, max_err):
@@ -60,7 +60,7 @@ def _svg_curves(scaled):
         first = points[0]
         parts.append(
             f'<circle class="race-marker" data-system="{sys_id}" cx="{first[2]}" cy="{first[3]}" '
-            f'r="6" fill="{color}" stroke="#0b0e14" stroke-width="2"/>'
+            f'r="6" fill="{color}" stroke="#FFFFFF" stroke-width="2"/>'
         )
     return "".join(parts)
 
@@ -70,8 +70,8 @@ def _side_card(sys_id, system, points):
     return f"""      <div class="race-side" data-system="{sys_id}">
         <div class="race-side-head"><span class="race-dot" style="background:{COLORS[sys_id]}"></span><strong>{TITLES[sys_id]}</strong></div>
         <p class="race-model">{util.esc(system.get("model", ""))}</p>
-        <p class="race-live" data-live="{sys_id}" aria-live="polite">t = 0.0 s &middot; round 0 &middot; error {first[1]:.3f}</p>
-        <p class="race-total">{util.esc(system.get("rounds", len(points) - 1))} rounds completed &middot; final error {last[1]:.2f}</p>
+        <p class="race-live" data-live="{sys_id}" aria-live="polite">time 0.0 s &middot; round 0 &middot; error {first[1]:.3f}</p>
+        <p class="race-total">{util.esc(system.get("rounds", len(points) - 1))} rounds finished &middot; final error {last[1]:.2f}</p>
       </div>"""
 
 
@@ -95,7 +95,7 @@ def _board(instance):
         <p class="scene-desc">{util.esc(instance.get("edit_description", ""))}</p>
       </div>
       <div class="race-controls">
-        <button class="race-play" type="button">Play {budget_label} s race</button>
+        <button class="race-play" type="button">Play the {budget_label} s race</button>
         <label class="race-label" for="race-range-{iid}">Timeline</label>
         <input id="race-range-{iid}" class="race-range" type="range" min="0" max="{int(budget * 10)}" step="1" value="0">
         <output class="race-clock" aria-live="polite">0.0 s</output>
@@ -104,12 +104,12 @@ def _board(instance):
 {sides}
       </div>
       <figure class="race-figure">
-        <svg class="race-curve" viewBox="0 0 {SVG_W} {SVG_H}" role="img" aria-label="3D parameter error versus wall-clock seconds for S3 standard and S4 ultra-fast">
-          <text x="{PAD_L}" y="{PAD_T - 6}" class="axis-title">3D parameter error (lower is better)</text>
+        <svg class="race-curve" viewBox="0 0 {SVG_W} {SVG_H}" role="img" aria-label="3D error over time for the standard and ultra-fast models">
+          <text x="{PAD_L}" y="{PAD_T - 14}" class="axis-title">3D error (lower is better)</text>
           {_svg_grid(budget, max_err)}
           {_svg_curves(scaled)}
         </svg>
-        <figcaption>Synchronized playback: both systems share one {budget_label} s wall-clock budget and one timeline. 3D parameter error is measured against the hidden goal script.</figcaption>
+        <figcaption>Both systems share one {budget_label} s timer and one timeline. The error is the average distance between the scene's object and light settings and the hidden goal.</figcaption>
       </figure>
     </article>"""
 
@@ -120,12 +120,18 @@ def render_race(instances):
         content = '<p class="empty">No speed-race instances in this results directory yet.</p>'
     else:
         content = "\n".join(_board(instance) for instance in boards)
-    return f"""<section id="race" class="panel" role="tabpanel" aria-label="Standard versus Ultra-fast speed race">
-  <div class="section-head">
-    <h2>Standard vs Ultra-Fast: 60-Second Split-Screen Race</h2>
-    <p class="lede">Same model family, same scene, same wall-clock budget. S3 runs <code>deepseek-v4p1-flash-1214</code>; S4 runs <code>deepseek-v4p1-flash-1214-ultrafast</code>. Press play or scrub the shared timeline to watch 3D parameter error fall as rounds complete.</p>
-  </div>
+    explain = layout.explain_box(
+        "Two versions of the same open model run on the same task with the same 60-second budget. S3 uses the standard-speed model and S4 uses the ultra-fast one. "
+        "Press play to watch the 3D error drop as each round finishes. Lower error means the scene is closer to the hidden goal.",
+        "Speed is measured on the same tasks and the same timer, not guessed. Ultra-fast finished in about 35 seconds instead of 63 with about the same number of rounds (4.0 vs 3.5). "
+        "It did not solve more tasks (14 of 30 vs 15 of 30), and the loop stopped early when it found nothing better, leaving about 25 seconds unused. "
+        "That unused time is why we built the fast-lane experiment; the Results page reports what it cost and where it failed.",
+    )
+    return f"""<div class="page-head">
+  <h1>Standard vs ultra-fast: the same 60-second race</h1>
+  <p class="lede">S3 runs the standard model and S4 runs the ultra-fast model. Watch 3D error fall over time.</p>
+</div>
+{explain}
   <div class="race-list">
 {content}
-  </div>
-</section>"""
+  </div>"""

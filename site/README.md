@@ -22,20 +22,22 @@ network calls, no login.
   When no zip is available the hero shows a graceful "not built yet" note and
   no download link is emitted. `scripts/package_addon.sh` builds the zip
   (`dist/blendloop-addon.zip`); copy it to `site/addon/` to publish it.
-- **Tabs:** Curtain Wipe (hero, with Download & 30-second install block),
-  Round Explorer, Speed Race, Results & Ablations, Honest Misses,
-  Photo-to-Scene.
-- **Voxel diorama showcase:** `demo_dir=None` auto-detects
+- **Pages:** the build emits `index.html` (home page with the add-on download
+  and site navigation) plus seven pages: `curtain-wipe.html`,
+  `round-explorer.html`, `speed-race.html`, `results.html`, `misses.html`,
+  `photo-to-scene.html`, and `play/index.html` (copied from `site/play/`).
+  Every page shares a black navigation bar with white text, marks only the
+  current page with `aria-current="page"`, and opens with a plain "What you
+  are looking at" and "Why this is impressive" explanation.
+- **Voxel diorama demo:** `demo_dir=None` auto-detects
   `demo/voxel_diorama/out/` (outside `bench/results`); pass `--demo-dir PATH`
   to override or `--no-demo` / `False` to disable. At build time the demo's
-  `voxel_diorama.json` is merged into `photo_to_scene` as a rich showcase
-  entry (Start -> Reference -> Final curtain wipe, round scrubber with
-  candidate/heatmap/DSL/telemetry, badges, and the honest caveats from
+  `voxel_diorama.json` is merged into `photo_to_scene` as a rich entry (Start
+  to Reference to Final curtain wipe, round scrubber with candidate, heatmap,
+  DSL, and telemetry, badges, and the honest caveats from
   `demo/voxel_diorama/README.md`), and its images are copied under
-  `dist/assets/assets/voxel_diorama/`. Existing simple `photo_to_scene`
-  entries stay supported unchanged. (hero, with Download & 30-second install block),
-  Round Explorer, Speed Race, Results & Ablations, Honest Misses,
-  Photo-to-Scene.
+  `dist/assets/assets/voxel_diorama/`. Simple `photo_to_scene` entries stay
+  supported unchanged.
 
 ## Results JSON Schema (v1) — SHARED CONTRACT for Agents 1 & 2
 

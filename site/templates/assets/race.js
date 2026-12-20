@@ -50,7 +50,7 @@
         var live = lives[sysId];
         if (live) {
           live.textContent =
-            "t = " + t.toFixed(1) + " s \u00b7 round " + point[4] + " \u00b7 error " + point[1].toFixed(3);
+            "time " + t.toFixed(1) + " s \u00b7 round " + point[4] + " \u00b7 error " + point[1].toFixed(3);
         }
       });
     }

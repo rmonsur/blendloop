@@ -1,16 +1,16 @@
-"""Honest misses gallery: worst failures with diagnostic tags and root causes."""
-from . import util
+"""Honest misses page: the worst failures with a plain cause for each one."""
+from . import layout, util
 
 
 def _card(miss):
     iid = util.esc(miss.get("instance_id", ""))
     images = miss.get("images") or {}
     ratio = miss.get("improvement_ratio")
-    ratio_text = util.esc(f"improvement ratio {util.fmt_num(ratio)} - worse than the start scene" if ratio is not None else "improvement ratio n/a")
+    ratio_text = util.esc(f"Improvement ratio {util.fmt_num(ratio)}: worse than the start scene" if ratio is not None else "Improvement ratio not available")
     figures = (
-        ("start", "Start render"),
-        ("final", "BlendLoop final render"),
-        ("goal", "Hidden ground truth render"),
+        ("start", "Start scene"),
+        ("final", "BlendLoop final"),
+        ("goal", "Goal (hidden)"),
     )
     triptych = "".join(
         f'<figure><img src="assets/{util.esc(images.get(key, ""))}" alt="{label} for {iid}">'
@@ -35,12 +35,18 @@ def render_misses(summary):
         content = "\n".join(_card(miss) for miss in misses)
     else:
         content = '<p class="empty">No misses recorded in this run.</p>'
-    return f"""<section id="misses" class="panel" role="tabpanel" aria-label="Honest misses gallery">
-  <div class="section-head">
-    <h2>Honest Misses</h2>
-    <p class="lede">Worst failures first, each with a diagnostic tag and a one-sentence root cause. Published alongside every win.</p>
-  </div>
+    explain = layout.explain_box(
+        "These are the five worst results from the 30-task run. Each card shows the start scene, BlendLoop's final scene, and the hidden goal, plus a short reason it failed. "
+        "An improvement ratio above 1 means the final scene is farther from the goal than doing nothing.",
+        "Most benchmark pages show only wins. Publishing the failures makes the 13-of-30 result checkable and shows the real limits. "
+        "A single camera can make a wrong 3D position look right, and the model sometimes sends invalid JSON. "
+        "When we fixed the loop, it helped the voxel demo (1 of 5 to 3 of 5) but not these placement tasks (5 of 15 to 4 of 15), and we report that too.",
+    )
+    return f"""<div class="page-head">
+  <h1>Where BlendLoop failed</h1>
+  <p class="lede">The worst failures first, each with the cause written out in plain words.</p>
+</div>
+{explain}
   <div class="misses-gallery">
 {content}
-  </div>
-</section>"""
+  </div>"""

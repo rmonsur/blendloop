@@ -10,13 +10,13 @@ from pathlib import Path
 SITE_DIR = Path(__file__).resolve().parent
 DEFAULT_DEMO_DIR = SITE_DIR.parent / "demo" / "voxel_diorama" / "out"
 ASSET_PREFIX = "assets/voxel_diorama"
-DEMO_TITLE = "Voxel Diorama - Sunset Island"
+DEMO_TITLE = "Voxel diorama: sunset island"
 DEMO_CAVEATS = (
-    "Single un-cherry-picked run on a self-built voxel diorama, not part of the 30-instance BlenderGym benchmark.",
-    "BlendLoop moved toward the reference on placement (position error 0.477 m -> 0.394 m) and light colour, but did not discover the hidden rotations or all object moves within the 60 s budget.",
-    "Rounds 1 and 4 hit the 8192-token output cap on the reasoning model and were counted in invalid_json_count (1 each); the loop recovered via its single retry and continued.",
-    "Wall clock was 80.5 s including worker spawn plus reference, start and final renders (60 s loop budget, stop_reason budget).",
-    "Every turn was served by deepseek-v4p1-flash-1214-ultrafast via model:auto; prompt-cache hit 96.4% on the last round.",
+    "One run on a self-built voxel diorama. It is not part of the 30-task BlenderGym benchmark.",
+    "BlendLoop moved closer on placement (position error 0.477 m to 0.394 m) and light colour, but did not find the hidden rotations or all object moves within 60 seconds.",
+    "Rounds 1 and 4 hit the 8,192-token output cap on the reasoning model. The loop retried once and continued.",
+    "Wall clock was 80.5 seconds, including worker startup and the reference, start, and final renders. The loop budget was 60 seconds.",
+    "Every turn was answered by deepseek-v4p1-flash-1214-ultrafast through model auto. The prompt cache hit rate was 96.4% on the last round.",
 )
 
 
@@ -90,8 +90,8 @@ def _build_entry(path, record):
         "reference_image": reference_image,
         "final_render": final_render,
         "note": (
-            "Self-built voxel diorama matched to a hidden sunset goal using only placement and "
-            "lighting edits. One un-cherry-picked run, Blender 5.3.1, 60 s loop budget."
+            "A self-built voxel diorama matched to a hidden sunset goal using only placement and "
+            "lighting edits. One run in Blender 5.3.1 with a 60-second loop budget."
         ),
         "model": served[-1] if served else "",
         "est_usd": final.get("est_usd_total"),

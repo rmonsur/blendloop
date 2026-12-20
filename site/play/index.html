@@ -3,37 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>You vs BlendLoop — locked voxel challenge</title>
-<meta name="description" content="Try the locked voxel placement challenge in 3D against a recorded BlendLoop run. No login, no key, no API calls.">
+<title>Play: You vs BlendLoop | BlendLoop</title>
+<meta name="description" content="Try the locked voxel placement challenge in 3D, then compare your score with BlendLoop's recorded run. No login, no key, no API calls.">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
 {"imports": {"three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/"}}
 </script>
 </head>
 <body>
-<header class="play-header">
-  <div>
-    <h1>You vs BlendLoop</h1>
-    <p class="sub">Locked voxel placement challenge: drag three objects into place in 60 seconds, then compare with BlendLoop's recorded run.</p>
+<a class="skip-link" href="#main">Skip to content</a>
+<nav class="site-nav" aria-label="Site pages">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html" aria-label="BlendLoop home">
+      <svg class="logo" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 16a6 6 0 0 1 10.4-4.1M22 16a6 6 0 0 1-10.4 4.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>
+      <span>BlendLoop</span>
+    </a>
+    <ul class="site-nav-links">
+      <li><a href="../curtain-wipe.html">Curtain wipe</a></li>
+      <li><a href="../round-explorer.html">Round explorer</a></li>
+      <li><a href="../speed-race.html">Speed race</a></li>
+      <li><a href="../results.html">Results &amp; ablations</a></li>
+      <li><a href="../misses.html">Honest misses</a></li>
+      <li><a href="../photo-to-scene.html">Photo-to-scene</a></li>
+      <li><a href="index.html" aria-current="page">Play: You vs BlendLoop</a></li>
+    </ul>
   </div>
-  <a class="back-link" href="../index.html">&larr; Results explorer</a>
-</header>
-<main>
+</nav>
+<main id="main">
+  <header class="play-header">
+    <h1>You vs BlendLoop</h1>
+    <p class="sub">Move three objects to match the reference picture in 60 seconds. Then see how BlendLoop did on the same puzzle. No login, no key, no AI calls.</p>
+  </header>
   <section class="controls" aria-label="Challenge controls">
-    <label for="variant">Variant
+    <label for="variant">Puzzle
       <select id="variant"></select>
     </label>
-    <button type="button" id="reset">Reset scene</button>
+    <button type="button" id="reset">Start over</button>
     <button type="button" id="score">Score my attempt</button>
-    <button type="button" id="rotate-left" disabled>Rotate House &minus;15&deg; (Q)</button>
+    <button type="button" id="rotate-left" disabled>Rotate House -15&deg; (Q)</button>
     <button type="button" id="rotate-right" disabled>Rotate House +15&deg; (E)</button>
-    <button type="button" id="replay">Play recorded BlendLoop run</button>
+    <button type="button" id="replay">Watch BlendLoop's recorded run</button>
     <span id="timer" class="timer" aria-live="polite">60.0 s</span>
   </section>
   <section class="stage">
     <figure>
-      <figcaption>Locked reference image (the hidden goal render)</figcaption>
-      <img id="reference" alt="Locked reference render for the selected variant" width="256" height="256">
+      <figcaption>Reference picture (the goal render)</figcaption>
+      <img id="reference" alt="Reference render for the selected puzzle" width="256" height="256">
     </figure>
     <figure>
       <figcaption id="view-label">Your attempt: drag an object to move it on the ground, select the House and press Q or E to rotate it 15 degrees</figcaption>
@@ -44,11 +59,15 @@
     <p>Loading the voxel island...</p>
   </section>
   <section class="method">
-    <h2>How this is scored</h2>
-    <p>The scorer is the same formula as <code>demo/voxel_diorama/locked/score.py</code>: mean 3D position error over the 7 movable objects (Island excluded), ratio = your mean error divided by the start scene's mean error, success when the ratio is below 1.0. House yaw error is reported separately (matched within 10 degrees).</p>
-    <p class="note">Recorded runs: the BlendLoop playback replays the logged <code>loop.json</code> rounds from <code>locked/out-post-freeze/</code> in this 3D view. It is labelled as a recorded run, not a live model call. This page makes no network requests to any model or API; the goal positions were locked and committed before those runs.</p>
+    <h2>What you are looking at</h2>
+    <p>Each puzzle starts from the same little voxel island and a different goal picture. Drag objects on the ground and rotate the House in 15-degree steps to match the goal. The 60-second timer starts on your first move. When time runs out, or when you press <strong>Score my attempt</strong>, the page scores how close your positions are to the goal.</p>
+    <h2>Why this is impressive</h2>
+    <p>The scorer is the same formula as <code>demo/voxel_diorama/locked/score.py</code>, ported to JavaScript and tested to give identical numbers on all 10 saved results. BlendLoop's run is a playback of a real logged run from <code>locked/out-post-freeze/</code>: it is labelled as a recorded run, not a live model call. Placing objects by eye to match a picture is fiddly, and a simple script, not a person or a model, decides who did better. This page makes no network requests to any model or API.</p>
   </section>
 </main>
+<footer class="site-footer">
+  <p>BlendLoop was built during the Nexus hackathon, December 19 to 20, 2026. Goal positions were locked and committed before the recorded runs.</p>
+</footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>
