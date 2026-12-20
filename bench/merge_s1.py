@@ -39,9 +39,14 @@ S1_OUTPUT_DIR_NAME = "outputs_s1"
 S1_METADATA_FILENAME = "s1_official_metadata.json"
 S1_FORMULA_TAG = "amendment-1"
 # Emitted paths end up in BlenderGym's shell-based blender_step: strict allowlist.
-SAFE_PATH_RE = re.compile(r"^[A-Za-z0-9._/-]+$")
-SCRIPT_BASENAME_RE = re.compile(r"^[0-9]+_[A-Za-z0-9]+\.py$")
-START_BASENAME_RE = re.compile(r"^start\.py$")
+# Regexes are \A...\Z anchored (Python's $ also matches before a trailing \n)
+# and control characters are rejected explicitly.
+SAFE_PATH_RE = re.compile(r"\A[A-Za-z0-9._/-]+\Z")
+SCRIPT_BASENAME_RE = re.compile(r"\A[0-9]+_[A-Za-z0-9]+\.py\Z")
+START_BASENAME_RE = re.compile(r"\Astart\.py\Z")
+GOAL_BASENAME_RE = re.compile(r"\Agoal\.py\Z")
+FAMILY_KEY_RE = re.compile(r"\A[a-z]+\Z")
+BLENDER_ID_RE = re.compile(r"\A[a-z]+[0-9]+\Z")
 BENCH_PATH_KEYS = (
     "instance_dir_path", "blender_file_path", "start_script_path", "goal_script_path"
 )
@@ -85,13 +90,17 @@ def build_s1_metadata(clone_dir: Any, out_path: Any) -> Dict[str, Any]:
         for key, value in data.items():
             if key in HEADER_KEYS or not isinstance(value, dict):
                 continue
+            if not FAMILY_KEY_RE.fullmatch(str(key)):
+                continue  # unsafe task-family key
             sanitized: Dict[str, Any] = {}
             for blender_id, info in value.items():
                 if not isinstance(info, dict):
                     continue
+                if not BLENDER_ID_RE.fullmatch(str(blender_id)):
+                    continue  # unsafe instance key
                 cleaned = _selected_only_info(clone, info)
                 if cleaned is not None:
-                    sanitized[blender_id] = cleaned
+                    sanitized[str(blender_id)] = cleaned
             combined.setdefault(key, {}).update(sanitized)
     atomic_write_json(Path(out_path), combined)
     return combined
@@ -156,7 +165,11 @@ def _s1_log_telemetry(log_path: Optional[Path]) -> Optional[Dict[str, Any]]:
 
 
 def _is_safe_path_str(value: Any) -> bool:
-    return isinstance(value, str) and bool(value) and bool(SAFE_PATH_RE.match(value))
+    if not isinstance(value, str) or not value:
+        return False
+    if any(ord(ch) < 0x20 for ch in value):
+        return False
+    return SAFE_PATH_RE.fullmatch(value) is not None
 
 
 def _contained_file(
@@ -197,13 +210,18 @@ def _start_script(clone: Path, info: Dict[str, Any]) -> Optional[Path]:
 
 
 def _sanitized_bench_info(clone: Path, info: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    """Validate the four bench_data paths evaluation.py will render; None if bad."""
+    """Validate the four bench_data paths evaluation.py will render; None if bad.
+
+    Per-key gates: instance_dir_path must be a directory (may be the bench_data
+    root itself); the three files must be real files under bench_data with the
+    expected basenames (start.py / goal.py; .blend for the scene).
+    """
     cleaned = dict(info)
+    root = (clone / "bench_data").resolve()
     for key in BENCH_PATH_KEYS:
         raw = info.get(key)
         if not _is_safe_path_str(raw):
             return None
-        root = (clone / "bench_data").resolve()
         try:
             raw_path = Path(str(raw))
             base = raw_path if raw_path.is_absolute() else clone / raw_path
@@ -212,10 +230,22 @@ def _sanitized_bench_info(clone: Path, info: Dict[str, Any]) -> Optional[Dict[st
             return None
         if not _is_safe_path_str(str(resolved)):
             return None
-        if root not in resolved.parents and resolved != root:
+        if resolved.is_symlink():
             return None
-        if resolved.is_symlink() or not resolved.exists():
-            return None
+        if key == "instance_dir_path":
+            if root not in resolved.parents and resolved != root:
+                return None
+            if not resolved.is_dir():
+                return None
+        else:
+            if root not in resolved.parents:
+                return None
+            if not resolved.is_file():
+                return None
+            if key == "start_script_path" and not START_BASENAME_RE.fullmatch(resolved.name):
+                return None
+            if key == "goal_script_path" and not GOAL_BASENAME_RE.fullmatch(resolved.name):
+                return None
         cleaned[key] = str(resolved)
     return cleaned
 

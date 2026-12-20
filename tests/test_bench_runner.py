@@ -827,3 +827,88 @@ def test_fallback_metadata_never_copies_untrusted_proposals_or_start(tmp_path):
     assert info["selected_edit_path"] == str((instance_dir / "start.py").resolve())
     # an untrusted start script means the instance cannot be emitted safely
     assert "escape3" not in meta["placement"]
+
+
+# ---------------------------------------------------------------------------
+# merge_s1 follow-up: key allowlist, anchored regexes, basename/type gates
+# ---------------------------------------------------------------------------
+
+def _valid_s1_entry(clone, bid):
+    instance_dir = clone / "bench_data" / bid
+    instance_dir.mkdir(parents=True, exist_ok=True)
+    (instance_dir / "blender_file.blend").write_text("")
+    (instance_dir / "start.py").write_text("import bpy\n")
+    (instance_dir / "goal.py").write_text("import bpy\n")
+    return {
+        "instance_dir_path": str(instance_dir),
+        "blender_file_path": str(instance_dir / "blender_file.blend"),
+        "start_script_path": str(instance_dir / "start.py"),
+        "goal_script_path": str(instance_dir / "goal.py"),
+        "proposal_edits_paths": [],
+        "selected_edit_path": "system//missing/start.py",
+    }
+
+
+def _write_s1_meta(clone, dirname, metadata):
+    d = clone / "info_saved/s1" / dirname
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "intermediate_metadata_12-20-00-00-00.json").write_text(json.dumps(metadata))
+
+
+def test_build_s1_metadata_skips_unsafe_family_and_instance_keys(tmp_path):
+    clone = tmp_path / "clone"
+    (clone / "system").mkdir(parents=True)
+    metadata = {
+        "output_dir_name": "outputs_s1", "generator_type": "g", "verifier_type": "v",
+        "tree_dims": [3, 4],
+        "placement": {
+            "placement17": _valid_s1_entry(clone, "placement17"),
+            "evil;id": _valid_s1_entry(clone, "evil;id"),
+        },
+        "bad family": {"placement18": _valid_s1_entry(clone, "placement18")},
+    }
+    _write_s1_meta(clone, "placement17", metadata)
+    meta = build_s1_metadata(clone, tmp_path / "out.json")
+    assert "bad family" not in meta
+    assert set(meta["placement"]) == {"placement17"}
+
+
+def test_safe_path_rejects_control_chars_and_trailing_newline():
+    from bench.merge_s1 import _is_safe_path_str
+
+    assert _is_safe_path_str("/Users/x/start.py") is True
+    assert _is_safe_path_str("/Users/x/start.py\n") is False
+    assert _is_safe_path_str("/Users/x/start.py\x00") is False
+    assert _is_safe_path_str("system/outputs/run/scripts/2_abc.py\n") is False
+    assert _is_safe_path_str("system/outputs/run/scripts/2_abc.py; rm -rf /") is False
+
+
+def test_selected_script_rejects_trailing_newline(tmp_path):
+    clone = tmp_path / "clone"
+    script = clone / "system/outputs/run/scripts/2_abc.py"
+    script.parent.mkdir(parents=True)
+    script.write_text("x")
+    assert _selected_script(clone, {"selected_edit_path": "system/outputs/run/scripts/2_abc.py\n"}) is None
+
+
+def test_sanitized_bench_info_enforces_basenames_and_types(tmp_path):
+    from bench.merge_s1 import _sanitized_bench_info
+
+    clone = tmp_path / "clone"
+    good = _valid_s1_entry(clone, "placement20")
+    assert _sanitized_bench_info(clone, good) is not None
+    # start script must be named start.py
+    wrong_start = dict(good, start_script_path=str(clone / "bench_data/placement20/goal.py"))
+    assert _sanitized_bench_info(clone, wrong_start) is None
+    # goal script must be named goal.py
+    wrong_goal = dict(good, goal_script_path=str(clone / "bench_data/placement20/start.py"))
+    assert _sanitized_bench_info(clone, wrong_goal) is None
+    # blender_file_path must be a file, not a directory
+    dir_blend = dict(good, blender_file_path=str(clone / "bench_data/placement20"))
+    assert _sanitized_bench_info(clone, dir_blend) is None
+    # instance_dir_path must be a directory, not a file
+    file_dir = dict(good, instance_dir_path=str(clone / "bench_data/placement20/start.py"))
+    assert _sanitized_bench_info(clone, file_dir) is None
+    # instance_dir_path may equal the bench_data root itself (allowed for dirs)
+    root_dir = dict(good, instance_dir_path=str(clone / "bench_data"))
+    assert _sanitized_bench_info(clone, root_dir) is not None
