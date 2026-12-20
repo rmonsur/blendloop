@@ -674,3 +674,85 @@ def test_load_eval_scores_maps_s1_selected_scores(tmp_path):
     scores = load_eval_scores(None, records, s1_eval)
     assert scores["lighting_0011:S1"]["photometric"] == pytest.approx(0.05)
     assert scores["lighting_0011:S1"]["clip_similarity"] == pytest.approx(0.8)
+
+
+# ---------------------------------------------------------------------------
+# merge_s1 path containment + zero-proposal fallback (review fixes)
+# ---------------------------------------------------------------------------
+
+from bench.merge_s1 import _selected_script, build_s1_metadata  # noqa: E402
+
+
+def _s1_meta_with_selected(clone, selected_path):
+    s1_dir = clone / "info_saved/s1/escape"
+    s1_dir.mkdir(parents=True)
+    metadata = {
+        "output_dir_name": "outputs_run", "generator_type": "g", "verifier_type": "v",
+        "tree_dims": [3, 4],
+        "placement": {"escape": {
+            "instance_dir_path": "x", "blender_file_path": "y",
+            "start_script_path": "s", "goal_script_path": "g",
+            "proposal_edits_paths": [selected_path],
+            "selected_edit_path": selected_path,
+        }},
+    }
+    (s1_dir / "intermediate_metadata_12-20-00-00-00.json").write_text(json.dumps(metadata))
+    return metadata
+
+
+def test_selected_script_rejects_traversal_and_outside_paths(tmp_path):
+    clone = tmp_path / "clone"
+    outside = tmp_path / "outside.py"
+    outside.write_text("x")
+    # traversal-style relative path resolving outside clone/system
+    info = {"selected_edit_path": "../outside.py"}
+    assert _selected_script(clone, info) is None
+    # absolute path pointing anywhere outside clone/system
+    info = {"selected_edit_path": str(outside)}
+    assert _selected_script(clone, info) is None
+
+
+def test_selected_script_rejects_symlinks(tmp_path):
+    clone = tmp_path / "clone"
+    target = tmp_path / "real.py"
+    target.write_text("x")
+    scripts_dir = clone / "system/outputs/run/scripts"
+    scripts_dir.mkdir(parents=True)
+    link = scripts_dir / "link.py"
+    link.symlink_to(target)
+    info = {"selected_edit_path": "system/outputs/run/scripts/link.py"}
+    assert _selected_script(clone, info) is None
+
+
+def test_selected_script_accepts_real_file_under_system_outputs(tmp_path):
+    clone = tmp_path / "clone"
+    script = clone / "system/outputs/run/scripts/2_abc.py"
+    script.parent.mkdir(parents=True)
+    script.write_text("import bpy\n")
+    info = {"selected_edit_path": "system/outputs/run/scripts/2_abc.py"}
+    assert _selected_script(clone, info) == script.resolve()
+
+
+def test_zero_proposal_info_falls_back_to_start_script(tmp_path):
+    clone = tmp_path / "clone"
+    start = tmp_path / "bench_data/placement17/start.py"
+    start.parent.mkdir(parents=True)
+    start.write_text("import bpy\n")
+    metadata = {
+        "output_dir_name": "outputs_s1", "generator_type": "g", "verifier_type": "v",
+        "tree_dims": [3, 4],
+        "placement": {"placement17": {
+            "instance_dir_path": str(start.parent), "blender_file_path": "y",
+            "start_script_path": str(start), "goal_script_path": "g",
+            "proposal_edits_paths": [], "selected_edit_path": "system//nope/start.py",
+        }},
+    }
+    s1_dir = clone / "info_saved/s1/placement17"
+    s1_dir.mkdir(parents=True)
+    (s1_dir / "intermediate_metadata_12-20-00-00-00.json").write_text(json.dumps(metadata))
+    out = tmp_path / "s1_official_metadata.json"
+    meta = build_s1_metadata(clone, out)
+    info = meta["placement"]["placement17"]
+    assert info["selected_edit_path"] == str(start)
+    assert info["proposal_edits_paths"] == []
+    assert json.loads(out.read_text())["placement"]["placement17"]["selected_edit_path"] == str(start)

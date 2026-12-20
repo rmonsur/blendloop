@@ -96,7 +96,16 @@ def _selected_only_info(clone: Path, info: Dict[str, Any]) -> Dict[str, Any]:
     """
     trimmed = dict(info)
     script = _selected_script(clone, info)
-    trimmed["proposal_edits_paths"] = [str(script)] if script is not None else []
+    if script is not None:
+        trimmed["proposal_edits_paths"] = [str(script)]
+    else:
+        # Zero proposals or an untrusted/missing selected path: fall back to the
+        # start script so evaluation.py still scores this instance (selected
+        # name "start") instead of dropping it from the denominator.
+        trimmed["selected_edit_path"] = (
+            info.get("start_script_path") or info.get("selected_edit_path")
+        )
+        trimmed["proposal_edits_paths"] = list(info.get("proposal_edits_paths") or [])
     return trimmed
 
 
@@ -132,14 +141,25 @@ def _s1_log_telemetry(log_path: Optional[Path]) -> Optional[Dict[str, Any]]:
 
 
 def _selected_script(clone: Path, info: Dict[str, Any]) -> Optional[Path]:
+    """Resolve the selected S1 script, refusing anything outside system/ outputs.
+
+    The selected script is executed by BlenderGym's renderer, so it must be a
+    real file (no symlinks) located inside ``<clone>/system`` — traversal
+    targets, absolute paths elsewhere, or missing files all yield None.
+    """
     selected = info.get("selected_edit_path")
     if not selected:
         return None
-    candidate = clone / str(selected).lstrip("/")
-    if candidate.is_file():
-        return candidate
-    # zero-proposal runs set selected_edit_path to the start script (no edits)
-    return None
+    root = (clone / "system").resolve()
+    try:
+        candidate = (clone / str(selected).lstrip("/")).resolve()
+    except OSError:
+        return None
+    if not candidate.is_file() or candidate.is_symlink():
+        return None
+    if root not in candidate.parents:
+        return None
+    return candidate
 
 
 def s1_metrics_for_instance(
