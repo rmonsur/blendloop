@@ -132,18 +132,26 @@ def proposal_script(start_script_source: str, edits: Sequence[Dict[str, Any]]) -
     return base + edits_to_bpy_code(edits) + "\n"
 
 
-def _round_edit_sets(record: Dict[str, Any]) -> List[Tuple[str, List[Dict[str, Any]]]]:
-    """(suffix, edits) for each round's winning candidate plus the final best."""
-    candidates: List[Tuple[str, List[Dict[str, Any]]]] = []
+def _round_edit_sets(
+    record: Dict[str, Any],
+) -> List[Tuple[str, str, List[Dict[str, Any]]]]:
+    """(system, suffix, edits) for each round's winner, the headline best, and
+    each ablation system's saved best edits (per_system[*].best_edits)."""
+    headline = str(record.get("system") or "S2b")
+    candidates: List[Tuple[str, str, List[Dict[str, Any]]]] = []
     for round_record in record.get("rounds") or []:
         round_idx = int(round_record.get("round_idx", len(candidates)))
         dsl = round_record.get("dsl") or {}
         dsl_candidates = dsl.get("candidates") or []
         if dsl_candidates:
             edits = list(dsl_candidates[0].get("edits") or [])
-            candidates.append(("r%d" % round_idx, edits))
-    best_edits = list(record.get("best_edits") or [])
-    candidates.append(("selected", best_edits))
+            candidates.append((headline, "r%d" % round_idx, edits))
+    candidates.append((headline, "selected", list(record.get("best_edits") or [])))
+    for system, row in (record.get("per_system") or {}).items():
+        if system == headline or not isinstance(row, dict):
+            continue
+        if row.get("best_edits") is not None:
+            candidates.append((str(system), "selected", list(row["best_edits"])))
     return candidates
 
 
@@ -188,16 +196,16 @@ def build_metadata(
         proposal_paths: List[str] = []
         selected_path: Optional[str] = None
         seen_keys = set()
-        for suffix, edits in _round_edit_sets(record):
-            key = json.dumps(edits, sort_keys=True, separators=(",", ":"))
-            if key in seen_keys and suffix != "selected":
+        for row_system, suffix, edits in _round_edit_sets(record):
+            key = "%s:%s" % (row_system, json.dumps(edits, sort_keys=True, separators=(",", ":")))
+            if key in seen_keys:
                 continue
             seen_keys.add(key)
-            path = script_dir / ("%s_%s_%s.py" % (instance_id, system, suffix))
+            path = script_dir / ("%s_%s_%s.py" % (instance_id, row_system, suffix))
             path.write_text(proposal_script(start_source, edits), encoding="utf-8")
             resolved = str(path.resolve())
             proposal_paths.append(resolved)
-            if suffix == "selected":
+            if row_system == system and suffix == "selected":
                 selected_path = resolved
         if selected_path is None:
             continue

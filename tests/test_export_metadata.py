@@ -488,3 +488,18 @@ def test_export_from_results_dir_reads_instances_and_skips_incomplete(tmp_path):
     assert out_path.is_file()
     assert (results_dir / "proposals").is_dir()
     assert all(Path(p).is_file() for p in metadata["placement"]["placement11"]["proposal_edits_paths"])
+
+
+def test_export_includes_ablation_system_selected_proposals(tmp_path):
+    output = make_loop_output(tmp_path)
+    output["per_system"] = {
+        "S2a": {"improvement_ratio": 0.5, "success": True, "est_usd_total": 0.02,
+                "best_edits": [{"op": "set_transform", "object": "Chair", "location": [0.1, 0.0, 0.0]}]},
+    }
+    metadata = export([output], tmp_path / "results" / "official_metadata.json")
+    info = metadata["placement"]["placement11"]
+    names = [Path(p).name for p in info["proposal_edits_paths"]]
+    assert "placement_0011_S2a_selected.py" in names
+    assert "placement_0011_S2b_selected.py" in names
+    assert Path(info["selected_edit_path"]).name == "placement_0011_S2b_selected.py"
+    assert "0.1" in Path([p for p in info["proposal_edits_paths"] if p.endswith("S2a_selected.py")][0]).read_text()
