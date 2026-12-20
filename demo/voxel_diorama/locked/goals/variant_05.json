@@ -1,0 +1,94 @@
+{
+  "moved": [
+    "House",
+    "LampPost2",
+    "Rock1"
+  ],
+  "objects": {
+    "House": {
+      "location": [
+        1.1,
+        0.1,
+        0.0
+      ],
+      "rotation_euler_deg": [
+        0.0,
+        0.0,
+        30.0
+      ]
+    },
+    "LampPost1": {
+      "location": [
+        -2.5,
+        -3.0,
+        0.0
+      ],
+      "rotation_euler_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "LampPost2": {
+      "location": [
+        3.8,
+        -1.1,
+        0.0
+      ],
+      "rotation_euler_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Rock1": {
+      "location": [
+        4.7,
+        -2.7,
+        0.0
+      ],
+      "rotation_euler_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Rock2": {
+      "location": [
+        -4.0,
+        -1.2,
+        0.0
+      ],
+      "rotation_euler_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Tree1": {
+      "location": [
+        -3.2,
+        1.8,
+        0.0
+      ],
+      "rotation_euler_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Tree2": {
+      "location": [
+        3.4,
+        2.6,
+        0.0
+      ],
+      "rotation_euler_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "variant_id": "variant_05"
+}

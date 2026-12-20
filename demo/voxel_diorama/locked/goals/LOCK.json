@@ -1,0 +1,41 @@
+{
+  "camera": {
+    "lens_mm": 45.0,
+    "location": [
+      10.0,
+      -10.0,
+      18.0
+    ]
+  },
+  "created_utc": "2026-12-20T04:29:38Z",
+  "eligible_objects": [
+    "House",
+    "Tree1",
+    "Tree2",
+    "LampPost2",
+    "Rock1"
+  ],
+  "framing_sha256": "06e5c98a4accf011e03e054bf0f1f3e3b7e107f089bc78f15792b26d3306290d",
+  "generator_sha256": "a8497d61c17dfd76c201ecdd67de1bb474ea6f22b999e55257e78933b05679b8",
+  "hit_radius_m": 0.5,
+  "scene_spec_sha256": "ee857b8f6a1cdf6e47c376cd974db56d42553ad38700f830aabc2a4d4a98bf8f",
+  "scoring": {
+    "primary": "mean position error (m) over all 7 movable objects; ratio = final / start; success if ratio < 1",
+    "reporting": "every variant is reported, including failures and variants not run",
+    "scope": "placement only (set_transform on the 7 movable objects); lights unchanged; camera fixed by framing.py",
+    "secondary": [
+      "objects within 0.5 m of their goal position (count out of 7)",
+      "House yaw error (deg); counted as matched when within 10 deg",
+      "objects the loop moved that should not have moved (count)"
+    ]
+  },
+  "seed": 20261219,
+  "variants": {
+    "variant_01": "6c33334e31b5210db3774c59218f6ae52ef384b5a93311c6629417b757ef2991",
+    "variant_02": "954138b05ba835d980b8fd9dc01423f93700b1052ac9d184ea80ff8fbda2808e",
+    "variant_03": "6502f38ae74da15094c547418b0d6c7f0021adef85777c4603ff49d9dc29b744",
+    "variant_04": "03630ea84c06eac8ed44fc6c40b972801e2bdc93783f42ed7f1246184f83c12d",
+    "variant_05": "e62f1beddbd881748cc8671c72acb693a3d426c15c8b54f5b8ca48349de3dd4c"
+  },
+  "yaw_hit_deg": 10.0
+}
