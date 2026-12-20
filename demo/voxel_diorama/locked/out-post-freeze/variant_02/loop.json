@@ -1,0 +1,273 @@
+{
+  "beam_v": [
+    1.2316650250267656,
+    1.2321126292599016
+  ],
+  "best_edits": [
+    {
+      "location": [
+        -0.9599999999999996,
+        4.724999999999999,
+        0.24999999999999997
+      ],
+      "object": "Tree1",
+      "op": "set_transform"
+    }
+  ],
+  "best_v": 1.2316650250267656,
+  "blender_version": "5.3.1",
+  "budget_s": 60.0,
+  "est_usd_total": 0.075928668,
+  "final": {
+    "V": 1.2316650250267656,
+    "est_usd_total": 0.075928668,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 6
+    },
+    "rounds_completed": 6
+  },
+  "final_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/voxel_diorama/locked/out-post-freeze/variant_02/tmp/renders/render_0035_rgb.png",
+  "max_tokens": 8192,
+  "model_mix": {
+    "deepseek-v4p1-flash-1214-ultrafast": 6
+  },
+  "prefix_hash": "71405ffdc7257e5a92b0f2a761c6f1ea46bfa1d23b82a18fff3670e9fc7bfc8b",
+  "reasoning_effort": "low",
+  "rounds": [
+    {
+      "V_after_polish": 1.2328338932217926,
+      "V_before_polish": 1.2337150057080513,
+      "cache_hit_pct": 96.1111635071835,
+      "cached_tokens": 30572,
+      "candidate_render": "rounds/r0_candidate.png",
+      "completion_tokens": 12087,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -0.73,
+                  3.3250000000000006,
+                  0.12500000000000006
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Larger move of Tree1 to the upper-right where the reference tree sits. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.018808379,
+      "heatmap": "rounds/r0_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 1003.8871667347848,
+      "prompt_tokens": 31809,
+      "render_ms": 380.55362505838275,
+      "requested_model": "auto",
+      "round_idx": 0,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 889.6677001912038,
+      "ttft_ms": 4378.039125353098,
+      "v_score": 1.2328338932217926
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 95.67192801298127,
+      "cached_tokens": 32428,
+      "candidate_render": "rounds/r1_candidate.png",
+      "completion_tokens": 9299,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -0.73,
+                  3.3250000000000006,
+                  0.12500000000000006
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Larger move of Tree1 to the upper-right where the reference tree sits. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.014725621000000001,
+      "heatmap": "rounds/r1_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 33895,
+      "render_ms": 42.2482923604548,
+      "requested_model": "auto",
+      "round_idx": 1,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 402.3548846036509,
+      "ttft_ms": 2751.302500255406,
+      "v_score": 1.2328338932217926
+    },
+    {
+      "V_after_polish": 1.2316650250267656,
+      "V_before_polish": 1.232118878052719,
+      "cache_hit_pct": 95.8059598059598,
+      "cached_tokens": 34562,
+      "candidate_render": "rounds/r2_candidate.png",
+      "completion_tokens": 14534,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -0.9599999999999996,
+                  4.724999999999999,
+                  0.24999999999999997
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Pure +Y shift of Tree1 to push it up-right without changing its lateral offset. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.022610309,
+      "heatmap": "rounds/r2_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 720.5041670240462,
+      "prompt_tokens": 36075,
+      "render_ms": 154.50216690078378,
+      "requested_model": "auto",
+      "round_idx": 2,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 937.0425553912281,
+      "ttft_ms": 7548.21641696617,
+      "v_score": 1.2316650250267656
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 92.99874791318865,
+      "cached_tokens": 17826,
+      "candidate_render": "rounds/r3_candidate.png",
+      "completion_tokens": 7737,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -0.9599999999999996,
+                  4.724999999999999,
+                  0.24999999999999997
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Pure +Y shift of Tree1 to push it up-right without changing its lateral offset. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.012233532,
+      "heatmap": "rounds/r3_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 19168,
+      "render_ms": 85.31937515363097,
+      "requested_model": "auto",
+      "round_idx": 3,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 948.3545542507377,
+      "ttft_ms": 8158.341166097671,
+      "v_score": 1.2316650250267656
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 93.32808889325925,
+      "cached_tokens": 18982,
+      "candidate_render": "rounds/r4_candidate.png",
+      "completion_tokens": 1140,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -0.9599999999999996,
+                  4.724999999999999,
+                  0.24999999999999997
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Pure +Y shift of Tree1 to push it up-right without changing its lateral offset. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.0023517489999999998,
+      "heatmap": "rounds/r4_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 20339,
+      "render_ms": 41.91954107955098,
+      "requested_model": "auto",
+      "round_idx": 4,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 432.17914293781604,
+      "ttft_ms": 2637.7950408495963,
+      "v_score": 1.2316650250267656
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 93.73081573807087,
+      "cached_tokens": 20154,
+      "candidate_render": "rounds/r5_candidate.png",
+      "completion_tokens": 3035,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -0.9599999999999996,
+                  4.724999999999999,
+                  0.24999999999999997
+                ],
+                "object": "Tree1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Pure +Y shift of Tree1 to push it up-right without changing its lateral offset. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.005199077999999999,
+      "heatmap": "rounds/r5_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 21502,
+      "render_ms": 48.15683281049132,
+      "requested_model": "auto",
+      "round_idx": 5,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 723.5861622129901,
+      "ttft_ms": 4194.386458024383,
+      "v_score": 1.2316650250267656
+    }
+  ],
+  "rounds_completed": 6,
+  "start_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/voxel_diorama/locked/out-post-freeze/variant_02/tmp/renders/render_0001_rgb.png",
+  "start_v": 1.237433779798256,
+  "stop_reason": "stall",
+  "system": "S2b-v2",
+  "task_text": "Move the House, trees, lamp posts and rocks so the rendered scene matches the reference image.",
+  "wall_clock_s": 63.2
+}

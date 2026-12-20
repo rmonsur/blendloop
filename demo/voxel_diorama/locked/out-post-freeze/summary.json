@@ -1,0 +1,311 @@
+{
+  "lock_created_utc": "2026-12-20T04:29:38Z",
+  "n_locked": 5,
+  "n_scored": 5,
+  "n_success": 3,
+  "scoring": {
+    "primary": "mean position error (m) over all 7 movable objects; ratio = final / start; success if ratio < 1",
+    "reporting": "every variant is reported, including failures and variants not run",
+    "scope": "placement only (set_transform on the 7 movable objects); lights unchanged; camera fixed by framing.py",
+    "secondary": [
+      "objects within 0.5 m of their goal position (count out of 7)",
+      "House yaw error (deg); counted as matched when within 10 deg",
+      "objects the loop moved that should not have moved (count)"
+    ]
+  },
+  "seed": 20261219,
+  "variants": [
+    {
+      "best_edits": [
+        {
+          "location": [
+            0.21999999999999997,
+            -2.68,
+            0.0
+          ],
+          "object": "House",
+          "op": "set_transform",
+          "rotation_euler_deg": [
+            0.0,
+            0.0,
+            45.0
+          ]
+        }
+      ],
+      "est_usd_total": 0.11406764700000001,
+      "goal_sha256": "6c33334e31b5210db3774c59218f6ae52ef384b5a93311c6629417b757ef2991",
+      "lock_commit": "493841ceb7955ad3e3aebbe1c2af6c1fd3ce5a29",
+      "model_mix": {
+        "deepseek-v4p1-flash-1214-ultrafast": 6
+      },
+      "rounds_completed": 6,
+      "scores": {
+        "house_yaw_error_deg": 45.0,
+        "house_yaw_matched": false,
+        "mean_position_error_m": {
+          "final": 0.8738,
+          "start": 0.7944
+        },
+        "moved_objects": {
+          "LampPost2": {
+            "final_m": 1.838,
+            "start_m": 1.838
+          },
+          "Rock1": {
+            "final_m": 2.377,
+            "start_m": 2.377
+          },
+          "Tree2": {
+            "final_m": 1.345,
+            "start_m": 1.345
+          }
+        },
+        "moved_wrongly": [
+          "House"
+        ],
+        "objects_within_hit_radius": {
+          "final": 3,
+          "of": 7,
+          "start": 4
+        },
+        "ratio": 1.0999,
+        "success": false
+      },
+      "status": "scored",
+      "stop_reason": "stall",
+      "variant": "variant_01"
+    },
+    {
+      "best_edits": [
+        {
+          "location": [
+            -0.9599999999999996,
+            4.724999999999999,
+            0.24999999999999997
+          ],
+          "object": "Tree1",
+          "op": "set_transform"
+        }
+      ],
+      "est_usd_total": 0.075928668,
+      "goal_sha256": "954138b05ba835d980b8fd9dc01423f93700b1052ac9d184ea80ff8fbda2808e",
+      "lock_commit": "493841ceb7955ad3e3aebbe1c2af6c1fd3ce5a29",
+      "model_mix": {
+        "deepseek-v4p1-flash-1214-ultrafast": 6
+      },
+      "rounds_completed": 6,
+      "scores": {
+        "house_yaw_error_deg": 30.0,
+        "house_yaw_matched": false,
+        "mean_position_error_m": {
+          "final": 0.8104,
+          "start": 0.8852
+        },
+        "moved_objects": {
+          "House": {
+            "final_m": 1.342,
+            "start_m": 1.342
+          },
+          "Rock1": {
+            "final_m": 2.484,
+            "start_m": 2.484
+          },
+          "Tree1": {
+            "final_m": 1.847,
+            "start_m": 2.371
+          }
+        },
+        "moved_wrongly": [],
+        "objects_within_hit_radius": {
+          "final": 4,
+          "of": 7,
+          "start": 4
+        },
+        "ratio": 0.9155,
+        "success": true
+      },
+      "status": "scored",
+      "stop_reason": "stall",
+      "variant": "variant_02"
+    },
+    {
+      "best_edits": [
+        {
+          "location": [
+            -3.42,
+            1.7400000000000002,
+            0.28
+          ],
+          "object": "Tree1",
+          "op": "set_transform"
+        },
+        {
+          "location": [
+            3.02,
+            3.14,
+            0.0
+          ],
+          "object": "Tree2",
+          "op": "set_transform"
+        }
+      ],
+      "est_usd_total": 0.08772252999999999,
+      "goal_sha256": "6502f38ae74da15094c547418b0d6c7f0021adef85777c4603ff49d9dc29b744",
+      "lock_commit": "493841ceb7955ad3e3aebbe1c2af6c1fd3ce5a29",
+      "model_mix": {
+        "deepseek-v4p1-flash-1214-ultrafast": 5
+      },
+      "rounds_completed": 5,
+      "scores": {
+        "house_yaw_error_deg": 30.0,
+        "house_yaw_matched": false,
+        "mean_position_error_m": {
+          "final": 0.9395,
+          "start": 0.9664
+        },
+        "moved_objects": {
+          "House": {
+            "final_m": 2.6,
+            "start_m": 2.6
+          },
+          "Rock1": {
+            "final_m": 1.616,
+            "start_m": 1.616
+          },
+          "Tree2": {
+            "final_m": 2.0,
+            "start_m": 2.55
+          }
+        },
+        "moved_wrongly": [
+          "Tree1"
+        ],
+        "objects_within_hit_radius": {
+          "final": 4,
+          "of": 7,
+          "start": 4
+        },
+        "ratio": 0.9722,
+        "success": true
+      },
+      "status": "scored",
+      "stop_reason": "budget",
+      "variant": "variant_03"
+    },
+    {
+      "best_edits": [
+        {
+          "location": [
+            3.04,
+            2.7400000000000015,
+            0.14000000000000007
+          ],
+          "object": "Tree2",
+          "op": "set_transform"
+        },
+        {
+          "location": [
+            3.98,
+            -0.42,
+            0.0
+          ],
+          "object": "Rock1",
+          "op": "set_transform"
+        }
+      ],
+      "est_usd_total": 0.096160086,
+      "goal_sha256": "03630ea84c06eac8ed44fc6c40b972801e2bdc93783f42ed7f1246184f83c12d",
+      "lock_commit": "493841ceb7955ad3e3aebbe1c2af6c1fd3ce5a29",
+      "model_mix": {
+        "deepseek-v4p1-flash-1214-ultrafast": 5
+      },
+      "rounds_completed": 5,
+      "scores": {
+        "house_yaw_error_deg": 0.0,
+        "house_yaw_matched": true,
+        "mean_position_error_m": {
+          "final": 0.7291,
+          "start": 0.8576
+        },
+        "moved_objects": {
+          "LampPost2": {
+            "final_m": 1.442,
+            "start_m": 1.442
+          },
+          "Rock1": {
+            "final_m": 1.674,
+            "start_m": 2.28
+          },
+          "Tree2": {
+            "final_m": 1.988,
+            "start_m": 2.28
+          }
+        },
+        "moved_wrongly": [],
+        "objects_within_hit_radius": {
+          "final": 4,
+          "of": 7,
+          "start": 4
+        },
+        "ratio": 0.8502,
+        "success": true
+      },
+      "status": "scored",
+      "stop_reason": "budget",
+      "variant": "variant_04"
+    },
+    {
+      "best_edits": [
+        {
+          "object": "House",
+          "op": "set_transform",
+          "rotation_euler_deg": [
+            19.0,
+            13.0,
+            20.0
+          ]
+        }
+      ],
+      "est_usd_total": 0.06553642700000001,
+      "goal_sha256": "e62f1beddbd881748cc8671c72acb693a3d426c15c8b54f5b8ca48349de3dd4c",
+      "lock_commit": "493841ceb7955ad3e3aebbe1c2af6c1fd3ce5a29",
+      "model_mix": {
+        "deepseek-v4p1-flash-1214-ultrafast": 4
+      },
+      "rounds_completed": 4,
+      "scores": {
+        "house_yaw_error_deg": 10.0,
+        "house_yaw_matched": false,
+        "mean_position_error_m": {
+          "final": 0.985,
+          "start": 0.985
+        },
+        "moved_objects": {
+          "House": {
+            "final_m": 2.377,
+            "start_m": 2.377
+          },
+          "LampPost2": {
+            "final_m": 2.594,
+            "start_m": 2.594
+          },
+          "Rock1": {
+            "final_m": 1.924,
+            "start_m": 1.924
+          }
+        },
+        "moved_wrongly": [],
+        "objects_within_hit_radius": {
+          "final": 4,
+          "of": 7,
+          "start": 4
+        },
+        "ratio": 1.0,
+        "success": false
+      },
+      "status": "scored",
+      "stop_reason": "stall",
+      "variant": "variant_05"
+    }
+  ]
+}

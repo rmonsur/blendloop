@@ -388,6 +388,27 @@ run; every result cites the lock commit and failures are reported verbatim
 is kept as the qualitative example). Served model: `deepseek-v4p1-flash-1214-ultrafast`
 on every turn.
 
+**Post-freeze S2b-v2 re-run** (`demo/voxel_diorama/locked/out-post-freeze/`,
+same locked goals and scoring; pre-freeze `out/` left untouched beside it):
+the loop now feeds each round's accepted/rejected/duplicate/no-op candidates
+back to the model and counts 0.1-0.3% V gains as progress (Amendment 2 in
+`bench/PROTOCOL.md`). No goals, references, verifier weights, model or 60 s
+budget changed.
+
+| Variant | Pre-freeze ratio | Post-freeze ratio | Success (pre -> post) | House yaw error (post) | Stop (post) | Cost (post) |
+| :--- | ---: | ---: | :---: | ---: | :--- | ---: |
+| variant_01 | 2.056 | 1.100 | no -> no | 45.0 deg | stall | $0.114 |
+| variant_02 | 0.743 | 0.916 | yes -> **yes** | 30.0 deg | stall | $0.076 |
+| variant_03 | 1.064 | 0.972 | no -> **yes** | 30.0 deg | budget | $0.088 |
+| variant_04 | 1.069 | 0.850 | no -> **yes** | 0.0 deg | budget | $0.096 |
+| variant_05 | 1.000 | 1.000 | no -> no | 10.0 deg | stall | $0.066 |
+
+3/5 success post-freeze (was 1/5); mean ratio 0.968 (was 1.186); rounds 4-6
+(was 3-5); total cost $0.439 (was $0.250). Honest caveats: variant_01 still
+fails and its House yaw error worsened (0 -> 45 deg); variant_05 only found a
+House rotation, so its position ratio stayed 1.000; two variants hit the 60 s
+budget and the rest still stopped on stall.
+
 5 rounds in a 60 s budget, served `deepseek-v4p1-flash-1214-ultrafast`, 96.4%
 prompt-cache hit, **$0.096** total; winning edits moved the House and Tree1 and
 warmed `KeyLight`. Honest note: one un-cherry-picked run; two rounds hit the
@@ -447,7 +468,11 @@ with 30-second install steps.
   official B1. Chamfer distance is not implemented in upstream `evaluation.py`.
 - **Placement stall cases:** 7 Placement instances ended with ratio 1.000
   (`stop_reason = "stall"`, `best_edits = []`): the loop found nothing better
-  than the start scene within its 3-round stall window.
+  than the start scene within its 3-round stall window. These pre-freeze S2b
+  results were run before Amendment 2 (S2b-v2: round-outcome feedback in the
+  prompt + 0.01% stall threshold) and are kept untouched; the locked voxel
+  demo was re-run under S2b-v2 (`out-post-freeze/`) and the bench runner
+  accepts `--system S2b-v2` for a placement re-run.
 - **Output cap on reasoning models:** with `reasoning_effort: "low"` and
   `max_tokens: 4096` (8,000 in the S1 plug-in, 8,192 in the voxel demo) the
   served model still occasionally truncates multi-image rounds; those rounds

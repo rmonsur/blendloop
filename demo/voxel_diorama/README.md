@@ -87,3 +87,35 @@ DSL are in `out/voxel_diorama.json` and `out/rounds/`.
 The site Photo-to-Scene tab can use `images.start/reference/final` plus the
 `rounds/` images and `rounds[]` telemetry directly; the video script can show
 the start -> reference -> final curtain wipe and the round heatmaps.
+
+## Locked voxel demo: post-freeze S2b-v2 re-run
+
+`locked/out/` holds the pre-freeze run (1/5 success, every variant stopped on
+`stall`). After the S2b-v2 loop fix (round-outcome feedback in the next round
+message + 0.01% stall threshold; Amendment 2 in `bench/PROTOCOL.md`), the same
+5 locked variants were re-run into `locked/out-post-freeze/` beside it; the
+pre-freeze folder is untouched. Goals, references, verifier weights, model and
+60 s budget are identical.
+
+```bash
+OUT=demo/voxel_diorama/locked/out-post-freeze
+for v in variant_01 variant_02 variant_03 variant_04 variant_05; do
+  blender -b --python demo/voxel_diorama/locked/render_reference.py -- --variant $v --out $OUT
+  set -a; . ./.env.local; set +a
+  blender -b --python demo/voxel_diorama/locked/run_loop.py -- --variant-dir $OUT/$v
+done
+.venv/bin/python demo/voxel_diorama/locked/score.py --out $OUT
+```
+
+| Variant | Ratio (pre -> post) | Success (pre -> post) | House yaw error (post) | Stop (post) | Rounds | Cost |
+| :--- | :---: | :---: | ---: | :--- | ---: | ---: |
+| variant_01 | 2.056 -> 1.100 | no -> no | 45.0 deg | stall | 6 | $0.114 |
+| variant_02 | 0.743 -> 0.916 | yes -> yes | 30.0 deg | stall | 6 | $0.076 |
+| variant_03 | 1.064 -> 0.972 | no -> yes | 30.0 deg | budget | 5 | $0.088 |
+| variant_04 | 1.069 -> 0.850 | no -> yes | 0.0 deg | budget | 5 | $0.096 |
+| variant_05 | 1.000 -> 1.000 | no -> no | 10.0 deg | stall | 4 | $0.066 |
+
+3/5 success (was 1/5), mean ratio 0.968 (was 1.186), total cost $0.439 (was
+$0.250), served `deepseek-v4p1-flash-1214-ultrafast` on every turn. Honest
+caveats: variant_01 still fails and its House yaw error worsened; variant_05
+only found a House rotation so its position ratio stayed 1.000.

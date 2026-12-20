@@ -1,0 +1,53 @@
+{
+  "best_edits": [
+    {
+      "location": [
+        -0.9599999999999996,
+        4.724999999999999,
+        0.24999999999999997
+      ],
+      "object": "Tree1",
+      "op": "set_transform"
+    }
+  ],
+  "est_usd_total": 0.075928668,
+  "goal_sha256": "954138b05ba835d980b8fd9dc01423f93700b1052ac9d184ea80ff8fbda2808e",
+  "lock_commit": "493841ceb7955ad3e3aebbe1c2af6c1fd3ce5a29",
+  "model_mix": {
+    "deepseek-v4p1-flash-1214-ultrafast": 6
+  },
+  "rounds_completed": 6,
+  "scores": {
+    "house_yaw_error_deg": 30.0,
+    "house_yaw_matched": false,
+    "mean_position_error_m": {
+      "final": 0.8104,
+      "start": 0.8852
+    },
+    "moved_objects": {
+      "House": {
+        "final_m": 1.342,
+        "start_m": 1.342
+      },
+      "Rock1": {
+        "final_m": 2.484,
+        "start_m": 2.484
+      },
+      "Tree1": {
+        "final_m": 1.847,
+        "start_m": 2.371
+      }
+    },
+    "moved_wrongly": [],
+    "objects_within_hit_radius": {
+      "final": 4,
+      "of": 7,
+      "start": 4
+    },
+    "ratio": 0.9155,
+    "success": true
+  },
+  "status": "scored",
+  "stop_reason": "stall",
+  "variant": "variant_02"
+}

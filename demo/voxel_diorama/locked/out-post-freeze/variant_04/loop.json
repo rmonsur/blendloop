@@ -1,0 +1,270 @@
+{
+  "beam_v": [
+    1.2341776127212871,
+    1.234547465195283
+  ],
+  "best_edits": [
+    {
+      "location": [
+        3.04,
+        2.7400000000000015,
+        0.14000000000000007
+      ],
+      "object": "Tree2",
+      "op": "set_transform"
+    },
+    {
+      "location": [
+        3.98,
+        -0.42,
+        0.0
+      ],
+      "object": "Rock1",
+      "op": "set_transform"
+    }
+  ],
+  "best_v": 1.2341776127212871,
+  "blender_version": "5.3.1",
+  "budget_s": 60.0,
+  "est_usd_total": 0.096160086,
+  "final": {
+    "V": 1.2341776127212871,
+    "est_usd_total": 0.096160086,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 5
+    },
+    "rounds_completed": 5
+  },
+  "final_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/voxel_diorama/locked/out-post-freeze/variant_04/tmp/renders/render_0016_rgb.png",
+  "max_tokens": 8192,
+  "model_mix": {
+    "deepseek-v4p1-flash-1214-ultrafast": 5
+  },
+  "prefix_hash": "71405ffdc7257e5a92b0f2a761c6f1ea46bfa1d23b82a18fff3670e9fc7bfc8b",
+  "reasoning_effort": "low",
+  "rounds": [
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 96.1111635071835,
+      "cached_tokens": 30572,
+      "candidate_render": "rounds/r0_candidate.png",
+      "completion_tokens": 16384,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [],
+            "rationale": "initial scene"
+          }
+        ]
+      },
+      "est_usd": 0.025253879,
+      "heatmap": "rounds/r0_heatmap.png",
+      "invalid_json_count": 1,
+      "polish_ms": 0.0,
+      "prompt_tokens": 31809,
+      "render_ms": 0.0,
+      "requested_model": "auto",
+      "round_idx": 0,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 971.6515778094908,
+      "ttft_ms": 8431.005709338933,
+      "v_score": 1.2347484343989619
+    },
+    {
+      "V_after_polish": 1.2341776127212871,
+      "V_before_polish": 1.2347340326232839,
+      "cache_hit_pct": 96.5660456857375,
+      "cached_tokens": 32086,
+      "candidate_render": "rounds/r1_candidate.png",
+      "completion_tokens": 12211,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  3.04,
+                  2.7400000000000015,
+                  0.14000000000000007
+                ],
+                "object": "Tree2",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  3.98,
+                  -0.42,
+                  0.0
+                ],
+                "object": "Rock1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Shift Tree2 left and Rock1 right/up toward their reference positions. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.018968976999999998,
+      "heatmap": "rounds/r1_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 636.4618339575827,
+      "prompt_tokens": 33227,
+      "render_ms": 294.2081247456372,
+      "requested_model": "auto",
+      "round_idx": 1,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 850.9440970879169,
+      "ttft_ms": 4722.989458125085,
+      "v_score": 1.2341776127212871
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 92.44389308672606,
+      "cached_tokens": 16394,
+      "candidate_render": "rounds/r2_candidate.png",
+      "completion_tokens": 7986,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  3.04,
+                  2.7400000000000015,
+                  0.14000000000000007
+                ],
+                "object": "Tree2",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  3.98,
+                  -0.42,
+                  0.0
+                ],
+                "object": "Rock1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Shift Tree2 left and Rock1 right/up toward their reference positions. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.012596257999999999,
+      "heatmap": "rounds/r2_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 17734,
+      "render_ms": 43.288459070026875,
+      "requested_model": "auto",
+      "round_idx": 2,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 946.1563184800738,
+      "ttft_ms": 8440.465749707073,
+      "v_score": 1.2341776127212871
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 95.68104561385017,
+      "cached_tokens": 36310,
+      "candidate_render": "rounds/r3_candidate.png",
+      "completion_tokens": 10290,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  3.04,
+                  2.7400000000000015,
+                  0.14000000000000007
+                ],
+                "object": "Tree2",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  3.98,
+                  -0.42,
+                  0.0
+                ],
+                "object": "Rock1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Shift Tree2 left and Rock1 right/up toward their reference positions. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.016303795,
+      "heatmap": "rounds/r3_heatmap.png",
+      "invalid_json_count": 1,
+      "polish_ms": 0.0,
+      "prompt_tokens": 37949,
+      "render_ms": 0.0,
+      "requested_model": "auto",
+      "round_idx": 3,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 603.6112668890637,
+      "ttft_ms": 3475.7469170726836,
+      "v_score": 1.2341776127212871
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 96.64328279399562,
+      "cached_tokens": 38436,
+      "candidate_render": "rounds/r4_candidate.png",
+      "completion_tokens": 14845,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  3.04,
+                  2.7400000000000015,
+                  0.14000000000000007
+                ],
+                "object": "Tree2",
+                "op": "set_transform"
+              },
+              {
+                "location": [
+                  3.98,
+                  -0.42,
+                  0.0
+                ],
+                "object": "Rock1",
+                "op": "set_transform"
+              }
+            ],
+            "rationale": "Shift Tree2 left and Rock1 right/up toward their reference positions. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.023037177000000002,
+      "heatmap": "rounds/r4_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 39771,
+      "render_ms": 0.0,
+      "requested_model": "auto",
+      "round_idx": 4,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 868.7188798510597,
+      "ttft_ms": 7658.403833862394,
+      "v_score": 1.2341776127212871
+    }
+  ],
+  "rounds_completed": 5,
+  "start_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/voxel_diorama/locked/out-post-freeze/variant_04/tmp/renders/render_0001_rgb.png",
+  "start_v": 1.2347484343989619,
+  "stop_reason": "budget",
+  "system": "S2b-v2",
+  "task_text": "Move the House, trees, lamp posts and rocks so the rendered scene matches the reference image.",
+  "wall_clock_s": 73.2
+}

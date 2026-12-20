@@ -1,0 +1,308 @@
+{
+  "beam_v": [
+    1.2352399805035035,
+    1.2360476863777206
+  ],
+  "best_edits": [
+    {
+      "location": [
+        0.21999999999999997,
+        -2.68,
+        0.0
+      ],
+      "object": "House",
+      "op": "set_transform",
+      "rotation_euler_deg": [
+        0.0,
+        0.0,
+        45.0
+      ]
+    }
+  ],
+  "best_v": 1.2352399805035035,
+  "blender_version": "5.3.1",
+  "budget_s": 60.0,
+  "est_usd_total": 0.11406764700000001,
+  "final": {
+    "V": 1.2352399805035035,
+    "est_usd_total": 0.11406764700000001,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 6
+    },
+    "rounds_completed": 6
+  },
+  "final_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/voxel_diorama/locked/out-post-freeze/variant_01/tmp/renders/render_0024_rgb.png",
+  "max_tokens": 8192,
+  "model_mix": {
+    "deepseek-v4p1-flash-1214-ultrafast": 6
+  },
+  "prefix_hash": "71405ffdc7257e5a92b0f2a761c6f1ea46bfa1d23b82a18fff3670e9fc7bfc8b",
+  "reasoning_effort": "low",
+  "rounds": [
+    {
+      "V_after_polish": 1.2360476863777206,
+      "V_before_polish": 1.2361457892280123,
+      "cache_hit_pct": 0.0,
+      "cached_tokens": 0,
+      "candidate_render": "rounds/r0_candidate.png",
+      "completion_tokens": 4694,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -0.8333333333333333,
+                  -3.5333333333333328,
+                  -0.12000000000000004
+                ],
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  0.0,
+                  0.0,
+                  45.0
+                ]
+              }
+            ],
+            "rationale": "Larger left jump and 45 deg yaw to test an underestimated offset. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.012994875,
+      "heatmap": "rounds/r0_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 637.978833168745,
+      "prompt_tokens": 15877,
+      "render_ms": 295.5649998039007,
+      "requested_model": "auto",
+      "round_idx": 0,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 869.1283467804548,
+      "ttft_ms": 5400.813375134021,
+      "v_score": 1.2360476863777206
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 95.33991388652939,
+      "cached_tokens": 32550,
+      "candidate_render": "rounds/r1_candidate.png",
+      "completion_tokens": 16384,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -0.8333333333333333,
+                  -3.5333333333333328,
+                  -0.12000000000000004
+                ],
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  0.0,
+                  0.0,
+                  45.0
+                ]
+              }
+            ],
+            "rationale": "Larger left jump and 45 deg yaw to test an underestimated offset. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.025400475,
+      "heatmap": "rounds/r1_heatmap.png",
+      "invalid_json_count": 1,
+      "polish_ms": 0.0,
+      "prompt_tokens": 34141,
+      "render_ms": 0.0,
+      "requested_model": "auto",
+      "round_idx": 1,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 1035.1809843859637,
+      "ttft_ms": 7913.592041935772,
+      "v_score": 1.2360476863777206
+    },
+    {
+      "V_after_polish": 1.2352399805035035,
+      "V_before_polish": 1.2354639759411663,
+      "cache_hit_pct": 96.49470714744575,
+      "cached_tokens": 34548,
+      "candidate_render": "rounds/r2_candidate.png",
+      "completion_tokens": 16043,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  0.21999999999999997,
+                  -2.68,
+                  0.0
+                ],
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  0.0,
+                  0.0,
+                  45.0
+                ]
+              }
+            ],
+            "rationale": "Slightly left of original with 45 deg yaw to split the difference between the current best and the reference center. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.024776961,
+      "heatmap": "rounds/r2_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 644.3697498179972,
+      "prompt_tokens": 35803,
+      "render_ms": 37.98254206776619,
+      "requested_model": "auto",
+      "round_idx": 2,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 996.339616283949,
+      "ttft_ms": 7879.84324991703,
+      "v_score": 1.2352399805035035
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 95.49891963658136,
+      "cached_tokens": 36684,
+      "candidate_render": "rounds/r3_candidate.png",
+      "completion_tokens": 9100,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  0.21999999999999997,
+                  -2.68,
+                  0.0
+                ],
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  0.0,
+                  0.0,
+                  45.0
+                ]
+              }
+            ],
+            "rationale": "Slightly left of original with 45 deg yaw to split the difference between the current best and the reference center. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.014555163000000001,
+      "heatmap": "rounds/r3_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 38413,
+      "render_ms": 43.077374808490276,
+      "requested_model": "auto",
+      "round_idx": 3,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 399.28487849367804,
+      "ttft_ms": 2274.065583012998,
+      "v_score": 1.2352399805035035
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 92.7985147547391,
+      "cached_tokens": 18994,
+      "candidate_render": "rounds/r4_candidate.png",
+      "completion_tokens": 6758,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  0.21999999999999997,
+                  -2.68,
+                  0.0
+                ],
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  0.0,
+                  0.0,
+                  45.0
+                ]
+              }
+            ],
+            "rationale": "Slightly left of original with 45 deg yaw to split the difference between the current best and the reference center. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.010822708,
+      "heatmap": "rounds/r4_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 20468,
+      "render_ms": 47.042499762028456,
+      "requested_model": "auto",
+      "round_idx": 4,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 896.4750213142504,
+      "ttft_ms": 7538.414165843278,
+      "v_score": 1.2352399805035035
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 96.03431271359435,
+      "cached_tokens": 41870,
+      "candidate_render": "rounds/r5_candidate.png",
+      "completion_tokens": 16384,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  0.21999999999999997,
+                  -2.68,
+                  0.0
+                ],
+                "object": "House",
+                "op": "set_transform",
+                "rotation_euler_deg": [
+                  0.0,
+                  0.0,
+                  45.0
+                ]
+              }
+            ],
+            "rationale": "Slightly left of original with 45 deg yaw to split the difference between the current best and the reference center. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.025517465000000003,
+      "heatmap": "rounds/r5_heatmap.png",
+      "invalid_json_count": 1,
+      "polish_ms": 0.0,
+      "prompt_tokens": 43599,
+      "render_ms": 0.0,
+      "requested_model": "auto",
+      "round_idx": 5,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 1017.030970067576,
+      "ttft_ms": 8054.818625096232,
+      "v_score": 1.2352399805035035
+    }
+  ],
+  "rounds_completed": 6,
+  "start_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/voxel_diorama/locked/out-post-freeze/variant_01/tmp/renders/render_0001_rgb.png",
+  "start_v": 1.2420506253805006,
+  "stop_reason": "stall",
+  "system": "S2b-v2",
+  "task_text": "Move the House, trees, lamp posts and rocks so the rendered scene matches the reference image.",
+  "wall_clock_s": 81.1
+}
