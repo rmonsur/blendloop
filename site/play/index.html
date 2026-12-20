@@ -32,17 +32,24 @@
 <main id="main">
   <header class="play-header">
     <h1>You vs BlendLoop</h1>
-    <p class="sub">Move three objects to match the reference picture in 60 seconds. Then see how BlendLoop did on the same puzzle. No login, no key, no AI calls.</p>
+    <p class="sub">Move three objects to match the reference picture in 60 seconds, or switch to <strong>Time study</strong> and take as long as you need. Then compare with BlendLoop's recorded run on the same puzzle. No login, no key, no AI calls.</p>
   </header>
   <section class="controls" aria-label="Challenge controls">
     <label for="variant">Puzzle
       <select id="variant"></select>
+    </label>
+    <label for="mode">Mode
+      <select id="mode">
+        <option value="challenge">60-second challenge</option>
+        <option value="study">Time study: take as long as you need</option>
+      </select>
     </label>
     <button type="button" id="reset">Start over</button>
     <button type="button" id="score">Score my attempt</button>
     <button type="button" id="rotate-left" disabled>Rotate House -15&deg; (Q)</button>
     <button type="button" id="rotate-right" disabled>Rotate House +15&deg; (E)</button>
     <button type="button" id="replay">Watch BlendLoop's recorded run</button>
+    <button type="button" id="copy-result" hidden>Copy result</button>
     <span id="timer" class="timer" aria-live="polite">60.0 s</span>
   </section>
   <section class="stage">

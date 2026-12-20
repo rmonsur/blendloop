@@ -5,6 +5,7 @@
 import { playRecorded } from './playback.js';
 import { cloneState, scoreVariant } from './scorer.js';
 import { createViewer } from './viewer.js';
+import { buildStudyRecord, challengeLines, saveStudyRecord, studyLines } from './study.js';
 
 const TIMER_SECONDS = 60;
 const TIMER_TICK_MS = 100;
@@ -12,8 +13,7 @@ const HOUSE_ROTATE_DEG = 15;
 const DEFAULT_LABEL =
   'Your attempt: drag an object to move it on the ground, select the House and press Q or E to rotate it 15 degrees';
 const REPLAY_LABEL = 'Recorded BlendLoop run: playback of logged loop.json (not live)';
-const REPLAY_DONE_LABEL =
-  'Recorded BlendLoop run finished: press Reset scene to try your own attempt';
+const REPLAY_DONE_LABEL = 'Recorded BlendLoop run finished: press Reset scene to try your own attempt';
 
 const dom = {
   variant: document.getElementById('variant'),
@@ -27,6 +27,8 @@ const dom = {
   view: document.getElementById('view'),
   viewLabel: document.getElementById('view-label'),
   readout: document.getElementById('readout'),
+  mode: document.getElementById('mode'),
+  copy: document.getElementById('copy-result'),
 };
 
 const app = {
@@ -42,6 +44,10 @@ const app = {
   scored: false,
   replaying: false,
   replayToken: 0,
+  mode: 'challenge',
+  startedAt: null,
+  moves: 0,
+  lastRecord: null,
 };
 
 function setReadout(lines) {
@@ -54,8 +60,17 @@ function setReadout(lines) {
   }
 }
 
+function isStudy() {
+  return app.mode === 'study';
+}
+
+function elapsedSeconds() {
+  return app.startedAt === null ? 0 : (performance.now() - app.startedAt) / 1000;
+}
+
 function updateTimerDisplay() {
-  dom.timer.textContent = `${Math.max(0, app.remaining).toFixed(1)} s`;
+  const seconds = isStudy() ? elapsedSeconds() : Math.max(0, app.remaining);
+  dom.timer.textContent = `${seconds.toFixed(1)} s`;
 }
 
 function updateButtons() {
@@ -67,6 +82,9 @@ function updateButtons() {
   dom.variant.disabled = app.replaying;
   dom.reset.disabled = app.replaying;
   dom.score.disabled = app.replaying;
+  dom.score.textContent = isStudy() ? "I'm done" : 'Score my attempt';
+  dom.copy.hidden = !(isStudy() && app.scored && app.lastRecord);
+  dom.mode.disabled = app.replaying;
   dom.view.classList.toggle('dragging', Boolean(app.dragging));
 }
 
@@ -80,6 +98,11 @@ function stopTimer() {
 
 function startTimer() {
   if (app.timerId !== null || app.scored || app.replaying) return;
+  if (isStudy()) {
+    app.startedAt = performance.now();
+    app.timerId = window.setInterval(updateTimerDisplay, TIMER_TICK_MS);
+    return;
+  }
   app.timerEndsAt = performance.now() + app.remaining * 1000;
   app.timerId = window.setInterval(() => {
     app.remaining = Math.max(0, (app.timerEndsAt - performance.now()) / 1000);
@@ -98,6 +121,9 @@ function resetScene() {
   stopReplay();
   app.remaining = TIMER_SECONDS;
   app.scored = false;
+  app.startedAt = null;
+  app.moves = 0;
+  app.lastRecord = null;
   app.selected = null;
   app.dragging = null;
   app.state = cloneState(app.variant.start_state);
@@ -109,7 +135,9 @@ function resetScene() {
   const startScore = scoreVariant(app.variant.goal, app.variant.start_state, app.variant.start_state);
   setReadout([
     { text: `Variant ${app.variant.id}: start mean position error is ${startScore.mean_position_error_m.start} m. Move the objects to match the reference image.`, className: 'muted' },
-    { text: 'The 60 second timer starts on your first drag or House rotation.', className: 'muted' },
+    { text: isStudy()
+      ? 'Time study: the clock counts up from your first move. Take as long as you need, then press "I\'m done".'
+      : 'The 60 second timer starts on your first drag or House rotation.', className: 'muted' },
   ]);
 }
 
@@ -130,32 +158,42 @@ function withHouseRotation(state, deltaDeg) {
 function rotateHouse(deltaDeg) {
   if (app.replaying || app.scored || app.selected !== 'House') return;
   startTimer();
+  app.moves += 1;
   app.state = withHouseRotation(app.state, deltaDeg);
   app.viewer.setState(app.state);
 }
 
 function renderScore(score) {
-  const recorded = app.variant.recorded;
-  const attemptVerdict = score.success ? 'success' : 'fail';
-  const recordedVerdict = recorded.success ? 'success' : 'fail';
-  setReadout([
-    { text: 'Your attempt', className: '' },
-    { text: `ratio ${score.ratio} (${attemptVerdict}) — mean position error ${score.mean_position_error_m.start} m -> ${score.mean_position_error_m.final} m`, className: `result-line ${attemptVerdict}` },
-    { text: `House yaw error ${score.house_yaw_error_deg} deg (${score.house_yaw_matched ? 'matched' : 'not matched'}); within 0.5 m: ${score.objects_within_hit_radius.final}/${score.objects_within_hit_radius.of}; moved wrongly: ${score.moved_wrongly.length ? score.moved_wrongly.join(', ') : 'none'}`, className: 'muted' },
-    { text: 'Recorded BlendLoop run (not live)', className: '' },
-    { text: `ratio ${recorded.ratio} (${recordedVerdict}) — ${recorded.rounds_completed} rounds, $${Number(recorded.est_usd_total).toFixed(4)}, stop: ${recorded.stop_reason}, system ${recorded.system}`, className: `result-line ${recordedVerdict}` },
-    { text: `House yaw error ${recorded.house_yaw_error_deg} deg. Recorded from ${recorded.source}; this page plays back the logged run and calls no model.`, className: 'muted' },
-  ]);
+  setReadout(challengeLines(score, app.variant.recorded));
 }
 
 function scoreAttempt() {
-  if (app.replaying || !app.variant) return;
+  if (app.replaying || !app.variant || app.scored) return;
+  if (isStudy() && app.moves === 0) return;
+  const elapsed = elapsedSeconds();
   stopTimer();
   app.scored = true;
   app.dragging = null;
   const score = scoreVariant(app.variant.goal, app.variant.start_state, app.state);
+  if (isStudy()) {
+    app.lastRecord = buildStudyRecord(app.variant, score, elapsed, app.moves, new Date().toISOString());
+    saveStudyRecord(app.lastRecord);
+    setReadout(studyLines(app.lastRecord));
+  } else {
+    renderScore(score);
+  }
   updateButtons();
-  renderScore(score);
+}
+
+async function copyResult() {
+  if (!app.lastRecord) return;
+  const line = JSON.stringify(app.lastRecord);
+  try {
+    await navigator.clipboard.writeText(line);
+    dom.copy.textContent = 'Copied';
+  } catch (error) {
+    setReadout([...studyLines(app.lastRecord), { text: line, className: 'muted' }]);
+  }
 }
 
 function onPointerDown(event) {
@@ -170,6 +208,7 @@ function onPointerDown(event) {
   app.selected = hit.name;
   app.viewer.select(hit.name);
   startTimer();
+  app.moves += 1;
   const node = app.viewer.nodePosition(hit.name);
   const ground = app.viewer.groundPoint(event);
   if (node && ground) {
@@ -233,6 +272,12 @@ async function init() {
   };
   dom.variant.addEventListener('change', () => selectVariant(dom.variant.value));
   dom.reset.addEventListener('click', resetScene);
+  dom.mode.addEventListener('change', () => {
+    app.mode = dom.mode.value;
+    dom.copy.textContent = 'Copy result';
+    resetScene();
+  });
+  dom.copy.addEventListener('click', copyResult);
   dom.score.addEventListener('click', scoreAttempt);
   dom.rotateLeft.addEventListener('click', () => rotateHouse(-HOUSE_ROTATE_DEG));
   dom.rotateRight.addEventListener('click', () => rotateHouse(HOUSE_ROTATE_DEG));

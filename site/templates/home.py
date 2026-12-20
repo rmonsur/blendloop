@@ -85,6 +85,26 @@ def render_home(summary, addon_meta):
   <ol class="how-steps">{steps}</ol>
 </section>
 
+<section class="home-section" aria-labelledby="value-title">
+  <h2 id="value-title">Who it is for, and is it worth it?</h2>
+  <p class="section-note">For anyone who needs a 3D scene to look like a picture: indie game and film makers blocking out a shot from concept art, AI filmmakers who use a 3D block-out to keep a set consistent across shots, and people matching a product or room render to a client's reference. The slow part is nudging objects and lights, re-rendering, and comparing, over and over.</p>
+  <h3>What you get (measured on 30 pre-registered BlenderGym tasks)</h3>
+  <ul class="fact-list">
+    <li>About 3 cents and at most 60 seconds per run. All 30 runs together cost $0.97.</li>
+    <li>The hidden 3D scene got closer to the goal on 13 of 30 tasks. When it helped, it removed a median 44% of the error.</li>
+    <li>Fewer bad edits than an AI judge, for less money. The 3D scene got worse on 9 of 30 tasks, compared with 11 of 30 for BlenderGym's AI-judge pipeline, which cost 5.2 times as much per improved task.</li>
+    <li>Time saved by hand is being measured, not assumed. Try the <a href="play/index.html">time study</a> yourself; the protocol is in <code>bench/manual_baseline/PROTOCOL.md</code>.</li>
+  </ul>
+  <h3>What to weigh before you adopt it</h3>
+  <ul class="fact-list">
+    <li>It needs Blender 5.3 and a Fireworks API key, and you pay per run.</li>
+    <li>It only moves objects and lights and adjusts shape keys and materials. It does not model, texture or add objects.</li>
+    <li>It helps on about 4 tasks in 10, and placement is its weakest family (5 of 15).</li>
+    <li>One camera cannot see depth. On 9 of 30 tasks the picture matched better while the hidden 3D scene got further from the goal. Check Before/After: one Ctrl+Z undoes the whole run, and it only touches what you allow.</li>
+  </ul>
+  <p class="section-note">Source: <code>bench/value_audit.py</code> recomputes these from <code>bench/results/instances</code>. It is a post-hoc audit, not a pre-registered test.</p>
+</section>
+
 <section class="home-section" aria-labelledby="results-title">
   <h2 id="results-title">What the results say</h2>
   <ul class="fact-list">{_results_facts(summary)}</ul>

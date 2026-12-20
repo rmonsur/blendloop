@@ -1,0 +1,577 @@
+{
+  "cost_ratio_s1_over_s2b_per_improved_task": 5.19,
+  "families": [
+    "lighting",
+    "placement"
+  ],
+  "label": "post-hoc descriptive audit (not pre-registered)",
+  "source": "bench/results/instances/*.json",
+  "systems": {
+    "S1": {
+      "by_family": {
+        "lighting": {
+          "improved": 6,
+          "unchanged": 1,
+          "worse": 8
+        },
+        "placement": {
+          "improved": 8,
+          "unchanged": 4,
+          "worse": 3
+        }
+      },
+      "instances": [
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0008",
+          "outcome": "improved",
+          "ratio": 0.325148813438803,
+          "usd": 0.027706
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0011",
+          "outcome": "worse",
+          "ratio": 2.301961524227066,
+          "usd": 0.076713
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0012",
+          "outcome": "worse",
+          "ratio": 209.97241649604604,
+          "usd": 0.173909
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0013",
+          "outcome": "worse",
+          "ratio": 1.3882834511736866,
+          "usd": 0.145636
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0016",
+          "outcome": "improved",
+          "ratio": 0.5,
+          "usd": 0.166993
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0017",
+          "outcome": "worse",
+          "ratio": 1.125,
+          "usd": 0.155225
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0019",
+          "outcome": "worse",
+          "ratio": Infinity,
+          "usd": 0.186602
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0032",
+          "outcome": "worse",
+          "ratio": 1.2397763650465938,
+          "usd": 0.223744
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0033",
+          "outcome": "improved",
+          "ratio": 0.5743425852488201,
+          "usd": 0.156873
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0034",
+          "outcome": "unchanged",
+          "ratio": 1.0,
+          "usd": 0.226737
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0035",
+          "outcome": "worse",
+          "ratio": 1.6904640656001397,
+          "usd": 0.222955
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0036",
+          "outcome": "worse",
+          "ratio": 105.5466168870288,
+          "usd": 0.148138
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0037",
+          "outcome": "improved",
+          "ratio": 0.8863092541529364,
+          "usd": 0.214621
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0039",
+          "outcome": "improved",
+          "ratio": 0.22246090132447915,
+          "usd": 0.175928
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0040",
+          "outcome": "improved",
+          "ratio": 0.05957755240143394,
+          "usd": 0.212778
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0011",
+          "outcome": "improved",
+          "ratio": 0.057904161070144324,
+          "usd": 0.059896
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0012",
+          "outcome": "improved",
+          "ratio": 0.0,
+          "usd": 0.065088
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0017",
+          "outcome": "unchanged",
+          "ratio": 1.0,
+          "usd": 0.057323
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0020",
+          "outcome": "improved",
+          "ratio": 0.5055315125992759,
+          "usd": 0.365441
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0031",
+          "outcome": "worse",
+          "ratio": 1.610422202873772,
+          "usd": 0.207223
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0033",
+          "outcome": "unchanged",
+          "ratio": 1.0,
+          "usd": 0.275813
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0035",
+          "outcome": "improved",
+          "ratio": 0.9486013877051759,
+          "usd": 0.1962
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0036",
+          "outcome": "improved",
+          "ratio": 0.5835403766138548,
+          "usd": 0.060436
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0037",
+          "outcome": "improved",
+          "ratio": 0.5499028850609489,
+          "usd": 0.179422
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0038",
+          "outcome": "improved",
+          "ratio": 0.7956925864763358,
+          "usd": 0.182452
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0039",
+          "outcome": "improved",
+          "ratio": 0.62391308119394,
+          "usd": 0.193398
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0042",
+          "outcome": "worse",
+          "ratio": 1.8159785962309682,
+          "usd": 0.240365
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0045",
+          "outcome": "unchanged",
+          "ratio": 1.0,
+          "usd": 0.239419
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0048",
+          "outcome": "worse",
+          "ratio": 1.348296448699919,
+          "usd": 0.354784
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0049",
+          "outcome": "unchanged",
+          "ratio": 1.0,
+          "usd": 0.211155
+        }
+      ],
+      "median_share_of_3d_error_removed_when_improved": 0.4723,
+      "n": 30,
+      "outcomes_3d": {
+        "improved": 14,
+        "unchanged": 5,
+        "worse": 11
+      },
+      "usd_per_improved_task": 0.3859,
+      "usd_per_run_mean": 0.1801,
+      "usd_total": 5.403
+    },
+    "S2b": {
+      "by_family": {
+        "lighting": {
+          "improved": 8,
+          "unchanged": 1,
+          "worse": 6
+        },
+        "placement": {
+          "improved": 5,
+          "unchanged": 7,
+          "worse": 3
+        }
+      },
+      "instances": [
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0008",
+          "outcome": "improved",
+          "pixel_v_final": 1.081706037465611,
+          "pixel_v_start": 1.1926812907607767,
+          "ratio": 0.2985914890296574,
+          "rounds": 5,
+          "usd": 0.017709747
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0011",
+          "outcome": "improved",
+          "pixel_v_final": 0.965356795260663,
+          "pixel_v_start": 1.4319253943250785,
+          "ratio": 0.1699999999999998,
+          "rounds": 10,
+          "usd": 0.026673419
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0012",
+          "outcome": "worse",
+          "pixel_v_final": 0.9863943619106044,
+          "pixel_v_start": 1.0331530568481309,
+          "ratio": 30.380029160657173,
+          "rounds": 4,
+          "usd": 0.014273498
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0013",
+          "outcome": "worse",
+          "pixel_v_final": 1.0133815110132458,
+          "pixel_v_start": 1.1759070311039401,
+          "ratio": 49.75366673828467,
+          "rounds": 4,
+          "usd": 0.015859489
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0016",
+          "outcome": "improved",
+          "pixel_v_final": 0.9662288345348242,
+          "pixel_v_start": 1.174743828679774,
+          "ratio": 0.65625,
+          "rounds": 5,
+          "usd": 0.012043039
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0017",
+          "outcome": "improved",
+          "pixel_v_final": 0.9727556088529976,
+          "pixel_v_start": 1.1856343946881271,
+          "ratio": 0.808060546875,
+          "rounds": 8,
+          "usd": 0.039562598000000004
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0019",
+          "outcome": "unchanged",
+          "pixel_v_final": 1.0729171210668333,
+          "pixel_v_start": 1.0729171210668333,
+          "ratio": 1.0,
+          "rounds": 3,
+          "usd": 0.006662916
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0032",
+          "outcome": "worse",
+          "pixel_v_final": 1.168401282248156,
+          "pixel_v_start": 1.2091577859058222,
+          "ratio": 2.4672137319053498,
+          "rounds": 5,
+          "usd": 0.023354704
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0033",
+          "outcome": "improved",
+          "pixel_v_final": 1.1986894715772287,
+          "pixel_v_start": 1.311766562258295,
+          "ratio": 0.5265630827249965,
+          "rounds": 4,
+          "usd": 0.033208181
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0034",
+          "outcome": "improved",
+          "pixel_v_final": 1.1907070692537203,
+          "pixel_v_start": 1.378562418916013,
+          "ratio": 0.9077775716209653,
+          "rounds": 6,
+          "usd": 0.023975137
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0035",
+          "outcome": "worse",
+          "pixel_v_final": 1.1613210329979284,
+          "pixel_v_start": 1.1642908490006318,
+          "ratio": 1.15183233646703,
+          "rounds": 3,
+          "usd": 0.016000945
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0036",
+          "outcome": "worse",
+          "pixel_v_final": 1.2368817783442292,
+          "pixel_v_start": 1.2797267615147543,
+          "ratio": 288.8215272177892,
+          "rounds": 4,
+          "usd": 0.042344494
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0037",
+          "outcome": "worse",
+          "pixel_v_final": 1.2327687528357616,
+          "pixel_v_start": 1.3746256525665461,
+          "ratio": 1.6844860692834172,
+          "rounds": 4,
+          "usd": 0.038960364
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0039",
+          "outcome": "improved",
+          "pixel_v_final": 1.2280020006586798,
+          "pixel_v_start": 1.2332248736490152,
+          "ratio": 0.5562823786816968,
+          "rounds": 3,
+          "usd": 0.027831452
+        },
+        {
+          "family": "lighting",
+          "instance_id": "lighting_0040",
+          "outcome": "improved",
+          "pixel_v_final": 1.235866074330971,
+          "pixel_v_start": 1.324054054058093,
+          "ratio": 0.806976126358718,
+          "rounds": 4,
+          "usd": 0.038406448
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0011",
+          "outcome": "improved",
+          "pixel_v_final": 1.4030806350470932,
+          "pixel_v_start": 1.4090426254159063,
+          "ratio": 0.09173744378270748,
+          "rounds": 3,
+          "usd": 0.018442815
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0012",
+          "outcome": "improved",
+          "pixel_v_final": 1.403069704260646,
+          "pixel_v_start": 1.4105231730142642,
+          "ratio": 0.1548403915411366,
+          "rounds": 4,
+          "usd": 0.014488025
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0017",
+          "outcome": "improved",
+          "pixel_v_final": 1.2135341776558664,
+          "pixel_v_start": 1.2137737433263032,
+          "ratio": 0.3241548765269485,
+          "rounds": 3,
+          "usd": 0.032707213
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0020",
+          "outcome": "unchanged",
+          "pixel_v_final": 1.2138854502028316,
+          "pixel_v_start": 1.2138854502028316,
+          "ratio": 1.0,
+          "rounds": 3,
+          "usd": 0.030646376
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0031",
+          "outcome": "improved",
+          "pixel_v_final": 1.317581218813194,
+          "pixel_v_start": 1.3281286180525993,
+          "ratio": 0.5831211020596894,
+          "rounds": 4,
+          "usd": 0.019018768
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0033",
+          "outcome": "unchanged",
+          "pixel_v_final": 1.3348150671172219,
+          "pixel_v_start": 1.3348150671172219,
+          "ratio": 1.0,
+          "rounds": 3,
+          "usd": 0.039367282
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0035",
+          "outcome": "improved",
+          "pixel_v_final": 1.3250104155399556,
+          "pixel_v_start": 1.3357608894109396,
+          "ratio": 0.9647417435905963,
+          "rounds": 4,
+          "usd": 0.06326499000000001
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0036",
+          "outcome": "worse",
+          "pixel_v_final": 1.3323659123345688,
+          "pixel_v_start": 1.3373248272643856,
+          "ratio": 1.174049263848607,
+          "rounds": 3,
+          "usd": 0.033430686
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0037",
+          "outcome": "unchanged",
+          "pixel_v_final": 1.327884856265698,
+          "pixel_v_start": 1.327884856265698,
+          "ratio": 1.0,
+          "rounds": 3,
+          "usd": 0.032299306
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0038",
+          "outcome": "unchanged",
+          "pixel_v_final": 1.3367827171172615,
+          "pixel_v_start": 1.3367827171172615,
+          "ratio": 1.0,
+          "rounds": 3,
+          "usd": 0.043266932999999994
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0039",
+          "outcome": "worse",
+          "pixel_v_final": 1.3296825413193947,
+          "pixel_v_start": 1.3342224207543563,
+          "ratio": 1.0634065003898538,
+          "rounds": 3,
+          "usd": 0.038428755
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0042",
+          "outcome": "unchanged",
+          "pixel_v_final": 1.1476791140177514,
+          "pixel_v_start": 1.1476791140177514,
+          "ratio": 1.0,
+          "rounds": 3,
+          "usd": 0.045519907
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0045",
+          "outcome": "unchanged",
+          "pixel_v_final": 1.1478583647156158,
+          "pixel_v_start": 1.1478583647156158,
+          "ratio": 1.0,
+          "rounds": 3,
+          "usd": 0.045515849
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0048",
+          "outcome": "unchanged",
+          "pixel_v_final": 1.1587124312277193,
+          "pixel_v_start": 1.1587124312277193,
+          "ratio": 1.0,
+          "rounds": 3,
+          "usd": 0.045510761
+        },
+        {
+          "family": "placement",
+          "instance_id": "placement_0049",
+          "outcome": "worse",
+          "pixel_v_final": 1.147119913894739,
+          "pixel_v_start": 1.1537479451170907,
+          "ratio": 1.1990103575807538,
+          "rounds": 6,
+          "usd": 0.087612844
+        }
+      ],
+      "median_rounds": 4.0,
+      "median_share_of_3d_error_removed_when_improved": 0.4437,
+      "n": 30,
+      "outcomes_3d": {
+        "improved": 13,
+        "unchanged": 8,
+        "worse": 9
+      },
+      "pixel_better_but_3d_worse": 9,
+      "pixel_v_improved": 22,
+      "pixel_v_never_worse": true,
+      "usd_per_improved_task": 0.0743,
+      "usd_per_run_mean": 0.0322,
+      "usd_total": 0.9664
+    }
+  }
+}

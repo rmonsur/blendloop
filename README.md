@@ -8,11 +8,35 @@ A Blender 5.3 add-on that moves objects, lights, shape keys, or materials until 
 
 ## For judges
 
-- **Nexus runs every model call.** Each proposal and verifier turn goes through Fireworks Nexus with `model: "auto"` and zero closed-provider headers. `response.model` is logged on every turn, and the served-model mix is disclosed in the [results page](https://rmonsur.github.io/blendloop/results.html) and `bench/results/summary.json`.
-- **The model never grades itself.** A deterministic pixel and heatmap score, written in plain numpy, decides every edit. See [What BlendLoop is](#what-blendloop-is) and `addon/blendloop/verifier.py`.
-- **The benchmark was fixed before any run.** 30 BlenderGym tasks, the verifier weights, and the hypotheses were committed first. The repo also has locked voxel goals, published misses, and post-freeze checks. See [Benchmark design](#benchmark-design-blendergym-pre-registered) and `bench/PROTOCOL.md`.
-- **It works end to end.** There is an installable Blender 5.3 add-on, a headless benchmark runner, a locked voxel demo, a browser challenge, and a one-command check that re-scores the saved results. See [Install](#install-30-seconds-blender-531) and [Reproduce it](#reproduce-it).
-- **It was built during the hackathon.** The first commit is [`a7e5b33`](https://github.com/rmonsur/blendloop/commit/a7e5b33) on December 19, 2026 at 20:50 Dhaka time. Claude Code was the coding assistant, outside Nexus. Every BlendLoop model call goes through Fireworks Nexus.
+**User value.**
+- **Who it's for:** anyone who needs a 3D scene to look like a picture. That includes indie game and film makers blocking out a shot from concept art, AI filmmakers who use a 3D block-out to keep a set consistent across shots, and people matching a product or room render to a client's reference. The builder is one of them.
+- **The problem:** after block-out, matching the scene to the picture means nudging objects and lights, re-rendering and comparing, again and again.
+- **The benefit, measured** (`bench/value_audit.py`, a post-hoc audit of the 30 pre-registered BlenderGym runs, no API key needed):
+  - **Cost:** about $0.03 per run of at most 60 s ($0.97 for all 30). That's $0.074 per improved task, against $0.386 for BlenderGym's AI-judge pipeline (5.2x).
+  - **Outcome:** the hidden 3D scene got closer to the goal on 13 of 30 tasks (Lighting 8/15, Placement 5/15). When it helped, it removed a median 44% of the 3D error.
+  - **Fewer bad edits than the AI judge:** the 3D scene got worse on 9 of 30 tasks, against 11 of 30 for the AI judge.
+  - **Time:** being measured by hand, not assumed. The protocol was committed before any attempt (`bench/manual_baseline/PROTOCOL.md`). It covers a browser time study anyone can run on the [Play page](https://rmonsur.github.io/blendloop/play/) and the guard tower fixed by hand in Blender, scored by the loop's own verifier (`demo/showcase/score_manual.py`). Results go in `bench/manual_baseline/results.jsonl`, and every attempt is reported.
+- **Adoption barriers, weighed against that benefit:**
+  - It needs Blender 5.3 and a Fireworks key, and you pay per run.
+  - It only moves objects and lights and adjusts shape keys and materials. It does not model, texture or add objects.
+  - It helps on about 4 tasks in 10, and placement is weakest.
+  - One camera cannot see depth: on 9 of 30 tasks the picture matched better while the hidden 3D scene got worse. Always check Before/After. One Ctrl+Z undoes the whole run, and it only touches what you tick (see [Honest limits](#honest-limits)).
+
+**Technical execution.**
+- **The model never grades itself.** It proposes bounded JSON edits, which are validated against the scene, bounds and scope (`addon/blendloop/dsl.py`). A deterministic numpy pixel, edge, luminance and silhouette score picks the winner (`addon/blendloop/verifier.py`), and warm headless Blender workers render the candidates in parallel.
+- **The evaluation was fixed before any run.** The 30 tasks, the verifier weights and the hypotheses are committed in `bench/PROTOCOL.md`. 3D error is scored against hidden goal scripts the loop never sees. All verdicts are reported, including H1, H3 and H4, which failed, and the post-freeze amendments.
+- **Tests:** 448 tests (`.venv/bin/python -m pytest`).
+
+**Presentation.** The demo video shows a live add-on run on a real input, the guard-tower example, and the benchmark. To try the core task yourself in a browser with no key, use [You vs BlendLoop](https://rmonsur.github.io/blendloop/play/).
+
+**Documentation.**
+- [Reproduce it](#reproduce-it) re-scores every saved result and checks the lock hashes with no API key in about one second (expected output below).
+- [Install](#install-30-seconds-blender-531) and [How to run](#how-to-run) cover the add-on.
+- [Reproduce](#reproduce) covers the full benchmark setup.
+
+**Nexus and build disclosure.**
+- Every BlendLoop model call goes through Fireworks Nexus with `model: "auto"` and zero closed-provider headers. `response.model` is logged on every turn, and the served-model mix is in `bench/results/summary.json`.
+- The project was built during the hackathon. The first commit is [`a7e5b33`](https://github.com/rmonsur/blendloop/commit/a7e5b33), December 19, 2026, 20:50 Dhaka time. Claude Code was the coding assistant.
 
 ---
 
