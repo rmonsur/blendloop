@@ -208,6 +208,48 @@
           "deepseek-v4p1-flash-1214-ultrafast": 3
         }
       }
+    },
+    "S4-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.0,
+      "success": false,
+      "est_usd_total": 0.22991026800000003,
+      "final_param_error": 5.0281092830402185,
+      "best_edits": [],
+      "stop_reason": "budget",
+      "rounds": 4,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 4,
+        "prompt_tokens": 680920,
+        "cached_tokens": 563574,
+        "invalid_rounds": 0,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214-ultrafast": 4
+        }
+      }
+    },
+    "S3-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.0,
+      "success": false,
+      "est_usd_total": 0.05690815199999999,
+      "final_param_error": 5.0281092830402185,
+      "best_edits": [],
+      "stop_reason": "budget",
+      "rounds": 2,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 2,
+        "prompt_tokens": 343958,
+        "cached_tokens": 265884,
+        "invalid_rounds": 2,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214": 2
+        }
+      }
     }
   },
   "race": {
@@ -252,6 +294,50 @@
         ],
         [
           29.983,
+          5.028109
+        ]
+      ]
+    },
+    "S4-v2": {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "rounds": 4,
+      "series": [
+        [
+          0.0,
+          5.028109
+        ],
+        [
+          19.737,
+          5.028109
+        ],
+        [
+          37.144,
+          5.028109
+        ],
+        [
+          50.727,
+          5.028109
+        ],
+        [
+          68.617,
+          5.028109
+        ]
+      ]
+    },
+    "S3-v2": {
+      "model": "deepseek-v4p1-flash-1214",
+      "rounds": 2,
+      "series": [
+        [
+          0.0,
+          5.028109
+        ],
+        [
+          57.718,
+          5.028109
+        ],
+        [
+          110.304,
           5.028109
         ]
       ]

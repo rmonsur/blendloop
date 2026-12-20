@@ -340,6 +340,73 @@
           "deepseek-v4p1-flash-1214-ultrafast": 5
         }
       }
+    },
+    "S4-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.16339483030880306,
+      "success": true,
+      "est_usd_total": 0.08285105400000001,
+      "final_param_error": 0.16718253497300492,
+      "best_edits": [
+        {
+          "location": [
+            0.12500000000000006,
+            -0.09,
+            0.065
+          ],
+          "object": "Soccer Ball",
+          "op": "set_transform"
+        }
+      ],
+      "stop_reason": "budget",
+      "rounds": 5,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 5,
+        "prompt_tokens": 185166,
+        "cached_tokens": 167472,
+        "invalid_rounds": 4,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214-ultrafast": 5
+        }
+      }
+    },
+    "S3-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.15827238762602178,
+      "success": true,
+      "est_usd_total": 0.016025376,
+      "final_param_error": 0.16194134740701646,
+      "best_edits": [
+        {
+          "scale": [
+            2.2,
+            2.2,
+            2.2
+          ],
+          "op": "set_transform",
+          "location": [
+            0.125,
+            -0.09,
+            0.05
+          ],
+          "object": "Soccer Ball"
+        }
+      ],
+      "stop_reason": "budget",
+      "rounds": 3,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 3,
+        "prompt_tokens": 85048,
+        "cached_tokens": 77992,
+        "invalid_rounds": 1,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214": 3
+        }
+      }
     }
   },
   "race": {
@@ -389,6 +456,58 @@
         [
           57.062,
           0.243516
+        ]
+      ]
+    },
+    "S4-v2": {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "rounds": 5,
+      "series": [
+        [
+          0.0,
+          1.023181
+        ],
+        [
+          31.059,
+          0.167183
+        ],
+        [
+          36.718,
+          0.167183
+        ],
+        [
+          48.004,
+          0.167183
+        ],
+        [
+          59.942,
+          0.167183
+        ],
+        [
+          70.426,
+          0.167183
+        ]
+      ]
+    },
+    "S3-v2": {
+      "model": "deepseek-v4p1-flash-1214",
+      "rounds": 3,
+      "series": [
+        [
+          0.0,
+          1.023181
+        ],
+        [
+          32.023,
+          0.160468
+        ],
+        [
+          59.28,
+          0.160468
+        ],
+        [
+          73.41,
+          0.161941
         ]
       ]
     }

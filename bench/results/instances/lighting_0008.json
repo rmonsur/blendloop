@@ -342,6 +342,115 @@
           "glm-5p3-flash": 2
         }
       }
+    },
+    "S4-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.18268376317092738,
+      "success": true,
+      "est_usd_total": 0.12549402399999998,
+      "final_param_error": 91.28541559051686,
+      "best_edits": [
+        {
+          "color": [
+            1.0,
+            0.5,
+            0.72
+          ],
+          "light": "front_area",
+          "op": "set_light",
+          "energy": 6.875703125
+        },
+        {
+          "location": [
+            0.7558,
+            -0.2178,
+            0.12
+          ],
+          "color": [
+            1.0,
+            0.6,
+            0.85
+          ],
+          "light": "side_area_2",
+          "op": "set_light",
+          "energy": 9.774999999999999
+        },
+        {
+          "light": "top_area",
+          "op": "set_light",
+          "energy": 3.5
+        },
+        {
+          "light": "side_area_1",
+          "op": "set_light",
+          "energy": 12.5
+        }
+      ],
+      "stop_reason": "budget",
+      "rounds": 11,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 11,
+        "prompt_tokens": 824476,
+        "cached_tokens": 753682,
+        "invalid_rounds": 0,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214-ultrafast": 11
+        }
+      }
+    },
+    "S3-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.2534850578650796,
+      "success": true,
+      "est_usd_total": 0.024821274,
+      "final_param_error": 126.66417886054617,
+      "best_edits": [
+        {
+          "light": "front_area",
+          "op": "set_light",
+          "energy": 14.160187499999997,
+          "color": [
+            1.0,
+            0.45,
+            0.75
+          ]
+        },
+        {
+          "light": "top_area",
+          "op": "set_light",
+          "energy": 2.74590625,
+          "color": [
+            1.0,
+            0.58,
+            0.86
+          ]
+        },
+        {
+          "light": "side_area_2",
+          "op": "set_light",
+          "energy": 7.337499999999999,
+          "color": [
+            1.0,
+            0.5,
+            0.8
+          ]
+        }
+      ],
+      "stop_reason": "budget",
+      "rounds": 7,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 7,
+        "prompt_tokens": 435252,
+        "cached_tokens": 388058,
+        "invalid_rounds": 0,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214": 7
+        }
+      }
     }
   },
   "race": {
@@ -399,6 +508,98 @@
         [
           28.162,
           117.991541
+        ]
+      ]
+    },
+    "S4-v2": {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "rounds": 11,
+      "series": [
+        [
+          0.0,
+          499.690909
+        ],
+        [
+          9.903,
+          177.862009
+        ],
+        [
+          12.777,
+          177.862009
+        ],
+        [
+          19.888,
+          83.409354
+        ],
+        [
+          23.645,
+          83.409354
+        ],
+        [
+          29.849,
+          37.324986
+        ],
+        [
+          33.768,
+          37.324986
+        ],
+        [
+          40.012,
+          74.064922
+        ],
+        [
+          46.368,
+          91.285416
+        ],
+        [
+          50.014,
+          91.285416
+        ],
+        [
+          56.293,
+          91.285416
+        ],
+        [
+          66.471,
+          91.285416
+        ]
+      ]
+    },
+    "S3-v2": {
+      "model": "deepseek-v4p1-flash-1214",
+      "rounds": 7,
+      "series": [
+        [
+          0.0,
+          499.690909
+        ],
+        [
+          10.989,
+          243.597209
+        ],
+        [
+          18.357,
+          173.328953
+        ],
+        [
+          27.179,
+          173.328953
+        ],
+        [
+          32.689,
+          173.328953
+        ],
+        [
+          48.739,
+          154.174854
+        ],
+        [
+          54.161,
+          154.174854
+        ],
+        [
+          64.923,
+          126.664179
         ]
       ]
     }

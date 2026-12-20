@@ -350,6 +350,49 @@ served-model mix: 52 `deepseek-v4p1-flash-1214-ultrafast`, 3 `glm-5p3-flash`
 (text-only model routed by `auto` on placement_0011, placement_0036,
 placement_0039).
 
+### Post-freeze race: S3-v2 vs S4-v2 (fast lane, 30 P0 instances)
+
+Amendment 3 (`bench/PROTOCOL.md`) pre-registered S3-v2 (standard model) and
+S4-v2 (ultra-fast model) behind a `fast_lane` flag: structured JSON output
+with parser fallback, an 8,894-token cap (measured p95 valid completion +
+50%), K=4 concurrent single-candidate requests rendered as each returns, and
+no stall stop before the 60 s budget. Results are stored under
+`per_system["S3-v2"]` / `per_system["S4-v2"]` (and `race["S3-v2"]` /
+`race["S4-v2"]`); S2b, S2b-v2, S3 and S4 rows and headline tables are
+unchanged. Machine-readable block: `summary.json -> post_freeze_race`.
+
+| System (model) | Median rounds | Median final B2 error | Median ratio | Success | Invalid-JSON rounds | Cost | Median wall time |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| S3-v2 (`deepseek-v4p1-flash-1214`) | 3.0 | 14.060 | 1.000 | 14/30 | 36.4% | $1.11 | 79.4 s |
+| S4-v2 (`deepseek-v4p1-flash-1214-ultrafast`) | 5.0 | 10.808 | 0.970 | 15/30 | 51.7% | $5.33 | 68.9 s |
+
+**H5 (post-freeze): PASS** — S4-v2 completed more rounds in 60 s (5.0 vs 3.0)
+and reached lower median final B2 parameter error (10.81 vs 14.06). Honest
+caveats: (1) the round-level invalid-JSON rate is higher than S2b's 26.8%
+because each fast-lane round fires 4 independent requests, so a round is
+marked invalid when any of the four candidates fails parse or DSL validation;
+structured output was requested and accepted by both models (verified with a
+one-call probe), and the saved ablation rows keep the combined invalid count;
+(2) median wall times exceed 60 s because the race clock starts before
+worker-pool spawn and includes the final round's overrun (relative comparison
+unchanged); (3) S4-v2 cost $5.33 total ($0.355 per solved scene) vs S3-v2
+$1.11 ($0.079) — more rounds and lower median error cost more, and the
+earlier "same answer in 35 s instead of 63" line still holds; (4) by family:
+Placement median rounds 2 vs 4 (error 5.03 both, success 7/15 vs 8/15),
+Lighting median rounds 5 vs 9 (error 162.9 vs 168.5, success 7/15 both);
+(5) one transient DNS failure stopped S4-v2 at 18/30; the runner was made
+resumable on `TransportError` and resumed without duplicating instances.
+
+Misses (19 instances where at least one system failed success, as-is; ratio
+S3-v2 / S4-v2): lighting_0012 34.700 / 5.128, lighting_0013 35.919 / 36.623,
+lighting_0016 0.815* / 1.564, lighting_0019 0.954* / 1.070, lighting_0032
+2.535 / 1.307, lighting_0034 1.066 / 0.265*, lighting_0035 8.928 / 2.951,
+lighting_0036 250.169 / 251.199, lighting_0037 1.911 / 1.753, lighting_0040
+1.092 / 0.618*, placement_0020 1.000 / 0.025*, placement_0035 1.000 / 0.939*,
+placement_0036 1.219 / 1.243, placement_0037 1.000 / 1.000, placement_0039
+0.914* / 1.081, placement_0042 1.000 / 1.000, placement_0045 1.043 / 1.296,
+placement_0048 1.000 / 1.051, placement_0049 1.000 / 1.060 (* = success).
+
 ### Disclosures and amendments
 
 **Amendment 1 (2026-12-20, post-run, disclosed): light energy error
@@ -460,6 +503,22 @@ details in `demo/loop_movie/README.md`.
 | Light colour RGB distance | 0.351 | 0.193 |
 | Light energy relative % | 10.46 | 6.76 |
 | Improvement ratio (final/start) | — | **0.7335 (success)** |
+
+### Real input: guard tower showcase (`demo/showcase/`, qualitative)
+
+Run on the user's own voxel guard tower image (no hidden goal exists for an
+external image, so there is no 3D parameter score; this is a qualitative
+example). A rough block-out scene (stone base, wooden mid section and ladder,
+railed platform, stepped roof, flag and lantern on a grey backdrop) starts
+slightly off in placement and lighting. BlendLoop with Placement + Lighting
+scope improved the deterministic verifier V from **1.1050 to 1.0619 (ratio
+0.9609, success)** in 4 rounds (60 s budget, $0.0694; 3 turns
+`deepseek-v4p1-flash-1214-ultrafast`, 1 turn `glm-5p3-flash` via `auto`). The
+winning edits lowered the Roof into place and dimmed KeyLight (380 -> 240) and
+FillLight (160 -> 110). Images: `demo/showcase/side_by_side.png`,
+`reference.png`, `start.png`, `final.png`; run log `run_log.txt` and
+`showcase.json`. Reproduce with `blender -b --python
+demo/showcase/run_showcase.py`.
 
 ### Locked voxel demo (`demo/voxel_diorama/locked/`, 5 pre-registered variants)
 

@@ -208,6 +208,76 @@
           "deepseek-v4p1-flash-1214-ultrafast": 3
         }
       }
+    },
+    "S4-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.0512334885565897,
+      "success": false,
+      "est_usd_total": 0.21265642299999998,
+      "final_param_error": 6.150362995442607,
+      "best_edits": [
+        {
+          "location": [
+            -0.9299999999999999,
+            -1.1099999999999999,
+            0.4900000000000001
+          ],
+          "object": "yellow_couch",
+          "op": "set_transform"
+        },
+        {
+          "location": [
+            -0.41,
+            0.9,
+            0.49
+          ],
+          "object": "blue_couch",
+          "op": "set_transform"
+        },
+        {
+          "location": [
+            1.15,
+            1.1,
+            0.19
+          ],
+          "object": "red_couch",
+          "op": "set_transform"
+        }
+      ],
+      "stop_reason": "budget",
+      "rounds": 4,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 4,
+        "prompt_tokens": 528233,
+        "cached_tokens": 477364,
+        "invalid_rounds": 3,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214-ultrafast": 4
+        }
+      }
+    },
+    "S3-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.0,
+      "success": false,
+      "est_usd_total": 0.052764438,
+      "final_param_error": 5.850615550582816,
+      "best_edits": [],
+      "stop_reason": "budget",
+      "rounds": 2,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 2,
+        "prompt_tokens": 264037,
+        "cached_tokens": 242296,
+        "invalid_rounds": 2,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214": 2
+        }
+      }
     }
   },
   "race": {
@@ -252,6 +322,50 @@
         ],
         [
           35.785,
+          5.850616
+        ]
+      ]
+    },
+    "S4-v2": {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "rounds": 4,
+      "series": [
+        [
+          0.0,
+          5.850616
+        ],
+        [
+          20.966,
+          5.850616
+        ],
+        [
+          42.739,
+          5.773409
+        ],
+        [
+          60.108,
+          6.150363
+        ],
+        [
+          70.253,
+          6.150363
+        ]
+      ]
+    },
+    "S3-v2": {
+      "model": "deepseek-v4p1-flash-1214",
+      "rounds": 2,
+      "series": [
+        [
+          0.0,
+          5.850616
+        ],
+        [
+          61.787,
+          5.850616
+        ],
+        [
+          117.871,
           5.850616
         ]
       ]

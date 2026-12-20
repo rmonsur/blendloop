@@ -1,7 +1,7 @@
 {
   "results_schema_version": 1,
   "run_id": "blendloop-results",
-  "generated_utc": "2026-12-20T12:01:12Z",
+  "generated_utc": "2026-12-20T14:32:18Z",
   "n_instances": 40,
   "families": {
     "blend_shapes": 10,
@@ -673,6 +673,1624 @@
           "S2b-v2": "stall"
         },
         "outcome": "improved"
+      }
+    ]
+  },
+  "post_freeze_race": {
+    "label": "post-freeze",
+    "systems": [
+      "S3-v2",
+      "S4-v2"
+    ],
+    "metrics": {
+      "S3-v2": {
+        "n": 30,
+        "median_rounds": 3.0,
+        "median_final_param_error": 14.059881,
+        "median_improvement_ratio": 1.0,
+        "success": 14,
+        "invalid_json_rate": 0.363636,
+        "invalid_rounds": 40,
+        "rounds_total": 110,
+        "cost_usd_total": 1.109651,
+        "median_wall_time_s": 79.417,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214": 110
+        }
+      },
+      "S4-v2": {
+        "n": 30,
+        "median_rounds": 5.0,
+        "median_final_param_error": 10.808378,
+        "median_improvement_ratio": 0.969609,
+        "success": 15,
+        "invalid_json_rate": 0.516746,
+        "invalid_rounds": 108,
+        "rounds_total": 209,
+        "cost_usd_total": 5.325482,
+        "median_wall_time_s": 68.946,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214-ultrafast": 209
+        }
+      }
+    },
+    "hypothesis": {
+      "id": "H5",
+      "statement": "S4-v2 completes more rounds than S3-v2 in 60 s and reaches lower median final B2 parameter error",
+      "verdict": "pass",
+      "detail": "S4-v2 5.0 rounds / 10.808 error vs S3-v2 3.0 rounds / 14.060 error over 30 instances."
+    },
+    "n_paired": 30,
+    "instances": [
+      {
+        "instance_id": "lighting_0008",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 7,
+          "final_param_error": 126.66417886054617,
+          "improvement_ratio": 0.2534850578650796,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.024821274,
+          "invalid_rounds": 0,
+          "rounds_total": 7,
+          "wall_time_s": 64.923,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 7
+          }
+        },
+        "S4-v2": {
+          "rounds": 11,
+          "final_param_error": 91.28541559051686,
+          "improvement_ratio": 0.18268376317092738,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.12549402399999998,
+          "invalid_rounds": 0,
+          "rounds_total": 11,
+          "wall_time_s": 66.471,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 11
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0011",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 9,
+          "final_param_error": 68.909375,
+          "improvement_ratio": 0.68909375,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.03376135200000001,
+          "invalid_rounds": 3,
+          "rounds_total": 9,
+          "wall_time_s": 83.572,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 9
+          }
+        },
+        "S4-v2": {
+          "rounds": 12,
+          "final_param_error": 49.64,
+          "improvement_ratio": 0.4964,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.11267168400000001,
+          "invalid_rounds": 3,
+          "rounds_total": 12,
+          "wall_time_s": 63.799,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 12
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0012",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 4,
+          "final_param_error": 17.350006426029637,
+          "improvement_ratio": 34.700012852059274,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.028946939999999997,
+          "invalid_rounds": 2,
+          "rounds_total": 4,
+          "wall_time_s": 87.775,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 4
+          }
+        },
+        "S4-v2": {
+          "rounds": 11,
+          "final_param_error": 2.5637796466824643,
+          "improvement_ratio": 5.1275592933649285,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.11144573300000002,
+          "invalid_rounds": 7,
+          "rounds_total": 11,
+          "wall_time_s": 66.277,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 11
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0013",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 4,
+          "final_param_error": 36.696260941023894,
+          "improvement_ratio": 35.91925463029208,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.016970388,
+          "invalid_rounds": 0,
+          "rounds_total": 4,
+          "wall_time_s": 64.309,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 4
+          }
+        },
+        "S4-v2": {
+          "rounds": 15,
+          "final_param_error": 37.41487417603822,
+          "improvement_ratio": 36.62265195490401,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.132246876,
+          "invalid_rounds": 11,
+          "rounds_total": 15,
+          "wall_time_s": 65.988,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 15
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0016",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 5,
+          "final_param_error": 162.92617187499997,
+          "improvement_ratio": 0.8146308593749998,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.01882842,
+          "invalid_rounds": 0,
+          "rounds_total": 5,
+          "wall_time_s": 64.499,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 5
+          }
+        },
+        "S4-v2": {
+          "rounds": 10,
+          "final_param_error": 312.7997815922854,
+          "improvement_ratio": 1.563998907961427,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.16503091600000003,
+          "invalid_rounds": 7,
+          "rounds_total": 10,
+          "wall_time_s": 64.907,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 10
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0017",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 8,
+          "final_param_error": 177.85256092825438,
+          "improvement_ratio": 0.8892628046412718,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.024441084,
+          "invalid_rounds": 2,
+          "rounds_total": 8,
+          "wall_time_s": 66.382,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 8
+          }
+        },
+        "S4-v2": {
+          "rounds": 11,
+          "final_param_error": 174.73783537484624,
+          "improvement_ratio": 0.8736891768742312,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.120646348,
+          "invalid_rounds": 8,
+          "rounds_total": 11,
+          "wall_time_s": 63.644,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 11
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0019",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 3,
+          "final_param_error": 190.70156211871642,
+          "improvement_ratio": 0.9535078105935821,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.024385704,
+          "invalid_rounds": 1,
+          "rounds_total": 3,
+          "wall_time_s": 84.131,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 3
+          }
+        },
+        "S4-v2": {
+          "rounds": 9,
+          "final_param_error": 214.0880134825602,
+          "improvement_ratio": 1.070440067412801,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.189978792,
+          "invalid_rounds": 4,
+          "rounds_total": 9,
+          "wall_time_s": 66.963,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 9
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0032",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 5,
+          "final_param_error": 82.68959139805956,
+          "improvement_ratio": 2.5349873166400667,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.030237299999999995,
+          "invalid_rounds": 1,
+          "rounds_total": 5,
+          "wall_time_s": 81.627,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 5
+          }
+        },
+        "S4-v2": {
+          "rounds": 8,
+          "final_param_error": 42.649135220729455,
+          "improvement_ratio": 1.3074803614612298,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.133821108,
+          "invalid_rounds": 0,
+          "rounds_total": 8,
+          "wall_time_s": 68.335,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 8
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0033",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 5,
+          "final_param_error": 69.27470319291257,
+          "improvement_ratio": 0.43014486720246986,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.020955749999999995,
+          "invalid_rounds": 1,
+          "rounds_total": 5,
+          "wall_time_s": 70.974,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 5
+          }
+        },
+        "S4-v2": {
+          "rounds": 8,
+          "final_param_error": 83.24032819291261,
+          "improvement_ratio": 0.5168611089782861,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.12089522,
+          "invalid_rounds": 3,
+          "rounds_total": 8,
+          "wall_time_s": 71.95,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 8
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0034",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 6,
+          "final_param_error": 128.546474634992,
+          "improvement_ratio": 1.0656061169996407,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.022671954,
+          "invalid_rounds": 1,
+          "rounds_total": 6,
+          "wall_time_s": 67.413,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 6
+          }
+        },
+        "S4-v2": {
+          "rounds": 8,
+          "final_param_error": 31.94479976484418,
+          "improvement_ratio": 0.26481141651223755,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.11706693200000001,
+          "invalid_rounds": 0,
+          "rounds_total": 8,
+          "wall_time_s": 64.893,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 8
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0035",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 7,
+          "final_param_error": 576.6215467820384,
+          "improvement_ratio": 8.92810433859752,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.036265097999999996,
+          "invalid_rounds": 0,
+          "rounds_total": 7,
+          "wall_time_s": 71.711,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 7
+          }
+        },
+        "S4-v2": {
+          "rounds": 9,
+          "final_param_error": 190.57633858292252,
+          "improvement_ratio": 2.950783654949644,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.140141722,
+          "invalid_rounds": 0,
+          "rounds_total": 9,
+          "wall_time_s": 69.067,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 9
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0036",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 5,
+          "final_param_error": 167.81865441698517,
+          "improvement_ratio": 250.1692727398961,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.057151547999999996,
+          "invalid_rounds": 4,
+          "rounds_total": 5,
+          "wall_time_s": 80.698,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 5
+          }
+        },
+        "S4-v2": {
+          "rounds": 7,
+          "final_param_error": 168.50971071013163,
+          "improvement_ratio": 251.1994386107844,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.138733328,
+          "invalid_rounds": 7,
+          "rounds_total": 7,
+          "wall_time_s": 66.598,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 7
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0037",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 4,
+          "final_param_error": 287.3740402703984,
+          "improvement_ratio": 1.9105255099806004,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.050465093999999995,
+          "invalid_rounds": 2,
+          "rounds_total": 4,
+          "wall_time_s": 83.026,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 4
+          }
+        },
+        "S4-v2": {
+          "rounds": 8,
+          "final_param_error": 263.68175825227763,
+          "improvement_ratio": 1.7530140341956495,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.17370113999999998,
+          "invalid_rounds": 6,
+          "rounds_total": 8,
+          "wall_time_s": 67.788,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 8
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0039",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 5,
+          "final_param_error": 247.9162277703983,
+          "improvement_ratio": 0.5504158431360398,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.052333254,
+          "invalid_rounds": 3,
+          "rounds_total": 5,
+          "wall_time_s": 67.543,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 5
+          }
+        },
+        "S4-v2": {
+          "rounds": 10,
+          "final_param_error": 205.67404027039836,
+          "improvement_ratio": 0.45663106164825307,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.17445180400000002,
+          "invalid_rounds": 9,
+          "rounds_total": 10,
+          "wall_time_s": 70.149,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 10
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0040",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 4,
+          "final_param_error": 1474.5746452311978,
+          "improvement_ratio": 1.0916066006415528,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.042443190000000006,
+          "invalid_rounds": 2,
+          "rounds_total": 4,
+          "wall_time_s": 73.993,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 4
+          }
+        },
+        "S4-v2": {
+          "rounds": 5,
+          "final_param_error": 835.4785577734297,
+          "improvement_ratio": 0.6184928727137896,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.11927893999999999,
+          "invalid_rounds": 2,
+          "rounds_total": 5,
+          "wall_time_s": 68.826,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 5
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0011",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 2,
+          "final_param_error": 0.16046806535881217,
+          "improvement_ratio": 0.0929176892969788,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.014547672,
+          "invalid_rounds": 1,
+          "rounds_total": 2,
+          "wall_time_s": 76.163,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 2
+          }
+        },
+        "S4-v2": {
+          "rounds": 5,
+          "final_param_error": 0.26888659319497504,
+          "improvement_ratio": 0.1556965298157488,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.07242380000000001,
+          "invalid_rounds": 4,
+          "rounds_total": 5,
+          "wall_time_s": 76.706,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 5
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0012",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 3,
+          "final_param_error": 0.16194134740701646,
+          "improvement_ratio": 0.15827238762602178,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.016025376,
+          "invalid_rounds": 1,
+          "rounds_total": 3,
+          "wall_time_s": 73.41,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 3
+          }
+        },
+        "S4-v2": {
+          "rounds": 5,
+          "final_param_error": 0.16718253497300492,
+          "improvement_ratio": 0.16339483030880306,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.08285105400000001,
+          "invalid_rounds": 4,
+          "rounds_total": 5,
+          "wall_time_s": 70.426,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 5
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0017",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 2,
+          "final_param_error": 0.03504796011182392,
+          "improvement_ratio": 0.036125678918019356,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.025635690000000003,
+          "invalid_rounds": 2,
+          "rounds_total": 2,
+          "wall_time_s": 78.584,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 2
+          }
+        },
+        "S4-v2": {
+          "rounds": 4,
+          "final_param_error": 0.13056614993174914,
+          "improvement_ratio": 0.1345810368120417,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.283123737,
+          "invalid_rounds": 4,
+          "rounds_total": 4,
+          "wall_time_s": 64.557,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 4
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0020",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 2,
+          "final_param_error": 0.7702597260477881,
+          "improvement_ratio": 1.0,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.056867933999999995,
+          "invalid_rounds": 1,
+          "rounds_total": 2,
+          "wall_time_s": 104.473,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 2
+          }
+        },
+        "S4-v2": {
+          "rounds": 5,
+          "final_param_error": 0.019490497889997512,
+          "improvement_ratio": 0.025303799784526564,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.197538695,
+          "invalid_rounds": 5,
+          "rounds_total": 5,
+          "wall_time_s": 75.06,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 5
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0031",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 3,
+          "final_param_error": 0.8695885267686212,
+          "improvement_ratio": 0.6155314396091824,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.05053279199999999,
+          "invalid_rounds": 1,
+          "rounds_total": 3,
+          "wall_time_s": 110.245,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 3
+          }
+        },
+        "S4-v2": {
+          "rounds": 5,
+          "final_param_error": 0.8511710756625004,
+          "improvement_ratio": 0.6024947908444975,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.226377459,
+          "invalid_rounds": 1,
+          "rounds_total": 5,
+          "wall_time_s": 69.619,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 5
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0033",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 2,
+          "final_param_error": 5.203299828560208,
+          "improvement_ratio": 0.9000223121919437,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.029186976000000003,
+          "invalid_rounds": 0,
+          "rounds_total": 2,
+          "wall_time_s": 80.25,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 2
+          }
+        },
+        "S4-v2": {
+          "rounds": 5,
+          "final_param_error": 5.226972738547306,
+          "improvement_ratio": 0.9041170497402112,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.18934251700000002,
+          "invalid_rounds": 2,
+          "rounds_total": 5,
+          "wall_time_s": 71.536,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 5
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0035",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 2,
+          "final_param_error": 10.769755412749786,
+          "improvement_ratio": 1.0,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.065821038,
+          "invalid_rounds": 2,
+          "rounds_total": 2,
+          "wall_time_s": 119.181,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 2
+          }
+        },
+        "S4-v2": {
+          "rounds": 4,
+          "final_param_error": 10.11514659786103,
+          "improvement_ratio": 0.9392178568778082,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.19295749,
+          "invalid_rounds": 3,
+          "rounds_total": 4,
+          "wall_time_s": 70.579,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 4
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0036",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 1,
+          "final_param_error": 2.9891366482497714,
+          "improvement_ratio": 1.2193299522713024,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.026573069999999997,
+          "invalid_rounds": 0,
+          "rounds_total": 1,
+          "wall_time_s": 67.467,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 1
+          }
+        },
+        "S4-v2": {
+          "rounds": 5,
+          "final_param_error": 3.046099380187794,
+          "improvement_ratio": 1.242566215242385,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.142365263,
+          "invalid_rounds": 0,
+          "rounds_total": 5,
+          "wall_time_s": 67.821,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 5
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0037",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 2,
+          "final_param_error": 5.0281092830402185,
+          "improvement_ratio": 1.0,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.05690815199999999,
+          "invalid_rounds": 2,
+          "rounds_total": 2,
+          "wall_time_s": 110.304,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 2
+          }
+        },
+        "S4-v2": {
+          "rounds": 4,
+          "final_param_error": 5.0281092830402185,
+          "improvement_ratio": 1.0,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.22991026800000003,
+          "invalid_rounds": 0,
+          "rounds_total": 4,
+          "wall_time_s": 68.617,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 4
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0038",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 2,
+          "final_param_error": 8.083252907734838,
+          "improvement_ratio": 0.8953727742012835,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.037539186,
+          "invalid_rounds": 0,
+          "rounds_total": 2,
+          "wall_time_s": 87.753,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 2
+          }
+        },
+        "S4-v2": {
+          "rounds": 4,
+          "final_param_error": 8.028988776357444,
+          "improvement_ratio": 0.8893619977965878,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.207415852,
+          "invalid_rounds": 2,
+          "rounds_total": 4,
+          "wall_time_s": 74.421,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 4
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0039",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 1,
+          "final_param_error": 9.718797191402157,
+          "improvement_ratio": 0.913689990276734,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.025906572,
+          "invalid_rounds": 1,
+          "rounds_total": 1,
+          "wall_time_s": 71.376,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 1
+          }
+        },
+        "S4-v2": {
+          "rounds": 5,
+          "final_param_error": 11.501610107753367,
+          "improvement_ratio": 1.0812969774507468,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.20178835700000003,
+          "invalid_rounds": 2,
+          "rounds_total": 5,
+          "wall_time_s": 71.267,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 5
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0042",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 2,
+          "final_param_error": 2.751035421368611,
+          "improvement_ratio": 1.0,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.06118881599999999,
+          "invalid_rounds": 2,
+          "rounds_total": 2,
+          "wall_time_s": 119.253,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 2
+          }
+        },
+        "S4-v2": {
+          "rounds": 4,
+          "final_param_error": 2.751035421368611,
+          "improvement_ratio": 1.0,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.31410409899999997,
+          "invalid_rounds": 4,
+          "rounds_total": 4,
+          "wall_time_s": 75.363,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 4
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0045",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 1,
+          "final_param_error": 5.391803601356118,
+          "improvement_ratio": 1.043057531127892,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.051478043999999994,
+          "invalid_rounds": 1,
+          "rounds_total": 1,
+          "wall_time_s": 64.28,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 1
+          }
+        },
+        "S4-v2": {
+          "rounds": 4,
+          "final_param_error": 6.699719235501629,
+          "improvement_ratio": 1.2960769942129835,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.293891811,
+          "invalid_rounds": 3,
+          "rounds_total": 4,
+          "wall_time_s": 79.895,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 4
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0048",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 2,
+          "final_param_error": 5.850615550582816,
+          "improvement_ratio": 1.0,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.052764438,
+          "invalid_rounds": 2,
+          "rounds_total": 2,
+          "wall_time_s": 117.871,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 2
+          }
+        },
+        "S4-v2": {
+          "rounds": 4,
+          "final_param_error": 6.150362995442607,
+          "improvement_ratio": 1.0512334885565897,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.21265642299999998,
+          "invalid_rounds": 3,
+          "rounds_total": 4,
+          "wall_time_s": 70.253,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 4
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0049",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 2,
+          "final_param_error": 6.785889525852738,
+          "improvement_ratio": 1.0,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.053996645999999995,
+          "invalid_rounds": 2,
+          "rounds_total": 2,
+          "wall_time_s": 105.09,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 2
+          }
+        },
+        "S4-v2": {
+          "rounds": 4,
+          "final_param_error": 7.191025347297918,
+          "improvement_ratio": 1.0597026845046182,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.40313083799999994,
+          "invalid_rounds": 4,
+          "rounds_total": 4,
+          "wall_time_s": 76.81,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 4
+          }
+        }
+      }
+    ],
+    "misses": [
+      {
+        "instance_id": "lighting_0012",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 4,
+          "final_param_error": 17.350006426029637,
+          "improvement_ratio": 34.700012852059274,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.028946939999999997,
+          "invalid_rounds": 2,
+          "rounds_total": 4,
+          "wall_time_s": 87.775,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 4
+          }
+        },
+        "S4-v2": {
+          "rounds": 11,
+          "final_param_error": 2.5637796466824643,
+          "improvement_ratio": 5.1275592933649285,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.11144573300000002,
+          "invalid_rounds": 7,
+          "rounds_total": 11,
+          "wall_time_s": 66.277,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 11
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0013",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 4,
+          "final_param_error": 36.696260941023894,
+          "improvement_ratio": 35.91925463029208,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.016970388,
+          "invalid_rounds": 0,
+          "rounds_total": 4,
+          "wall_time_s": 64.309,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 4
+          }
+        },
+        "S4-v2": {
+          "rounds": 15,
+          "final_param_error": 37.41487417603822,
+          "improvement_ratio": 36.62265195490401,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.132246876,
+          "invalid_rounds": 11,
+          "rounds_total": 15,
+          "wall_time_s": 65.988,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 15
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0016",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 5,
+          "final_param_error": 162.92617187499997,
+          "improvement_ratio": 0.8146308593749998,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.01882842,
+          "invalid_rounds": 0,
+          "rounds_total": 5,
+          "wall_time_s": 64.499,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 5
+          }
+        },
+        "S4-v2": {
+          "rounds": 10,
+          "final_param_error": 312.7997815922854,
+          "improvement_ratio": 1.563998907961427,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.16503091600000003,
+          "invalid_rounds": 7,
+          "rounds_total": 10,
+          "wall_time_s": 64.907,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 10
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0019",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 3,
+          "final_param_error": 190.70156211871642,
+          "improvement_ratio": 0.9535078105935821,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.024385704,
+          "invalid_rounds": 1,
+          "rounds_total": 3,
+          "wall_time_s": 84.131,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 3
+          }
+        },
+        "S4-v2": {
+          "rounds": 9,
+          "final_param_error": 214.0880134825602,
+          "improvement_ratio": 1.070440067412801,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.189978792,
+          "invalid_rounds": 4,
+          "rounds_total": 9,
+          "wall_time_s": 66.963,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 9
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0032",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 5,
+          "final_param_error": 82.68959139805956,
+          "improvement_ratio": 2.5349873166400667,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.030237299999999995,
+          "invalid_rounds": 1,
+          "rounds_total": 5,
+          "wall_time_s": 81.627,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 5
+          }
+        },
+        "S4-v2": {
+          "rounds": 8,
+          "final_param_error": 42.649135220729455,
+          "improvement_ratio": 1.3074803614612298,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.133821108,
+          "invalid_rounds": 0,
+          "rounds_total": 8,
+          "wall_time_s": 68.335,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 8
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0034",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 6,
+          "final_param_error": 128.546474634992,
+          "improvement_ratio": 1.0656061169996407,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.022671954,
+          "invalid_rounds": 1,
+          "rounds_total": 6,
+          "wall_time_s": 67.413,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 6
+          }
+        },
+        "S4-v2": {
+          "rounds": 8,
+          "final_param_error": 31.94479976484418,
+          "improvement_ratio": 0.26481141651223755,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.11706693200000001,
+          "invalid_rounds": 0,
+          "rounds_total": 8,
+          "wall_time_s": 64.893,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 8
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0035",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 7,
+          "final_param_error": 576.6215467820384,
+          "improvement_ratio": 8.92810433859752,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.036265097999999996,
+          "invalid_rounds": 0,
+          "rounds_total": 7,
+          "wall_time_s": 71.711,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 7
+          }
+        },
+        "S4-v2": {
+          "rounds": 9,
+          "final_param_error": 190.57633858292252,
+          "improvement_ratio": 2.950783654949644,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.140141722,
+          "invalid_rounds": 0,
+          "rounds_total": 9,
+          "wall_time_s": 69.067,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 9
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0036",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 5,
+          "final_param_error": 167.81865441698517,
+          "improvement_ratio": 250.1692727398961,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.057151547999999996,
+          "invalid_rounds": 4,
+          "rounds_total": 5,
+          "wall_time_s": 80.698,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 5
+          }
+        },
+        "S4-v2": {
+          "rounds": 7,
+          "final_param_error": 168.50971071013163,
+          "improvement_ratio": 251.1994386107844,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.138733328,
+          "invalid_rounds": 7,
+          "rounds_total": 7,
+          "wall_time_s": 66.598,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 7
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0037",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 4,
+          "final_param_error": 287.3740402703984,
+          "improvement_ratio": 1.9105255099806004,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.050465093999999995,
+          "invalid_rounds": 2,
+          "rounds_total": 4,
+          "wall_time_s": 83.026,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 4
+          }
+        },
+        "S4-v2": {
+          "rounds": 8,
+          "final_param_error": 263.68175825227763,
+          "improvement_ratio": 1.7530140341956495,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.17370113999999998,
+          "invalid_rounds": 6,
+          "rounds_total": 8,
+          "wall_time_s": 67.788,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 8
+          }
+        }
+      },
+      {
+        "instance_id": "lighting_0040",
+        "task_family": "lighting",
+        "S3-v2": {
+          "rounds": 4,
+          "final_param_error": 1474.5746452311978,
+          "improvement_ratio": 1.0916066006415528,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.042443190000000006,
+          "invalid_rounds": 2,
+          "rounds_total": 4,
+          "wall_time_s": 73.993,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 4
+          }
+        },
+        "S4-v2": {
+          "rounds": 5,
+          "final_param_error": 835.4785577734297,
+          "improvement_ratio": 0.6184928727137896,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.11927893999999999,
+          "invalid_rounds": 2,
+          "rounds_total": 5,
+          "wall_time_s": 68.826,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 5
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0020",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 2,
+          "final_param_error": 0.7702597260477881,
+          "improvement_ratio": 1.0,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.056867933999999995,
+          "invalid_rounds": 1,
+          "rounds_total": 2,
+          "wall_time_s": 104.473,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 2
+          }
+        },
+        "S4-v2": {
+          "rounds": 5,
+          "final_param_error": 0.019490497889997512,
+          "improvement_ratio": 0.025303799784526564,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.197538695,
+          "invalid_rounds": 5,
+          "rounds_total": 5,
+          "wall_time_s": 75.06,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 5
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0035",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 2,
+          "final_param_error": 10.769755412749786,
+          "improvement_ratio": 1.0,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.065821038,
+          "invalid_rounds": 2,
+          "rounds_total": 2,
+          "wall_time_s": 119.181,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 2
+          }
+        },
+        "S4-v2": {
+          "rounds": 4,
+          "final_param_error": 10.11514659786103,
+          "improvement_ratio": 0.9392178568778082,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.19295749,
+          "invalid_rounds": 3,
+          "rounds_total": 4,
+          "wall_time_s": 70.579,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 4
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0036",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 1,
+          "final_param_error": 2.9891366482497714,
+          "improvement_ratio": 1.2193299522713024,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.026573069999999997,
+          "invalid_rounds": 0,
+          "rounds_total": 1,
+          "wall_time_s": 67.467,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 1
+          }
+        },
+        "S4-v2": {
+          "rounds": 5,
+          "final_param_error": 3.046099380187794,
+          "improvement_ratio": 1.242566215242385,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.142365263,
+          "invalid_rounds": 0,
+          "rounds_total": 5,
+          "wall_time_s": 67.821,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 5
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0037",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 2,
+          "final_param_error": 5.0281092830402185,
+          "improvement_ratio": 1.0,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.05690815199999999,
+          "invalid_rounds": 2,
+          "rounds_total": 2,
+          "wall_time_s": 110.304,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 2
+          }
+        },
+        "S4-v2": {
+          "rounds": 4,
+          "final_param_error": 5.0281092830402185,
+          "improvement_ratio": 1.0,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.22991026800000003,
+          "invalid_rounds": 0,
+          "rounds_total": 4,
+          "wall_time_s": 68.617,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 4
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0039",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 1,
+          "final_param_error": 9.718797191402157,
+          "improvement_ratio": 0.913689990276734,
+          "success": true,
+          "stop_reason": "budget",
+          "est_usd_total": 0.025906572,
+          "invalid_rounds": 1,
+          "rounds_total": 1,
+          "wall_time_s": 71.376,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 1
+          }
+        },
+        "S4-v2": {
+          "rounds": 5,
+          "final_param_error": 11.501610107753367,
+          "improvement_ratio": 1.0812969774507468,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.20178835700000003,
+          "invalid_rounds": 2,
+          "rounds_total": 5,
+          "wall_time_s": 71.267,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 5
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0042",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 2,
+          "final_param_error": 2.751035421368611,
+          "improvement_ratio": 1.0,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.06118881599999999,
+          "invalid_rounds": 2,
+          "rounds_total": 2,
+          "wall_time_s": 119.253,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 2
+          }
+        },
+        "S4-v2": {
+          "rounds": 4,
+          "final_param_error": 2.751035421368611,
+          "improvement_ratio": 1.0,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.31410409899999997,
+          "invalid_rounds": 4,
+          "rounds_total": 4,
+          "wall_time_s": 75.363,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 4
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0045",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 1,
+          "final_param_error": 5.391803601356118,
+          "improvement_ratio": 1.043057531127892,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.051478043999999994,
+          "invalid_rounds": 1,
+          "rounds_total": 1,
+          "wall_time_s": 64.28,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 1
+          }
+        },
+        "S4-v2": {
+          "rounds": 4,
+          "final_param_error": 6.699719235501629,
+          "improvement_ratio": 1.2960769942129835,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.293891811,
+          "invalid_rounds": 3,
+          "rounds_total": 4,
+          "wall_time_s": 79.895,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 4
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0048",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 2,
+          "final_param_error": 5.850615550582816,
+          "improvement_ratio": 1.0,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.052764438,
+          "invalid_rounds": 2,
+          "rounds_total": 2,
+          "wall_time_s": 117.871,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 2
+          }
+        },
+        "S4-v2": {
+          "rounds": 4,
+          "final_param_error": 6.150362995442607,
+          "improvement_ratio": 1.0512334885565897,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.21265642299999998,
+          "invalid_rounds": 3,
+          "rounds_total": 4,
+          "wall_time_s": 70.253,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 4
+          }
+        }
+      },
+      {
+        "instance_id": "placement_0049",
+        "task_family": "placement",
+        "S3-v2": {
+          "rounds": 2,
+          "final_param_error": 6.785889525852738,
+          "improvement_ratio": 1.0,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.053996645999999995,
+          "invalid_rounds": 2,
+          "rounds_total": 2,
+          "wall_time_s": 105.09,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214": 2
+          }
+        },
+        "S4-v2": {
+          "rounds": 4,
+          "final_param_error": 7.191025347297918,
+          "improvement_ratio": 1.0597026845046182,
+          "success": false,
+          "stop_reason": "budget",
+          "est_usd_total": 0.40313083799999994,
+          "invalid_rounds": 4,
+          "rounds_total": 4,
+          "wall_time_s": 76.81,
+          "model_mix": {
+            "deepseek-v4p1-flash-1214-ultrafast": 4
+          }
+        }
       }
     ]
   }

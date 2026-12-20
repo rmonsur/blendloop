@@ -343,6 +343,80 @@
           "glm-5p3-flash": 4
         }
       }
+    },
+    "S4-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 251.1994386107844,
+      "success": false,
+      "est_usd_total": 0.138733328,
+      "final_param_error": 168.50971071013163,
+      "best_edits": [
+        {
+          "color": [
+            1.0,
+            0.84,
+            0.52
+          ],
+          "op": "set_light",
+          "light": "corner lamp",
+          "energy": 249.81292968749997
+        },
+        {
+          "op": "set_light",
+          "light": "floor light",
+          "energy": 31.557187499999998
+        }
+      ],
+      "stop_reason": "budget",
+      "rounds": 7,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 7,
+        "prompt_tokens": 1683452,
+        "cached_tokens": 1501154,
+        "invalid_rounds": 7,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214-ultrafast": 7
+        }
+      }
+    },
+    "S3-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 250.1692727398961,
+      "success": false,
+      "est_usd_total": 0.057151547999999996,
+      "final_param_error": 167.81865441698517,
+      "best_edits": [
+        {
+          "light": "corner lamp",
+          "op": "set_light",
+          "energy": 249.81292968749997,
+          "color": [
+            1.0,
+            0.82,
+            0.5
+          ]
+        },
+        {
+          "light": "floor light",
+          "op": "set_light",
+          "energy": 67.76718749999999
+        }
+      ],
+      "stop_reason": "budget",
+      "rounds": 5,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 5,
+        "prompt_tokens": 1180816,
+        "cached_tokens": 956716,
+        "invalid_rounds": 4,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214": 5
+        }
+      }
     }
   },
   "race": {
@@ -404,6 +478,74 @@
         [
           76.867,
           128.642775
+        ]
+      ]
+    },
+    "S4-v2": {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "rounds": 7,
+      "series": [
+        [
+          0.0,
+          0.67082
+        ],
+        [
+          18.289,
+          29.086428
+        ],
+        [
+          22.359,
+          29.086428
+        ],
+        [
+          35.323,
+          64.755013
+        ],
+        [
+          40.942,
+          64.755013
+        ],
+        [
+          46.344,
+          64.755013
+        ],
+        [
+          62.085,
+          168.509711
+        ],
+        [
+          66.598,
+          168.509711
+        ]
+      ]
+    },
+    "S3-v2": {
+      "model": "deepseek-v4p1-flash-1214",
+      "rounds": 5,
+      "series": [
+        [
+          0.0,
+          0.67082
+        ],
+        [
+          19.636,
+          167.818654
+        ],
+        [
+          26.085,
+          167.818654
+        ],
+        [
+          38.31,
+          167.818654
+        ],
+        [
+          56.851,
+          167.818654
+        ],
+        [
+          80.698,
+          167.818654
         ]
       ]
     }

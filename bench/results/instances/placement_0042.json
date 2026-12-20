@@ -227,6 +227,48 @@
           "deepseek-v4p1-flash-1214-ultrafast": 3
         }
       }
+    },
+    "S4-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.0,
+      "success": false,
+      "est_usd_total": 0.31410409899999997,
+      "final_param_error": 2.751035421368611,
+      "best_edits": [],
+      "stop_reason": "budget",
+      "rounds": 4,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 4,
+        "prompt_tokens": 591581,
+        "cached_tokens": 564532,
+        "invalid_rounds": 4,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214-ultrafast": 4
+        }
+      }
+    },
+    "S3-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.0,
+      "success": false,
+      "est_usd_total": 0.06118881599999999,
+      "final_param_error": 2.751035421368611,
+      "best_edits": [],
+      "stop_reason": "budget",
+      "rounds": 2,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 2,
+        "prompt_tokens": 262718,
+        "cached_tokens": 182372,
+        "invalid_rounds": 2,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214": 2
+        }
+      }
     }
   },
   "race": {
@@ -271,6 +313,50 @@
         ],
         [
           34.575,
+          2.751035
+        ]
+      ]
+    },
+    "S4-v2": {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "rounds": 4,
+      "series": [
+        [
+          0.0,
+          2.751035
+        ],
+        [
+          20.575,
+          2.751035
+        ],
+        [
+          37.882,
+          2.751035
+        ],
+        [
+          56.077,
+          2.751035
+        ],
+        [
+          75.363,
+          2.751035
+        ]
+      ]
+    },
+    "S3-v2": {
+      "model": "deepseek-v4p1-flash-1214",
+      "rounds": 2,
+      "series": [
+        [
+          0.0,
+          2.751035
+        ],
+        [
+          63.242,
+          2.751035
+        ],
+        [
+          119.253,
           2.751035
         ]
       ]

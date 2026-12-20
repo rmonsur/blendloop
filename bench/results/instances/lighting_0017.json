@@ -458,6 +458,100 @@
           "deepseek-v4p1-flash-1214-ultrafast": 92
         }
       }
+    },
+    "S4-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.8736891768742312,
+      "success": true,
+      "est_usd_total": 0.120646348,
+      "final_param_error": 174.73783537484624,
+      "best_edits": [
+        {
+          "light": "top_area",
+          "op": "set_light",
+          "energy": 100.0
+        },
+        {
+          "rotation_euler_deg": [
+            90.0,
+            0.0,
+            0.0
+          ],
+          "location": [
+            -0.12000000000000001,
+            -5.0,
+            2.2
+          ],
+          "color": [
+            1.0,
+            0.92,
+            0.84
+          ],
+          "light": "side_area_1",
+          "op": "set_light",
+          "energy": 195.0
+        }
+      ],
+      "stop_reason": "budget",
+      "rounds": 11,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 11,
+        "prompt_tokens": 684848,
+        "cached_tokens": 647014,
+        "invalid_rounds": 8,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214-ultrafast": 11
+        }
+      }
+    },
+    "S3-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.8892628046412718,
+      "success": true,
+      "est_usd_total": 0.024441084,
+      "final_param_error": 177.85256092825438,
+      "best_edits": [
+        {
+          "light": "top_area",
+          "op": "set_light",
+          "energy": 152.925,
+          "color": [
+            1.0,
+            0.9,
+            0.78
+          ]
+        },
+        {
+          "light": "side_area_1",
+          "op": "set_light",
+          "energy": 149.4375,
+          "location": [
+            -1.353333333333333,
+            -5.0,
+            1.5
+          ],
+          "rotation_euler_deg": [
+            90.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "stop_reason": "budget",
+      "rounds": 8,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 8,
+        "prompt_tokens": 463344,
+        "cached_tokens": 430628,
+        "invalid_rounds": 2,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214": 8
+        }
+      }
     }
   },
   "race": {
@@ -543,6 +637,102 @@
         [
           56.979,
           167.576953
+        ]
+      ]
+    },
+    "S4-v2": {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "rounds": 11,
+      "series": [
+        [
+          0.0,
+          200.0
+        ],
+        [
+          8.385,
+          200.0
+        ],
+        [
+          14.451,
+          196.457401
+        ],
+        [
+          20.892,
+          196.457401
+        ],
+        [
+          28.347,
+          196.457401
+        ],
+        [
+          31.343,
+          196.457401
+        ],
+        [
+          40.144,
+          166.553791
+        ],
+        [
+          47.692,
+          166.553791
+        ],
+        [
+          52.81,
+          168.918339
+        ],
+        [
+          56.57,
+          174.059757
+        ],
+        [
+          61.364,
+          174.737835
+        ],
+        [
+          63.644,
+          174.737835
+        ]
+      ]
+    },
+    "S3-v2": {
+      "model": "deepseek-v4p1-flash-1214",
+      "rounds": 8,
+      "series": [
+        [
+          0.0,
+          200.0
+        ],
+        [
+          11.243,
+          158.970152
+        ],
+        [
+          24.065,
+          158.970152
+        ],
+        [
+          33.566,
+          173.691047
+        ],
+        [
+          37.594,
+          173.691047
+        ],
+        [
+          43.208,
+          173.691047
+        ],
+        [
+          51.877,
+          177.852561
+        ],
+        [
+          57.755,
+          177.852561
+        ],
+        [
+          66.382,
+          177.852561
         ]
       ]
     }

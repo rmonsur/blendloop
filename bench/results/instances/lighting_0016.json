@@ -351,6 +351,80 @@
           "deepseek-v4p1-flash-1214-ultrafast": 94
         }
       }
+    },
+    "S4-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.563998907961427,
+      "success": false,
+      "est_usd_total": 0.16503091600000003,
+      "final_param_error": 312.7997815922854,
+      "best_edits": [
+        {
+          "color": [
+            1.0,
+            0.92,
+            0.8
+          ],
+          "light": "top_point",
+          "op": "set_light",
+          "energy": 650.1125000000001
+        },
+        {
+          "light": "side_area_1",
+          "op": "set_light",
+          "energy": 90.11250000000003
+        },
+        {
+          "light": "side_area_2",
+          "op": "set_light",
+          "energy": 110.11250000000003
+        }
+      ],
+      "stop_reason": "budget",
+      "rounds": 10,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 10,
+        "prompt_tokens": 625740,
+        "cached_tokens": 589738,
+        "invalid_rounds": 7,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214-ultrafast": 10
+        }
+      }
+    },
+    "S3-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.8146308593749998,
+      "success": true,
+      "est_usd_total": 0.01882842,
+      "final_param_error": 162.92617187499997,
+      "best_edits": [
+        {
+          "light": "top_area",
+          "op": "set_light",
+          "energy": 250.12656250000003
+        },
+        {
+          "light": "side_point_2",
+          "op": "set_light",
+          "energy": 101.83125000000001
+        }
+      ],
+      "stop_reason": "budget",
+      "rounds": 5,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 5,
+        "prompt_tokens": 245684,
+        "cached_tokens": 222740,
+        "invalid_rounds": 0,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214": 5
+        }
+      }
     }
   },
   "race": {
@@ -412,6 +486,86 @@
         [
           14.627,
           360.145425
+        ]
+      ]
+    },
+    "S4-v2": {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "rounds": 10,
+      "series": [
+        [
+          0.0,
+          200.0
+        ],
+        [
+          7.272,
+          321.0
+        ],
+        [
+          12.894,
+          321.0
+        ],
+        [
+          21.473,
+          321.0
+        ],
+        [
+          26.888,
+          321.0
+        ],
+        [
+          32.855,
+          321.0
+        ],
+        [
+          38.869,
+          312.799782
+        ],
+        [
+          46.436,
+          312.799782
+        ],
+        [
+          50.825,
+          312.799782
+        ],
+        [
+          58.094,
+          312.799782
+        ],
+        [
+          64.907,
+          312.799782
+        ]
+      ]
+    },
+    "S3-v2": {
+      "model": "deepseek-v4p1-flash-1214",
+      "rounds": 5,
+      "series": [
+        [
+          0.0,
+          200.0
+        ],
+        [
+          9.284,
+          291.25
+        ],
+        [
+          20.117,
+          310.834375
+        ],
+        [
+          29.068,
+          310.834375
+        ],
+        [
+          59.716,
+          162.926172
+        ],
+        [
+          64.499,
+          162.926172
         ]
       ]
     }
