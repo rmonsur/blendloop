@@ -113,6 +113,15 @@ def _build_camera(spec, scene):
     cam.location = tuple(float(v) for v in spec["camera"]["location"])
     _aim(cam, scene_spec.CAMERA_TARGET)
     scene.camera = cam
+    second = spec.get("second_camera")
+    if second:
+        cam2_data = bpy.data.cameras.new("Camera2")
+        cam2_data.lens = float(second["lens_mm"])
+        cam2_data.sensor_width = float(second["sensor_width"])
+        cam2 = bpy.data.objects.new("Camera2", cam2_data)
+        scene.collection.objects.link(cam2)
+        cam2.location = tuple(float(v) for v in second["location"])
+        _aim(cam2, scene_spec.CAMERA_TARGET)
 
 
 def build(spec, scene=None):

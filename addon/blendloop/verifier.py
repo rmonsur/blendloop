@@ -270,3 +270,29 @@ def score(candidate: Any, reference: Any, boxes: Optional[Sequence[Any]] = None)
         quadrant_errors=_quadrant_errors(c, r),
         terms=terms,
     )
+
+
+def score_views(
+    candidates: Sequence[Any], references: Sequence[Any], boxes: Optional[Sequence[Any]] = None
+) -> VerifierResult:
+    """Score the same candidate from several fixed views; V is the mean over views.
+
+    Heatmap and quadrant errors come from the primary (first) view; each term in
+    ``terms`` is the mean of that term across views.
+    """
+    if not candidates or len(candidates) != len(references):
+        raise ValueError("score_views needs matching non-empty candidate/reference lists")
+    results = [score(candidate, reference, boxes=boxes) for candidate, reference in zip(candidates, references)]
+    if len(results) == 1:
+        return results[0]
+    terms = {
+        key: float(sum(result.terms[key] for result in results)) / len(results)
+        for key in results[0].terms
+    }
+    primary = results[0]
+    return VerifierResult(
+        V=float(sum(result.V for result in results)) / len(results),
+        heatmap_rgb=primary.heatmap_rgb,
+        quadrant_errors=primary.quadrant_errors,
+        terms=terms,
+    )

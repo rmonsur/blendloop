@@ -14,6 +14,7 @@ from . import (
     dsl,
     fireworks_client,
     loop,
+    multiview,
     prompt_builder,
     reference_io,
     scene_state,
@@ -37,7 +38,6 @@ DEFAULT_EEVEE_SAMPLES = 8
 RENDER_DIR_NAME = "renders"
 SCENE_COPY_NAME = "scene_copy.blend"
 
-
 class _LiveContext:
     """bpy attribute surface for dsl.apply_edits against the live session."""
 
@@ -50,10 +50,12 @@ class _LiveContext:
 
 
 class _Outcome:
-    def __init__(self, rgb_path, depth_path, render_ms):
+    def __init__(self, rgb_path, depth_path, render_ms, rgb2_path=None, depth2_path=None):
         self.rgb_path = rgb_path
         self.depth_path = depth_path
         self.render_ms = render_ms
+        self.rgb2_path = rgb2_path
+        self.depth2_path = depth2_path
 
 
 def apply_edits_to_scene(edits, scope):
@@ -144,6 +146,7 @@ def prepare_run(scene, settings, task_text=None, work_dir=None, confirmed_refere
         task_text=prompt_task,
         boxes=in_scope_boxes,
     )
+    second_camera, second_reference_frame = multiview.prepare_second_view(settings, confirmed)
     scene_copy = os.path.join(work_dir, SCENE_COPY_NAME)
     bpy.ops.wm.save_as_mainfile(filepath=scene_copy, copy=True)
     budget = float(
@@ -160,6 +163,8 @@ def prepare_run(scene, settings, task_text=None, work_dir=None, confirmed_refere
         "bboxes": in_scope_boxes,
         "reference_rgb": reference_rgb,
         "reference_frame": verifier.Frame(rgb=reference_rgb),
+        "second_camera_name": second_camera,
+        "second_reference_frame": second_reference_frame,
         "prefix": prefix,
         "system_hash": system_hash,
         "budget": budget,
@@ -193,20 +198,10 @@ def execute_run(
         blender_bin=prepared["blender_bin"],
         work_dir=os.path.join(work_dir, RENDER_DIR_NAME),
     )
-    try:
-        def render(edits):
-            result = pool.submit(list(edits), scope=scope, render_options=render_options)
-            return _Outcome(result.rgb_path, result.depth_path, result.render_ms)
-
-        def render_many(edits_list):
-            results = pool.submit_many(
-                [list(edits) for edits in edits_list], scope=scope, render_options=render_options
-            )
-            return [_Outcome(item.rgb_path, item.depth_path, item.render_ms) for item in results]
-
-        def verify(outcome, reference):
-            return verifier.score(read_frame(outcome.rgb_path, outcome.depth_path), reference, boxes=boxes)
-
+    render, render_many, verify = multiview.build_engine_hooks(
+        pool, scope, render_options, prepared.get("second_camera_name") or "",
+        prepared.get("second_reference_frame"), boxes, _Outcome,
+    )
         active_proposer = proposer or _build_proposer(
             prepared["model"], api_key, transport=transport, reasoning_effort=prepared.get("reasoning_effort")
         )

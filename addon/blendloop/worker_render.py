@@ -103,6 +103,7 @@ class SceneRenderer:
         import bpy
 
         self.scene = bpy.context.scene
+        self.default_camera = self.scene.camera
         self.out_dir = out_dir
         self.engines = discover_engines()
         self.compositor = DepthCompositor()
@@ -120,6 +121,16 @@ class SceneRenderer:
         height = clamp_int(params.get("height", DEFAULT_DIMENSION), MIN_DIMENSION, MAX_DIMENSION, "height")
         samples = clamp_int(params.get("samples", DEFAULT_SAMPLES), MIN_SAMPLES, MAX_SAMPLES, "samples")
         mode = params.get("mode", "workbench")
+        camera_name = params.get("camera_name")
+        if camera_name is not None:
+            if not isinstance(camera_name, str) or not camera_name:
+                raise ValueError("invalid camera_name")
+            camera = bpy.data.objects.get(camera_name)
+            if camera is None or camera.type != "CAMERA":
+                raise ValueError("unknown camera: %r" % (camera_name,))
+            self.scene.camera = camera
+        else:
+            self.scene.camera = self.default_camera
         render = self.scene.render
         render.resolution_x = width
         render.resolution_y = height
