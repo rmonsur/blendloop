@@ -195,7 +195,7 @@ $0.15 / $0.003 / $0.60; ultra-fast $0.375 / $0.007 / $1.50.
 
 | ID | Hypothesis | Verdict | Result (30 instances) |
 | :--- | :--- | :--- | :--- |
-| **H1** | S2a (deterministic verifier) has a lower median B2 improvement ratio than S1 (AI verifier) at equal budget | **FAIL** | Median ratio tie: S2a 1.000 vs S1 1.000. Success rate: S1 14/30 (46.7%) vs S2a 12/30 (40.0%), S2b 13/30 (43.3%). Honest finding: the AI judge edged the deterministic verifier on success rate at this budget. |
+| **H1** | S2a (deterministic verifier) has a lower median B2 improvement ratio than S1 (AI verifier) at equal budget | **FAIL** | Median ratio tie: S2a 1.000 vs S1 1.000. Success rate: S1 14/30 (46.7%) vs S2a 12/30 (40.0%), S2b 13/30 (43.3%). Honest finding: the AI judge edged the deterministic verifier on success rate at this budget and also leads official B1 (S1 photometric 0.00496 / CLIP 0.978 vs S2a 0.00878 / 0.974, S2b 0.00790 / 0.975). |
 | **H2** | S4 (ultra-fast) beats S3 (standard) on B2 and completed rounds at equal 60 s budget | **PASS** | S4: 4.0 median rounds / 10.13 median final B2 error; S3: 3.5 rounds / 12.79 error. Cost: S3 $0.31, S4 $1.11. |
 | **H3** | S2b (VLM + micro-polish) beats S2a (VLM-only) on median B2 parameter error with < 3 s extra wall clock | **FAIL** | S2b median final B2 error 13.25 vs S2a 10.36 (micro-polish did not lower the median at this budget). |
 | **H4** | S2b improves over the start scene (B3) on at least 65% of evaluated instances | **FAIL** | 43.3% (13/30) improved, below the 65% threshold. |
@@ -209,10 +209,10 @@ picked wrong). All four verdicts are taken from `bench/results/summary.json`
 
 | ID | Metric | External judge | Result (30 instances) |
 | :--- | :--- | :--- | :--- |
-| **B1** | BlenderGym official photometric loss, CLIP similarity, chamfer distance | `evaluation.py` + Stanford goal scenes | **Pending official evaluation (running)** — Cycles renders in progress; no numbers guessed. Chamfer is not implemented upstream (`null`). |
+| **B1** | BlenderGym official photometric loss, CLIP similarity, chamfer distance | `evaluation.py` + Stanford goal scenes | Official `evaluation.py` (512x512 Cycles renders, CLIP ViT-B/32): photometric / CLIP — **S0** 0.01372 / 0.960, **S1** 0.00496 / 0.978, **S2a** 0.00878 / 0.974, **S2b** 0.00790 / 0.975 (lower photometric and higher CLIP are better). Chamfer is not implemented upstream (`null`). S3/S4 have no official B1 (60 s race only, B2 series). |
 | **B2** | 3D parameter error vs hidden goal script: placement position (m) / rotation (deg); light colour (RGB distance), energy (relative %), position (m), rotation (deg); shape-key absolute error | Hidden goal scripts | Median improvement ratio: S1 1.000, S2a 1.000, S2b 1.000 (after Amendment 1). Median final B2 error: S2a 10.36, S2b 13.25, S3 12.79, S4 10.13. |
 | **B3** | Success rate: share of instances where final B2 error < start B2 error | Same | S1 14/30 (46.7%), S2a 12/30 (40.0%), S2b 13/30 (43.3%), S3 15/30 (50.0%), S4 14/30 (46.7%). S2b by family: Lighting 8/15 (53%), Placement 5/15 (33%). |
-| **B4** | Verifier + hybrid ablation: B1-B3 for S1 vs S2a vs S2b at equal generator and budget | Same | H1 FAIL, H3 FAIL (see verdicts above); B1 cells pending official evaluation (running). |
+| **B4** | Verifier + hybrid ablation: B1-B3 for S1 vs S2a vs S2b at equal generator and budget | Same | H1 FAIL, H3 FAIL (see verdicts above). On official B1 **S1 beats S2a and S2b too** (photometric 0.00496 / CLIP 0.978 vs S2a 0.00878 / 0.974 and S2b 0.00790 / 0.975) — honest finding: the AI verifier produced better official renders than the deterministic verifier at this budget. |
 | **B5** | Speed race: B1-B3 and completed rounds for S3 vs S4 at fixed 60 s budget | Same | H2 PASS: S4 4.0 median rounds / 10.13 error vs S3 3.5 rounds / 12.79 error; S3 $0.31 total, S4 $1.11 total. |
 | **B6** | Held-out novel-view check: photometric + depth/silhouette score from a second camera the loop never saw | Rendered from hidden goal scenes | S2b: held-out photometric 0.0121, silhouette IoU 0.982 (the 2D match is 3D-consistent from an unseen camera). |
 | **B7** | Economics and telemetry: USD per solved scene, total tokens, prompt-cache hit %, TTFT round 1 vs round N, tok/s, `response.model` mix, invalid-JSON rate | Fireworks API telemetry and billing | S1: $5.40 total, $0.386/solved, cache 40.7%, invalid JSON 0%. S2b: $0.97 total, $0.074/solved, cache 81.4%, invalid-JSON rounds 26.8%, median 4.0 rounds. S2a: $0.94 total, $0.078/solved. Mean TTFT ~3.9-4.5 s across rounds 0-9 (reasoning-model latency dominates; cache hits do not reduce TTFT). Model mix below. |
@@ -220,14 +220,19 @@ picked wrong). All four verdicts are taken from `bench/results/summary.json`
 
 ### Results tables (`bench/results/summary.json`, 30 instances)
 
-| System | Verifier / search | Success (B3) | Median B2 ratio | Median final B2 error | Cost (USD) | $/solved | Cache % | Invalid JSON | Median rounds |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **S0** | start scene | 0/30 (0%) | 1.000 | — | — | — | — | — | — |
-| **S1** | BlenderGym AI verifier | 14/30 (46.7%) | 1.000 | — | $5.40 | $0.386 | 40.7% | 0% | — |
-| **S2a** | deterministic, VLM-only | 12/30 (40.0%) | 1.000 | 10.36 | $0.94 | $0.078 | n/a (re-run) | n/a (re-run) | — |
-| **S2b** | deterministic + micro-polish | 13/30 (43.3%) | 1.000 | 13.25 | $0.97 | $0.074 | 81.4% | 26.8% | 4.0 |
-| **S3** | standard model, 60 s race | 15/30 (50.0%) | 0.982 | 12.79 | $0.31 | $0.021 | — | — | 3.5 |
-| **S4** | ultra-fast model, 60 s race | 14/30 (46.7%) | 1.000 | 10.13 | $1.11 | $0.079 | — | — | 4.0 |
+| System | Verifier / search | B1 photometric (lower better) | B1 CLIP (higher better) | Success (B3) | Median B2 ratio | Median final B2 error | Cost (USD) | $/solved | Cache % | Invalid JSON | Median rounds |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **S0** | start scene | 0.01372 | 0.960 | 0/30 (0%) | 1.000 | — | — | — | — | — | — |
+| **S1** | BlenderGym AI verifier | 0.00496 | 0.978 | 14/30 (46.7%) | 1.000 | — | $5.40 | $0.386 | 40.7% | 0% | — |
+| **S2a** | deterministic, VLM-only | 0.00878 | 0.974 | 12/30 (40.0%) | 1.000 | 10.36 | $0.94 | $0.078 | n/a (re-run) | n/a (re-run) | — |
+| **S2b** | deterministic + micro-polish | 0.00790 | 0.975 | 13/30 (43.3%) | 1.000 | 13.25 | $0.97 | $0.074 | 81.4% | 26.8% | 4.0 |
+| **S3** | standard model, 60 s race | n/a (race only) | n/a | 15/30 (50.0%) | 0.982 | 12.79 | $0.31 | $0.021 | — | — | 3.5 |
+| **S4** | ultra-fast model, 60 s race | n/a (race only) | n/a | 14/30 (46.7%) | 1.000 | 10.13 | $1.11 | $0.079 | — | — | 4.0 |
+
+S3/S4 were run as a 60 s speed race only (B2 series + rounds); they have no
+official B1 scores. B1 is the mean over views of official `evaluation.py`
+`selected_*` scores on 512x512 Cycles renders (photometric MSE; `n_clip = 1 -
+CLIP ViT-B/32 cosine similarity`); chamfer is `null` upstream.
 
 **Served-model mix (from `response.model`):** every S2a/S2b generator turn on
 `model: "auto"` was served by `deepseek-v4p1-flash-1214-ultrafast` (S2b: 123
@@ -266,6 +271,23 @@ S2a pre-amendment rows (success 11/30, median 1.000, lighting 6/15 median
 re-run: success 12/30 (40.0%), lighting 6/15, placement 6/15, $0.94.
 
 **Other disclosures:**
+- **Text-only model slipped through `auto` once:** during S1, one of the 2,560
+  generator/verifier calls on `model: "auto"` was served by the text-only
+  `glm-5p3` (S1 model mix: 2,510 `deepseek-v4p1-flash-1214-ultrafast`, 47
+  `glm-5p3-flash`, 1 `glm-5p3`, 1 `kimi-k3p1-pro-ultrafast`). The `auto`
+  text-only routing risk materialized once; the call was logged via
+  `response.model` (the client flags text-only served models) and did not stop
+  the run.
+- **S3/S4 asset overwrite fixed:** the 60 s race run briefly overwrote some
+  headline S2b image assets. The original S2b assets were restored and all
+  ablation-system assets are now namespaced `<instance_id>_<system>_...` so
+  systems cannot collide; `bench/results/summary.json` and the site were
+  rebuilt from the corrected files.
+- **lighting_0037 (S2b) proposal re-scored:** `evaluation.py` dropped the S2b
+  proposal for lighting_0037 (a render/export mismatch); it was re-rendered and
+  scored with the official scripts, so the S2b B1 number includes it.
+- **Final B7 race costs:** S3 $0.31 total ($0.021 per solved scene), S4 $1.11
+  total ($0.079 per solved scene) over the 30-instance race.
 - **Mixed speeds in S2:** every S2a/S2b turn on `auto` was served by the
   ultra-fast model, so S2 is an ultra-fast-speed result, not standard speed.
 - **Placement ratio 1.000:** 7 Placement instances ended at ratio exactly 1.0.
@@ -373,9 +395,11 @@ with 30-second install steps.
   turn to the ultra-fast model, so S2 is effectively an ultra-fast result;
   S3 vs S4 is the controlled speed comparison. H1 and H3 failed and H4 failed
   at 60 s; the deterministic verifier did not beat the AI judge on this split.
-- **Official B1 scores** (Cycles renders + CLIP via `evaluation.py`) are
-  still running and are left as "pending official evaluation (running)" rather
-  than estimated.
+- **Official B1 scores are in:** the AI verifier (S1) leads official B1
+  (photometric 0.00496 / CLIP 0.978) over S2a (0.00878 / 0.974) and S2b
+  (0.00790 / 0.975), matching its edge on success rate; the deterministic
+  verifier did not beat it on this split. S3/S4 are race-only and have no
+  official B1. Chamfer distance is not implemented in upstream `evaluation.py`.
 - **Placement stall cases:** 7 Placement instances ended with ratio 1.000
   (`stop_reason = "stall"`, `best_edits = []`): the loop found nothing better
   than the start scene within its 3-round stall window.

@@ -146,8 +146,8 @@ All findings from the security and code reviews were fixed TDD-style and pushed.
   - Notes: full 30-instance list run (15 Placement + 15 Lighting, SEED=20261219); list not truncated.
 - [x] S2b then S2a across pre-registered instances, resumable runner, JSON per instance
   - Notes: S2b 30/30 banked; S2a re-run once under the Amendment 1 energy metric (30/30) — see `bench/PROTOCOL.md` Amendment 1.
-- [ ] Official `evaluation.py` + `param_error.py` + B2/B3 banked into `bench/results/`
-  - Notes: B2/B3 banked for all systems; B1 official Cycles renders + `evaluation.py` are **still running** — left unticked and marked "pending official evaluation (running)" in the README (no numbers guessed).
+- [x] Official `evaluation.py` + `param_error.py` + B2/B3 banked into `bench/results/`
+  - Notes: B2/B3 banked for all systems; official B1 completed and banked (commit 767f675): S0 photometric 0.01372 / CLIP 0.960, S1 0.00496 / 0.978, S2a 0.00878 / 0.974, S2b 0.00790 / 0.975 (chamfer null upstream; S3/S4 race-only, no official B1). lighting_0037's S2b proposal (dropped by `evaluation.py`) was re-rendered and scored with the official scripts. Remaining verify-script FAILs are outside bench scope: Blend Shapes family not run, S2b-v2 placement variant, voxel summary.
 - [x] B6 held-out novel-view scores
   - Notes: S2b held-out photometric 0.0121, silhouette IoU 0.982.
 - [x] Morning audit: exact N, failures categorized
@@ -162,7 +162,7 @@ All findings from the security and code reviews were fixed TDD-style and pushed.
 - [x] `site/` rebuilt from real `bench/results/*.json`; deploy GitHub Pages; incognito verify
   - Notes: site rebuilt from the 30 real instances and deployed at https://rmonsur.github.io/blendloop/ (mock data no longer shown); voxel diorama wired into the Photo-to-Scene tab. Incognito check is a human step before submission.
 - [x] README: pitch, numbers, honest misses, install, reproduce, limits, credits (BlenderGym authors, no vendored code)
-  - Notes: README updated with real H1-H4 verdicts (H1/H3/H4 FAIL, H2 PASS), B2-B8 numbers, Amendment 1 old-vs-new table, mixed-speed disclosure, placement stall finding, lighting_0036 diagnosis, honest misses table, voxel diorama showcase, live explorer URL; B1 left "pending official evaluation (running)".
+  - Notes: README updated with real H1-H4 verdicts (H1/H3/H4 FAIL, H2 PASS), B1-B8 numbers (official B1: S1 0.00496 / 0.978 leads S2a 0.00878 / 0.974 and S2b 0.00790 / 0.975; S3/S4 race-only), Amendment 1 old-vs-new table, mixed-speed + text-only-glm-5p3-slip disclosures, S3/S4 asset-overwrite fix, lighting_0037 re-score, placement stall finding, lighting_0036 diagnosis, honest misses table, voxel diorama showcase, live explorer URL.
 
 ## Phase 5 - Video + submission (Dec 20 17:00 -> Dec 21 04:00 UTC)
 
