@@ -1,0 +1,48 @@
+import bpy
+import math
+import numpy as np
+
+# a set of helper functions that you can use
+# 1) move_to: move the object to location
+# 2) move_by: move the object by the vector of change
+
+# DO NOT SURPASS the range for the x, y, z coordinates of all objects:
+# x: (-1, 3.4)
+# y: (-3,1.5)
+# z: (0.5, 4)
+
+def move_to(obj, location):
+    """ Set the object location.
+    """
+    obj.location = location
+    bpy.context.view_layer.update()
+    return obj
+    
+def move_by(obj, vector):
+    """ Shift the object location by a 3D vector
+    """
+    obj.location[0] += vector[0]
+    obj.location[1] += vector[1]
+    obj.location[2] += vector[2]
+    bpy.context.view_layer.update()
+    return obj
+
+# These are movable objects. 
+sofa = bpy.data.objects['sofa']
+plant = bpy.data.objects['plant']
+painting = bpy.data.objects['painting']
+stereo_player = bpy.data.objects['stereo player']
+tv = bpy.data.objects['tv']
+
+# These are the current locations of the movable objects
+sofa.location = (2.0, -1.5, 1.2) 
+plant.location = (0.5, 0.8, 2.0)  
+painting.location = (1.2, -1.0, 3.5)  
+stereo_player.location = (0.8, -2.1, 1.0)  
+tv.location = (1.5, 0.0, 2.8) 
+
+
+# DO NOT SURPASS the range for the x, y, z coordinates of all objects:
+# x: (-1, 3.4)
+# y: (-3,1.5)
+# z: (0.5, 4)

@@ -1,7 +1,7 @@
 {
   "results_schema_version": 1,
   "run_id": "blendloop-results",
-  "generated_utc": "2026-12-19T20:15:11Z",
+  "generated_utc": "2026-12-20T06:51:29Z",
   "n_instances": 30,
   "families": {
     "lighting": 15,
@@ -21,8 +21,10 @@
         "B1_photometric": null,
         "B1_clip": null,
         "B1_chamfer": null,
-        "B7_usd_total": 0.0,
-        "B7_usd_per_solved_scene": null,
+        "B2_median_improvement_ratio": 1.0,
+        "B3_success_rate": 0.466667,
+        "B7_usd_total": 5.402973,
+        "B7_usd_per_solved_scene": 0.385927,
         "B7_cache_hit_pct": null,
         "B7_invalid_json_rate": null,
         "B7_rounds_median": null,
@@ -66,10 +68,12 @@
     "S3": {
       "label": "Standard speed (60 s race)",
       "metrics": {
-        "B5_rounds": null,
-        "B5_final_param_error": null,
-        "B7_usd_total": 0.0,
-        "B7_usd_per_solved_scene": null,
+        "B2_median_improvement_ratio": 0.982371,
+        "B3_success_rate": 0.5,
+        "B5_rounds": 3.5,
+        "B5_final_param_error": 12.790024,
+        "B7_usd_total": 0.313529,
+        "B7_usd_per_solved_scene": 0.020902,
         "B7_cache_hit_pct": null,
         "B7_invalid_json_rate": null,
         "B7_rounds_median": null,
@@ -79,10 +83,12 @@
     "S4": {
       "label": "Ultra-fast (60 s race)",
       "metrics": {
-        "B5_rounds": null,
-        "B5_final_param_error": null,
-        "B7_usd_total": 0.0,
-        "B7_usd_per_solved_scene": null,
+        "B2_median_improvement_ratio": 1.0,
+        "B3_success_rate": 0.466667,
+        "B5_rounds": 4.0,
+        "B5_final_param_error": 10.131745,
+        "B7_usd_total": 1.110415,
+        "B7_usd_per_solved_scene": 0.079315,
         "B7_cache_hit_pct": null,
         "B7_invalid_json_rate": null,
         "B7_rounds_median": null,
@@ -93,13 +99,13 @@
   "hypotheses": {
     "H1": {
       "statement": "Deterministic verifier beats the AI verifier on median B2 ratio at equal budget",
-      "verdict": "inconclusive",
-      "detail": "S1 (official AI verifier) has no scored instances yet; H1 inconclusive (S2a median ratio 1.0)."
+      "verdict": "fail",
+      "detail": "S2a 1.0 vs S1 1.0 median improvement ratio over 30 instances."
     },
     "H2": {
       "statement": "Ultra-fast beats standard speed on B2 and rounds at equal 60 s budget",
-      "verdict": "inconclusive",
-      "detail": "S3/S4 speed race not run yet; H2 inconclusive."
+      "verdict": "pass",
+      "detail": "S4 4.0 rounds / 10.131745 error vs S3 3.5 rounds / 12.790024 error."
     },
     "H3": {
       "statement": "Zero-token micro-polish beats VLM-only on median B2 error",
@@ -157,7 +163,7 @@
   "cost_per_solved": [
     {
       "system": "S1",
-      "usd_per_solved_scene": null
+      "usd_per_solved_scene": 0.385927
     },
     {
       "system": "S2a",

@@ -1,0 +1,403 @@
+{
+  "output_dir_name": "blendloop_results",
+  "generator_type": "fireworks-auto",
+  "verifier_type": "fireworks-auto",
+  "tree_dims": [
+    3,
+    4
+  ],
+  "lighting": {
+    "lighting8": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting8",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting8/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting8/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting8/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0008_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0008_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0008_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "lighting11": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting11",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting11/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting11/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting11/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0011_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0011_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0011_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "lighting12": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting12",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting12/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting12/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting12/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0012_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0012_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0012_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "lighting13": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting13",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting13/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting13/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting13/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0013_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0013_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0013_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "lighting16": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting16",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting16/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting16/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting16/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0016_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0016_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0016_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "lighting17": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting17",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting17/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting17/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting17/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0017_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0017_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0017_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "lighting19": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting19",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting19/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting19/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting19/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0019_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0019_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0019_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "lighting32": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting32",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting32/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting32/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting32/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0032_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0032_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0032_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "lighting33": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting33",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting33/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting33/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting33/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0033_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0033_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0033_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "lighting34": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting34",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting34/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting34/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting34/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0034_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0034_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0034_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "lighting35": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting35",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting35/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting35/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting35/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0035_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0035_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0035_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "lighting36": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting36",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting36/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting36/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting36/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0036_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0036_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0036_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "lighting37": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting37",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting37/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting37/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting37/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0037_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0037_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0037_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "lighting39": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting39",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting39/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting39/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting39/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0039_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0039_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0039_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "lighting40": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting40",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting40/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting40/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting40/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0040_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0040_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/lighting_0040_S2b_selected.py",
+      "selected_render_path": null
+    }
+  },
+  "placement": {
+    "placement11": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement11",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement11/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement11/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement11/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0011_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0011_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0011_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "placement12": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement12",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement12/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement12/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement12/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0012_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0012_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0012_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "placement17": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement17",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement17/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement17/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement17/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0017_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0017_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0017_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "placement20": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement20",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement20/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement20/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement20/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0020_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0020_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0020_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "placement31": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement31",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement31/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement31/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement31/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0031_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0031_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0031_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "placement33": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement33",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement33/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement33/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement33/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0033_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0033_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0033_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "placement35": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement35",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement35/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement35/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement35/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0035_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0035_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0035_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "placement36": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement36",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement36/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement36/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement36/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0036_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0036_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0036_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "placement37": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement37",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement37/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement37/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement37/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0037_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0037_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0037_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "placement38": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement38",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement38/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement38/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement38/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0038_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0038_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0038_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "placement39": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement39",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement39/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement39/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement39/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0039_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0039_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0039_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "placement42": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement42",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement42/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement42/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement42/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0042_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0042_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0042_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "placement45": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement45",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement45/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement45/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement45/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0045_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0045_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0045_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "placement48": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement48",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement48/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement48/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement48/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0048_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0048_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0048_S2b_selected.py",
+      "selected_render_path": null
+    },
+    "placement49": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement49",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement49/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement49/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement49/goal.py",
+      "proposal_edits_paths": [
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0049_S2b_selected.py",
+        "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0049_S2a_selected.py"
+      ],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/bench/results/proposals/placement_0049_S2b_selected.py",
+      "selected_render_path": null
+    }
+  }
+}

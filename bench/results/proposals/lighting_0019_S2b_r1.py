@@ -1,0 +1,38 @@
+import bpy
+
+top_area = bpy.data.objects['top_area']
+side_area_1 = bpy.data.objects['side_area_1']
+side_area_2 = bpy.data.objects['side_area_2']
+top_point = bpy.data.objects['top_point']
+side_point_1 = bpy.data.objects['side_point_1']
+side_point_2 = bpy.data.objects['side_point_2']
+
+top_area.data.energy = 0
+side_area_1.data.energy = 0
+side_area_2.data.energy = 0
+top_point.data.energy = 0
+side_point_1.data.energy = 0
+side_point_2.data.energy = 400
+
+top_area.data.color = (1, 1, 1)
+side_area_1.data.color = (1, 1, 1)
+side_area_2.data.color = (1, 1, 1)
+top_point.data.color = (1, 1, 1)
+side_point_1.data.color = (1, 1, 1)
+side_point_2.data.color = (1, 1, 1)
+
+top_area.location = (0, 0, 8)
+side_area_1.location = (0, -5, 3)
+side_area_2.location = (0, 5, 3)
+top_point.location = (0, 0, 8)
+side_point_1.location = (0, -5, 3)
+side_point_2.location = (0, 5, 3)
+
+
+
+
+
+
+
+
+

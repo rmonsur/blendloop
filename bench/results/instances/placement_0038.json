@@ -122,7 +122,10 @@
   "improvement_ratio": 1.0,
   "success": false,
   "b1": null,
-  "b6_heldout": null,
+  "b6_heldout": {
+    "photometric": 0.028531,
+    "silhouette_iou": 1.0
+  },
   "per_system": {
     "S2b": {
       "b1_photometric": null,
@@ -143,9 +146,83 @@
       "final_param_error": 9.02780724876746,
       "best_edits": [],
       "metric_formula": "amendment-1"
+    },
+    "S3": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.0,
+      "success": false,
+      "est_usd_total": 0.00932001,
+      "final_param_error": 9.027807345321056,
+      "best_edits": []
+    },
+    "S4": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.0,
+      "success": false,
+      "est_usd_total": 0.050768289,
+      "final_param_error": 9.027807345321056,
+      "best_edits": []
+    },
+    "S1": {
+      "improvement_ratio": 0.7956925864763358,
+      "success": true,
+      "final_param_error": 7.183359299981593,
+      "est_usd_total": 0.182452,
+      "metric_formula": "amendment-1",
+      "source": "s1_official",
+      "selected_script": "BlenderGym-Open/system/outputs/outputs_12-20-09-12-32/placement38/instance0/tune_leap_d3_b4/scripts/2_6b274f701dfd5eae61518669.py",
+      "proposals": 12
     }
   },
-  "race": null,
+  "race": {
+    "budget_s": 60.0,
+    "S3": {
+      "model": "deepseek-v4p1-flash-1214",
+      "rounds": 3,
+      "series": [
+        [
+          0.0,
+          9.027807
+        ],
+        [
+          20.485,
+          9.027807
+        ],
+        [
+          35.449,
+          9.027807
+        ],
+        [
+          48.463,
+          9.027807
+        ]
+      ]
+    },
+    "S4": {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "rounds": 3,
+      "series": [
+        [
+          0.0,
+          9.027807
+        ],
+        [
+          15.891,
+          9.027807
+        ],
+        [
+          25.577,
+          9.027807
+        ],
+        [
+          37.437,
+          9.027807
+        ]
+      ]
+    }
+  },
   "source": {
     "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement38",
     "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement38/blender_file.blend",

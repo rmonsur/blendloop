@@ -282,7 +282,10 @@
   "improvement_ratio": 1.1990103575807538,
   "success": false,
   "b1": null,
-  "b6_heldout": null,
+  "b6_heldout": {
+    "photometric": 0.022768,
+    "silhouette_iou": 0.890921
+  },
   "per_system": {
     "S2b": {
       "b1_photometric": null,
@@ -332,9 +335,83 @@
         }
       ],
       "metric_formula": "amendment-1"
+    },
+    "S3": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.0,
+      "success": false,
+      "est_usd_total": 0.017823084,
+      "final_param_error": 6.785889525852738,
+      "best_edits": []
+    },
+    "S4": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.0,
+      "success": false,
+      "est_usd_total": 0.045510887,
+      "final_param_error": 6.785889525852738,
+      "best_edits": []
+    },
+    "S1": {
+      "improvement_ratio": 1.0,
+      "success": false,
+      "final_param_error": 6.785889391429765,
+      "est_usd_total": 0.211155,
+      "metric_formula": "amendment-1",
+      "source": "s1_official",
+      "selected_script": null,
+      "proposals": 9
     }
   },
-  "race": null,
+  "race": {
+    "budget_s": 60.0,
+    "S3": {
+      "model": "deepseek-v4p1-flash-1214",
+      "rounds": 3,
+      "series": [
+        [
+          0.0,
+          6.78589
+        ],
+        [
+          35.238,
+          6.78589
+        ],
+        [
+          62.539,
+          6.78589
+        ],
+        [
+          91.652,
+          6.78589
+        ]
+      ]
+    },
+    "S4": {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "rounds": 3,
+      "series": [
+        [
+          0.0,
+          6.78589
+        ],
+        [
+          14.854,
+          6.78589
+        ],
+        [
+          26.05,
+          6.78589
+        ],
+        [
+          37.794,
+          6.78589
+        ]
+      ]
+    }
+  },
   "source": {
     "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement49",
     "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement49/blender_file.blend",

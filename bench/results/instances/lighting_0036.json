@@ -223,7 +223,10 @@
   "improvement_ratio": 288.8215272177892,
   "success": false,
   "b1": null,
-  "b6_heldout": null,
+  "b6_heldout": {
+    "photometric": 0.0,
+    "silhouette_iou": 1.0
+  },
   "per_system": {
     "S2b": {
       "b1_photometric": null,
@@ -271,9 +274,126 @@
         }
       ],
       "metric_formula": "amendment-1"
+    },
+    "S3": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 223.5341134500506,
+      "success": false,
+      "est_usd_total": 0.014992403999999997,
+      "final_param_error": 149.95124590894144,
+      "best_edits": [
+        {
+          "energy": 249.7180078125,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "op": "set_light",
+          "light": "corner lamp"
+        }
+      ]
+    },
+    "S4": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 191.7693220476827,
+      "success": false,
+      "est_usd_total": 0.054803379,
+      "final_param_error": 128.6427754777066,
+      "best_edits": [
+        {
+          "op": "set_light",
+          "energy": 180.44681640624998,
+          "color": [
+            1.0,
+            0.82,
+            0.55
+          ],
+          "light": "corner lamp"
+        },
+        {
+          "op": "set_light",
+          "energy": 97.94218749999999,
+          "light": "floor light"
+        }
+      ]
+    },
+    "S1": {
+      "improvement_ratio": 105.5466168870288,
+      "success": false,
+      "final_param_error": 70.8028230463571,
+      "est_usd_total": 0.148138,
+      "metric_formula": "amendment-1",
+      "source": "s1_official",
+      "selected_script": "BlenderGym-Open/system/outputs/outputs_12-20-10-31-37/lighting36/instance0/tune_leap_d3_b4/scripts/2_6b275ba11dfd5e118efe7b57.py",
+      "proposals": 8
     }
   },
-  "race": null,
+  "race": {
+    "budget_s": 60.0,
+    "S3": {
+      "model": "deepseek-v4p1-flash-1214",
+      "rounds": 4,
+      "series": [
+        [
+          0.0,
+          0.67082
+        ],
+        [
+          35.18,
+          149.951246
+        ],
+        [
+          52.108,
+          149.951246
+        ],
+        [
+          58.973,
+          149.951246
+        ],
+        [
+          70.107,
+          149.951246
+        ]
+      ]
+    },
+    "S4": {
+      "model": "deepseek-v4p1-flash-1214-ultrafast",
+      "rounds": 6,
+      "series": [
+        [
+          0.0,
+          0.67082
+        ],
+        [
+          24.633,
+          27.77597
+        ],
+        [
+          30.906,
+          27.77597
+        ],
+        [
+          38.951,
+          27.77597
+        ],
+        [
+          55.031,
+          128.642775
+        ],
+        [
+          65.068,
+          128.642775
+        ],
+        [
+          76.867,
+          128.642775
+        ]
+      ]
+    }
+  },
   "source": {
     "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting36",
     "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting36/blender_file.blend",

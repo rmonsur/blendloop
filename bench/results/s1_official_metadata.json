@@ -1,0 +1,677 @@
+{
+  "output_dir_name": "outputs_s1",
+  "generator_type": "fireworks-auto",
+  "verifier_type": "fireworks-auto",
+  "tree_dims": [
+    3,
+    4
+  ],
+  "lighting": {
+    "lighting11": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting11",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting11/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting11/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting11/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-02-06-44/lighting11/instance0/tune_leap_d3_b4/scripts/2_6b26e4321dfd5e06e3775c64.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-02-06-44/lighting11/instance0/tune_leap_d3_b4/renders/2_6b26e4321dfd5e06e3775c64.png",
+        "system/outputs/outputs_12-20-02-06-44/lighting11/instance0/tune_leap_d3_b4/renders/0_6b26e3ea1dfd5e06e3775c63.png",
+        "system/outputs/outputs_12-20-02-06-44/lighting11/instance0/tune_leap_d3_b4/renders/2_6b26e4421dfd5e06e3775c65.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-02-06-44/lighting11/instance0/tune_leap_d3_b4/scripts/2_6b26e4321dfd5e06e3775c64.py",
+      "selected_render_path": "system/outputs/outputs_12-20-02-06-44/lighting11/instance0/tune_leap_d3_b4/renders/2_6b26e4321dfd5e06e3775c64.png"
+    },
+    "lighting12": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting12",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting12/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting12/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting12/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-02-15-21/lighting12/instance0/tune_leap_d3_b4/scripts/2_6b26e6c31dfd5e2675e26e54.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-02-15-21/lighting12/instance0/tune_leap_d3_b4/renders/1_6b26e66f1dfd5e2675e26e51.png",
+        "system/outputs/outputs_12-20-02-15-21/lighting12/instance0/tune_leap_d3_b4/renders/2_6b26e6d81dfd5e2675e26e55.png",
+        "system/outputs/outputs_12-20-02-15-21/lighting12/instance0/tune_leap_d3_b4/renders/1_6b26e6521dfd5e2675e26e4f.png",
+        "system/outputs/outputs_12-20-02-15-21/lighting12/instance0/tune_leap_d3_b4/renders/0_6b26e6261dfd5e2675e26e4d.png",
+        "system/outputs/outputs_12-20-02-15-21/lighting12/instance0/tune_leap_d3_b4/renders/1_6b26e6461dfd5e2675e26e4e.png",
+        "system/outputs/outputs_12-20-02-15-21/lighting12/instance0/tune_leap_d3_b4/renders/0_6b26e6141dfd5e2675e26e4c.png",
+        "system/outputs/outputs_12-20-02-15-21/lighting12/instance0/tune_leap_d3_b4/renders/2_6b26e6981dfd5e2675e26e52.png",
+        "system/outputs/outputs_12-20-02-15-21/lighting12/instance0/tune_leap_d3_b4/renders/2_6b26e6b61dfd5e2675e26e53.png",
+        "system/outputs/outputs_12-20-02-15-21/lighting12/instance0/tune_leap_d3_b4/renders/0_6b26e5ee1dfd5e2675e26e4a.png",
+        "system/outputs/outputs_12-20-02-15-21/lighting12/instance0/tune_leap_d3_b4/renders/0_6b26e6041dfd5e2675e26e4b.png",
+        "system/outputs/outputs_12-20-02-15-21/lighting12/instance0/tune_leap_d3_b4/renders/1_6b26e6601dfd5e2675e26e50.png",
+        "system/outputs/outputs_12-20-02-15-21/lighting12/instance0/tune_leap_d3_b4/renders/2_6b26e6c31dfd5e2675e26e54.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-02-15-21/lighting12/instance0/tune_leap_d3_b4/scripts/2_6b26e6c31dfd5e2675e26e54.py",
+      "selected_render_path": "system/outputs/outputs_12-20-02-15-21/lighting12/instance0/tune_leap_d3_b4/renders/2_6b26e6c31dfd5e2675e26e54.png"
+    },
+    "lighting13": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting13",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting13/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting13/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting13/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-02-26-14/lighting13/instance0/tune_leap_d3_b4/scripts/0_6b26e8a71dfd5e4679fac58e.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-02-26-14/lighting13/instance0/tune_leap_d3_b4/renders/1_6b26e8c81dfd5e4679fac58f.png",
+        "system/outputs/outputs_12-20-02-26-14/lighting13/instance0/tune_leap_d3_b4/renders/1_6b26e8da1dfd5e4679fac590.png",
+        "system/outputs/outputs_12-20-02-26-14/lighting13/instance0/tune_leap_d3_b4/renders/2_6b26e93b1dfd5e4679fac593.png",
+        "system/outputs/outputs_12-20-02-26-14/lighting13/instance0/tune_leap_d3_b4/renders/0_6b26e87b1dfd5e4679fac58b.png",
+        "system/outputs/outputs_12-20-02-26-14/lighting13/instance0/tune_leap_d3_b4/renders/1_6b26e9011dfd5e4679fac592.png",
+        "system/outputs/outputs_12-20-02-26-14/lighting13/instance0/tune_leap_d3_b4/renders/2_6b26e9541dfd5e4679fac595.png",
+        "system/outputs/outputs_12-20-02-26-14/lighting13/instance0/tune_leap_d3_b4/renders/0_6b26e8a71dfd5e4679fac58e.png",
+        "system/outputs/outputs_12-20-02-26-14/lighting13/instance0/tune_leap_d3_b4/renders/1_6b26e8f01dfd5e4679fac591.png",
+        "system/outputs/outputs_12-20-02-26-14/lighting13/instance0/tune_leap_d3_b4/renders/2_6b26e9471dfd5e4679fac594.png",
+        "system/outputs/outputs_12-20-02-26-14/lighting13/instance0/tune_leap_d3_b4/renders/0_6b26e8971dfd5e4679fac58d.png",
+        "system/outputs/outputs_12-20-02-26-14/lighting13/instance0/tune_leap_d3_b4/renders/0_6b26e8881dfd5e4679fac58c.png",
+        "system/outputs/outputs_12-20-02-26-14/lighting13/instance0/tune_leap_d3_b4/renders/2_6b26e9651dfd5e4679fac596.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-02-26-14/lighting13/instance0/tune_leap_d3_b4/scripts/0_6b26e8a71dfd5e4679fac58e.py",
+      "selected_render_path": "system/outputs/outputs_12-20-02-26-14/lighting13/instance0/tune_leap_d3_b4/renders/0_6b26e8a71dfd5e4679fac58e.png"
+    },
+    "lighting16": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting16",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting16/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting16/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting16/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-02-37-48/lighting16/instance0/tune_leap_d3_b4/scripts/2_6b26ec1e1dfd5e67400f4c28.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-02-37-48/lighting16/instance0/tune_leap_d3_b4/renders/1_6b26ebd11dfd5e67400f4c25.png",
+        "system/outputs/outputs_12-20-02-37-48/lighting16/instance0/tune_leap_d3_b4/renders/2_6b26ec0d1dfd5e67400f4c27.png",
+        "system/outputs/outputs_12-20-02-37-48/lighting16/instance0/tune_leap_d3_b4/renders/1_6b26ebe31dfd5e67400f4c26.png",
+        "system/outputs/outputs_12-20-02-37-48/lighting16/instance0/tune_leap_d3_b4/renders/0_6b26eb301dfd5e67400f4c1f.png",
+        "system/outputs/outputs_12-20-02-37-48/lighting16/instance0/tune_leap_d3_b4/renders/0_6b26eb551dfd5e67400f4c21.png",
+        "system/outputs/outputs_12-20-02-37-48/lighting16/instance0/tune_leap_d3_b4/renders/2_6b26ec431dfd5e67400f4c2a.png",
+        "system/outputs/outputs_12-20-02-37-48/lighting16/instance0/tune_leap_d3_b4/renders/0_6b26eb6a1dfd5e67400f4c22.png",
+        "system/outputs/outputs_12-20-02-37-48/lighting16/instance0/tune_leap_d3_b4/renders/1_6b26ebc31dfd5e67400f4c24.png",
+        "system/outputs/outputs_12-20-02-37-48/lighting16/instance0/tune_leap_d3_b4/renders/2_6b26ec1e1dfd5e67400f4c28.png",
+        "system/outputs/outputs_12-20-02-37-48/lighting16/instance0/tune_leap_d3_b4/renders/1_6b26ebb21dfd5e67400f4c23.png",
+        "system/outputs/outputs_12-20-02-37-48/lighting16/instance0/tune_leap_d3_b4/renders/0_6b26eb401dfd5e67400f4c20.png",
+        "system/outputs/outputs_12-20-02-37-48/lighting16/instance0/tune_leap_d3_b4/renders/2_6b26ec321dfd5e67400f4c29.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-02-37-48/lighting16/instance0/tune_leap_d3_b4/scripts/2_6b26ec1e1dfd5e67400f4c28.py",
+      "selected_render_path": "system/outputs/outputs_12-20-02-37-48/lighting16/instance0/tune_leap_d3_b4/renders/2_6b26ec1e1dfd5e67400f4c28.png"
+    },
+    "lighting17": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting17",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting17/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting17/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting17/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-02-51-22/lighting17/instance0/tune_leap_d3_b4/scripts/2_6b26ef321dfd5e089ecc6f30.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-02-51-22/lighting17/instance0/tune_leap_d3_b4/renders/0_6b26ee731dfd5e089ecc6f28.png",
+        "system/outputs/outputs_12-20-02-51-22/lighting17/instance0/tune_leap_d3_b4/renders/0_6b26ee851dfd5e089ecc6f29.png",
+        "system/outputs/outputs_12-20-02-51-22/lighting17/instance0/tune_leap_d3_b4/renders/2_6b26ef441dfd5e089ecc6f31.png",
+        "system/outputs/outputs_12-20-02-51-22/lighting17/instance0/tune_leap_d3_b4/renders/2_6b26ef581dfd5e089ecc6f32.png",
+        "system/outputs/outputs_12-20-02-51-22/lighting17/instance0/tune_leap_d3_b4/renders/1_6b26eeed1dfd5e089ecc6f2d.png",
+        "system/outputs/outputs_12-20-02-51-22/lighting17/instance0/tune_leap_d3_b4/renders/1_6b26eefd1dfd5e089ecc6f2e.png",
+        "system/outputs/outputs_12-20-02-51-22/lighting17/instance0/tune_leap_d3_b4/renders/2_6b26ef1e1dfd5e089ecc6f2f.png",
+        "system/outputs/outputs_12-20-02-51-22/lighting17/instance0/tune_leap_d3_b4/renders/0_6b26ee931dfd5e089ecc6f2a.png",
+        "system/outputs/outputs_12-20-02-51-22/lighting17/instance0/tune_leap_d3_b4/renders/1_6b26eee01dfd5e089ecc6f2c.png",
+        "system/outputs/outputs_12-20-02-51-22/lighting17/instance0/tune_leap_d3_b4/renders/0_6b26ee5e1dfd5e089ecc6f27.png",
+        "system/outputs/outputs_12-20-02-51-22/lighting17/instance0/tune_leap_d3_b4/renders/2_6b26ef321dfd5e089ecc6f30.png",
+        "system/outputs/outputs_12-20-02-51-22/lighting17/instance0/tune_leap_d3_b4/renders/1_6b26eed21dfd5e089ecc6f2b.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-02-51-22/lighting17/instance0/tune_leap_d3_b4/scripts/2_6b26ef321dfd5e089ecc6f30.py",
+      "selected_render_path": "system/outputs/outputs_12-20-02-51-22/lighting17/instance0/tune_leap_d3_b4/renders/2_6b26ef321dfd5e089ecc6f30.png"
+    },
+    "lighting19": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting19",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting19/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting19/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting19/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-03-04-16/lighting19/instance0/tune_leap_d3_b4/scripts/2_6b26f2961dfd5e2ca673f2f7.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-03-04-16/lighting19/instance0/tune_leap_d3_b4/renders/0_6b26f1761dfd5e2ca673f2ed.png",
+        "system/outputs/outputs_12-20-03-04-16/lighting19/instance0/tune_leap_d3_b4/renders/0_6b26f1631dfd5e2ca673f2ec.png",
+        "system/outputs/outputs_12-20-03-04-16/lighting19/instance0/tune_leap_d3_b4/renders/1_6b26f1f21dfd5e2ca673f2f0.png",
+        "system/outputs/outputs_12-20-03-04-16/lighting19/instance0/tune_leap_d3_b4/renders/0_6b26f1891dfd5e2ca673f2ee.png",
+        "system/outputs/outputs_12-20-03-04-16/lighting19/instance0/tune_leap_d3_b4/renders/1_6b26f21e1dfd5e2ca673f2f2.png",
+        "system/outputs/outputs_12-20-03-04-16/lighting19/instance0/tune_leap_d3_b4/renders/2_6b26f2711dfd5e2ca673f2f5.png",
+        "system/outputs/outputs_12-20-03-04-16/lighting19/instance0/tune_leap_d3_b4/renders/0_6b26f19d1dfd5e2ca673f2ef.png",
+        "system/outputs/outputs_12-20-03-04-16/lighting19/instance0/tune_leap_d3_b4/renders/2_6b26f2861dfd5e2ca673f2f6.png",
+        "system/outputs/outputs_12-20-03-04-16/lighting19/instance0/tune_leap_d3_b4/renders/2_6b26f25f1dfd5e2ca673f2f4.png",
+        "system/outputs/outputs_12-20-03-04-16/lighting19/instance0/tune_leap_d3_b4/renders/1_6b26f2321dfd5e2ca673f2f3.png",
+        "system/outputs/outputs_12-20-03-04-16/lighting19/instance0/tune_leap_d3_b4/renders/1_6b26f20d1dfd5e2ca673f2f1.png",
+        "system/outputs/outputs_12-20-03-04-16/lighting19/instance0/tune_leap_d3_b4/renders/2_6b26f2961dfd5e2ca673f2f7.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-03-04-16/lighting19/instance0/tune_leap_d3_b4/scripts/2_6b26f2961dfd5e2ca673f2f7.py",
+      "selected_render_path": "system/outputs/outputs_12-20-03-04-16/lighting19/instance0/tune_leap_d3_b4/renders/2_6b26f2961dfd5e2ca673f2f7.png"
+    },
+    "lighting32": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting32",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting32/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting32/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting32/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-07-55-57/lighting32/instance0/tune_leap_d3_b4/scripts/2_6b2739511dfd5e57036567e2.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-07-55-57/lighting32/instance0/tune_leap_d3_b4/renders/1_6b27370e1dfd5e57036567db.png",
+        "system/outputs/outputs_12-20-07-55-57/lighting32/instance0/tune_leap_d3_b4/renders/2_6b2738bf1dfd5e57036567e0.png",
+        "system/outputs/outputs_12-20-07-55-57/lighting32/instance0/tune_leap_d3_b4/renders/2_6b2738701dfd5e57036567df.png",
+        "system/outputs/outputs_12-20-07-55-57/lighting32/instance0/tune_leap_d3_b4/renders/1_6b2737a71dfd5e57036567de.png",
+        "system/outputs/outputs_12-20-07-55-57/lighting32/instance0/tune_leap_d3_b4/renders/2_6b2739511dfd5e57036567e2.png",
+        "system/outputs/outputs_12-20-07-55-57/lighting32/instance0/tune_leap_d3_b4/renders/2_6b2739131dfd5e57036567e1.png",
+        "system/outputs/outputs_12-20-07-55-57/lighting32/instance0/tune_leap_d3_b4/renders/1_6b27373e1dfd5e57036567dc.png",
+        "system/outputs/outputs_12-20-07-55-57/lighting32/instance0/tune_leap_d3_b4/renders/0_6b2735ee1dfd5e57036567d7.png",
+        "system/outputs/outputs_12-20-07-55-57/lighting32/instance0/tune_leap_d3_b4/renders/1_6b27376e1dfd5e57036567dd.png",
+        "system/outputs/outputs_12-20-07-55-57/lighting32/instance0/tune_leap_d3_b4/renders/0_6b27367f1dfd5e57036567da.png",
+        "system/outputs/outputs_12-20-07-55-57/lighting32/instance0/tune_leap_d3_b4/renders/0_6b27364e1dfd5e57036567d9.png",
+        "system/outputs/outputs_12-20-07-55-57/lighting32/instance0/tune_leap_d3_b4/renders/0_6b27361e1dfd5e57036567d8.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-07-55-57/lighting32/instance0/tune_leap_d3_b4/scripts/2_6b2739511dfd5e57036567e2.py",
+      "selected_render_path": "system/outputs/outputs_12-20-07-55-57/lighting32/instance0/tune_leap_d3_b4/renders/2_6b2739511dfd5e57036567e2.png"
+    },
+    "lighting33": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting33",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting33/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting33/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting33/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-08-19-48/lighting33/instance0/tune_leap_d3_b4/scripts/1_6b273d771dfd5e17a805974e.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-08-19-48/lighting33/instance0/tune_leap_d3_b4/renders/0_6b273b781dfd5e17a8059749.png",
+        "system/outputs/outputs_12-20-08-19-48/lighting33/instance0/tune_leap_d3_b4/renders/2_6b2740fb1dfd5e17a8059754.png",
+        "system/outputs/outputs_12-20-08-19-48/lighting33/instance0/tune_leap_d3_b4/renders/0_6b273cac1dfd5e17a805974c.png",
+        "system/outputs/outputs_12-20-08-19-48/lighting33/instance0/tune_leap_d3_b4/renders/1_6b273d771dfd5e17a805974e.png",
+        "system/outputs/outputs_12-20-08-19-48/lighting33/instance0/tune_leap_d3_b4/renders/1_6b273d261dfd5e17a805974d.png",
+        "system/outputs/outputs_12-20-08-19-48/lighting33/instance0/tune_leap_d3_b4/renders/1_6b273def1dfd5e17a8059750.png",
+        "system/outputs/outputs_12-20-08-19-48/lighting33/instance0/tune_leap_d3_b4/renders/0_6b273bc81dfd5e17a805974a.png",
+        "system/outputs/outputs_12-20-08-19-48/lighting33/instance0/tune_leap_d3_b4/renders/1_6b273da61dfd5e17a805974f.png",
+        "system/outputs/outputs_12-20-08-19-48/lighting33/instance0/tune_leap_d3_b4/renders/0_6b273c2b1dfd5e17a805974b.png",
+        "system/outputs/outputs_12-20-08-19-48/lighting33/instance0/tune_leap_d3_b4/renders/2_6b273e641dfd5e17a8059751.png",
+        "system/outputs/outputs_12-20-08-19-48/lighting33/instance0/tune_leap_d3_b4/renders/2_6b273e961dfd5e17a8059752.png",
+        "system/outputs/outputs_12-20-08-19-48/lighting33/instance0/tune_leap_d3_b4/renders/2_6b273ec51dfd5e17a8059753.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-08-19-48/lighting33/instance0/tune_leap_d3_b4/scripts/1_6b273d771dfd5e17a805974e.py",
+      "selected_render_path": "system/outputs/outputs_12-20-08-19-48/lighting33/instance0/tune_leap_d3_b4/renders/1_6b273d771dfd5e17a805974e.png"
+    },
+    "lighting34": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting34",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting34/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting34/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting34/goal.py",
+      "proposal_edits_paths": [],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-09-47-06/lighting34/instance0/tune_leap_d3_b4/renders/1_6b27516c1dfd5e120bc6cbcf.png",
+        "system/outputs/outputs_12-20-09-47-06/lighting34/instance0/tune_leap_d3_b4/renders/2_6b2752791dfd5e120bc6cbd2.png",
+        "system/outputs/outputs_12-20-09-47-06/lighting34/instance0/tune_leap_d3_b4/renders/0_6b2750591dfd5e120bc6cbcb.png",
+        "system/outputs/outputs_12-20-09-47-06/lighting34/instance0/tune_leap_d3_b4/renders/0_6b27507f1dfd5e120bc6cbcc.png",
+        "system/outputs/outputs_12-20-09-47-06/lighting34/instance0/tune_leap_d3_b4/renders/2_6b27524b1dfd5e120bc6cbd1.png",
+        "system/outputs/outputs_12-20-09-47-06/lighting34/instance0/tune_leap_d3_b4/renders/1_6b2751411dfd5e120bc6cbce.png",
+        "system/outputs/outputs_12-20-09-47-06/lighting34/instance0/tune_leap_d3_b4/renders/1_6b27519b1dfd5e120bc6cbd0.png",
+        "system/outputs/outputs_12-20-09-47-06/lighting34/instance0/tune_leap_d3_b4/renders/1_6b2751121dfd5e120bc6cbcd.png",
+        "system/outputs/outputs_12-20-09-47-06/lighting34/instance0/tune_leap_d3_b4/renders/0_6b274fed1dfd5e120bc6cbc9.png",
+        "system/outputs/outputs_12-20-09-47-06/lighting34/instance0/tune_leap_d3_b4/renders/2_6b27529f1dfd5e120bc6cbd3.png",
+        "system/outputs/outputs_12-20-09-47-06/lighting34/instance0/tune_leap_d3_b4/renders/0_6b27501f1dfd5e120bc6cbca.png",
+        "system/outputs/outputs_12-20-09-47-06/lighting34/instance0/tune_leap_d3_b4/renders/2_6b2752cd1dfd5e120bc6cbd4.png"
+      ],
+      "selected_edit_path": "system//Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting34/start.py",
+      "selected_render_path": "system/outputs/outputs_12-20-09-47-06/lighting34/instance0/tune_leap_d3_b4/init_render.png"
+    },
+    "lighting35": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting35",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting35/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting35/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting35/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-10-09-15/lighting35/instance0/tune_leap_d3_b4/scripts/2_6b2757511dfd5e531eb9f089.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-10-09-15/lighting35/instance0/tune_leap_d3_b4/renders/0_6b2755761dfd5e531eb9f082.png",
+        "system/outputs/outputs_12-20-10-09-15/lighting35/instance0/tune_leap_d3_b4/renders/1_6b27560f1dfd5e531eb9f084.png",
+        "system/outputs/outputs_12-20-10-09-15/lighting35/instance0/tune_leap_d3_b4/renders/2_6b27571f1dfd5e531eb9f088.png",
+        "system/outputs/outputs_12-20-10-09-15/lighting35/instance0/tune_leap_d3_b4/renders/2_6b2757bb1dfd5e531eb9f08b.png",
+        "system/outputs/outputs_12-20-10-09-15/lighting35/instance0/tune_leap_d3_b4/renders/1_6b27566c1dfd5e531eb9f086.png",
+        "system/outputs/outputs_12-20-10-09-15/lighting35/instance0/tune_leap_d3_b4/renders/0_6b2755a31dfd5e531eb9f083.png",
+        "system/outputs/outputs_12-20-10-09-15/lighting35/instance0/tune_leap_d3_b4/renders/0_6b2755471dfd5e531eb9f081.png",
+        "system/outputs/outputs_12-20-10-09-15/lighting35/instance0/tune_leap_d3_b4/renders/1_6b27563d1dfd5e531eb9f085.png",
+        "system/outputs/outputs_12-20-10-09-15/lighting35/instance0/tune_leap_d3_b4/renders/0_6b2755191dfd5e531eb9f080.png",
+        "system/outputs/outputs_12-20-10-09-15/lighting35/instance0/tune_leap_d3_b4/renders/1_6b2756a01dfd5e531eb9f087.png",
+        "system/outputs/outputs_12-20-10-09-15/lighting35/instance0/tune_leap_d3_b4/renders/2_6b2757891dfd5e531eb9f08a.png",
+        "system/outputs/outputs_12-20-10-09-15/lighting35/instance0/tune_leap_d3_b4/renders/2_6b2757511dfd5e531eb9f089.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-10-09-15/lighting35/instance0/tune_leap_d3_b4/scripts/2_6b2757511dfd5e531eb9f089.py",
+      "selected_render_path": "system/outputs/outputs_12-20-10-09-15/lighting35/instance0/tune_leap_d3_b4/renders/2_6b2757511dfd5e531eb9f089.png"
+    },
+    "lighting36": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting36",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting36/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting36/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting36/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-10-31-37/lighting36/instance0/tune_leap_d3_b4/scripts/2_6b275ba11dfd5e118efe7b57.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-10-31-37/lighting36/instance0/tune_leap_d3_b4/renders/2_6b275be91dfd5e118efe7b59.png",
+        "system/outputs/outputs_12-20-10-31-37/lighting36/instance0/tune_leap_d3_b4/renders/1_6b275ad21dfd5e118efe7b53.png",
+        "system/outputs/outputs_12-20-10-31-37/lighting36/instance0/tune_leap_d3_b4/renders/1_6b275b181dfd5e118efe7b55.png",
+        "system/outputs/outputs_12-20-10-31-37/lighting36/instance0/tune_leap_d3_b4/renders/1_6b275b3e1dfd5e118efe7b56.png",
+        "system/outputs/outputs_12-20-10-31-37/lighting36/instance0/tune_leap_d3_b4/renders/0_6b275a581dfd5e118efe7b52.png",
+        "system/outputs/outputs_12-20-10-31-37/lighting36/instance0/tune_leap_d3_b4/renders/1_6b275af71dfd5e118efe7b54.png",
+        "system/outputs/outputs_12-20-10-31-37/lighting36/instance0/tune_leap_d3_b4/renders/2_6b275ba11dfd5e118efe7b57.png",
+        "system/outputs/outputs_12-20-10-31-37/lighting36/instance0/tune_leap_d3_b4/renders/2_6b275bc81dfd5e118efe7b58.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-10-31-37/lighting36/instance0/tune_leap_d3_b4/scripts/2_6b275ba11dfd5e118efe7b57.py",
+      "selected_render_path": "system/outputs/outputs_12-20-10-31-37/lighting36/instance0/tune_leap_d3_b4/renders/2_6b275ba11dfd5e118efe7b57.png"
+    },
+    "lighting37": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting37",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting37/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting37/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting37/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-10-54-07/lighting37/instance0/tune_leap_d3_b4/scripts/1_6b2760eb1dfd5e5329e1a641.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-10-54-07/lighting37/instance0/tune_leap_d3_b4/renders/2_6b27619a1dfd5e5329e1a644.png",
+        "system/outputs/outputs_12-20-10-54-07/lighting37/instance0/tune_leap_d3_b4/renders/2_6b27616f1dfd5e5329e1a643.png",
+        "system/outputs/outputs_12-20-10-54-07/lighting37/instance0/tune_leap_d3_b4/renders/0_6b275fc81dfd5e5329e1a63c.png",
+        "system/outputs/outputs_12-20-10-54-07/lighting37/instance0/tune_leap_d3_b4/renders/1_6b2761121dfd5e5329e1a642.png",
+        "system/outputs/outputs_12-20-10-54-07/lighting37/instance0/tune_leap_d3_b4/renders/1_6b2760c71dfd5e5329e1a640.png",
+        "system/outputs/outputs_12-20-10-54-07/lighting37/instance0/tune_leap_d3_b4/renders/2_6b2761e81dfd5e5329e1a646.png",
+        "system/outputs/outputs_12-20-10-54-07/lighting37/instance0/tune_leap_d3_b4/renders/0_6b275ff31dfd5e5329e1a63d.png",
+        "system/outputs/outputs_12-20-10-54-07/lighting37/instance0/tune_leap_d3_b4/renders/1_6b2760eb1dfd5e5329e1a641.png",
+        "system/outputs/outputs_12-20-10-54-07/lighting37/instance0/tune_leap_d3_b4/renders/0_6b275f9c1dfd5e5329e1a63b.png",
+        "system/outputs/outputs_12-20-10-54-07/lighting37/instance0/tune_leap_d3_b4/renders/1_6b2760a01dfd5e5329e1a63f.png",
+        "system/outputs/outputs_12-20-10-54-07/lighting37/instance0/tune_leap_d3_b4/renders/0_6b27601f1dfd5e5329e1a63e.png",
+        "system/outputs/outputs_12-20-10-54-07/lighting37/instance0/tune_leap_d3_b4/renders/2_6b2761c01dfd5e5329e1a645.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-10-54-07/lighting37/instance0/tune_leap_d3_b4/scripts/1_6b2760eb1dfd5e5329e1a641.py",
+      "selected_render_path": "system/outputs/outputs_12-20-10-54-07/lighting37/instance0/tune_leap_d3_b4/renders/1_6b2760eb1dfd5e5329e1a641.png"
+    },
+    "lighting39": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting39",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting39/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting39/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting39/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-11-21-00/lighting39/instance0/tune_leap_d3_b4/scripts/2_6b2767a41dfd5ea35c5de29a.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-11-21-00/lighting39/instance0/tune_leap_d3_b4/renders/2_6b2767ec1dfd5ea35c5de29c.png",
+        "system/outputs/outputs_12-20-11-21-00/lighting39/instance0/tune_leap_d3_b4/renders/1_6b2766e71dfd5ea35c5de296.png",
+        "system/outputs/outputs_12-20-11-21-00/lighting39/instance0/tune_leap_d3_b4/renders/0_6b2766631dfd5ea35c5de294.png",
+        "system/outputs/outputs_12-20-11-21-00/lighting39/instance0/tune_leap_d3_b4/renders/1_6b2766c21dfd5ea35c5de295.png",
+        "system/outputs/outputs_12-20-11-21-00/lighting39/instance0/tune_leap_d3_b4/renders/0_6b27663e1dfd5ea35c5de293.png",
+        "system/outputs/outputs_12-20-11-21-00/lighting39/instance0/tune_leap_d3_b4/renders/1_6b2767091dfd5ea35c5de297.png",
+        "system/outputs/outputs_12-20-11-21-00/lighting39/instance0/tune_leap_d3_b4/renders/2_6b2767a41dfd5ea35c5de29a.png",
+        "system/outputs/outputs_12-20-11-21-00/lighting39/instance0/tune_leap_d3_b4/renders/0_6b2765ec1dfd5ea35c5de291.png",
+        "system/outputs/outputs_12-20-11-21-00/lighting39/instance0/tune_leap_d3_b4/renders/0_6b2766171dfd5ea35c5de292.png",
+        "system/outputs/outputs_12-20-11-21-00/lighting39/instance0/tune_leap_d3_b4/renders/1_6b2767301dfd5ea35c5de298.png",
+        "system/outputs/outputs_12-20-11-21-00/lighting39/instance0/tune_leap_d3_b4/renders/2_6b2767cb1dfd5ea35c5de29b.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-11-21-00/lighting39/instance0/tune_leap_d3_b4/scripts/2_6b2767a41dfd5ea35c5de29a.py",
+      "selected_render_path": "system/outputs/outputs_12-20-11-21-00/lighting39/instance0/tune_leap_d3_b4/renders/2_6b2767a41dfd5ea35c5de29a.png"
+    },
+    "lighting40": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting40",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting40/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting40/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting40/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-11-41-04/lighting40/instance0/tune_leap_d3_b4/scripts/2_6b276cc51dfd5ede5bd43631.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-11-41-04/lighting40/instance0/tune_leap_d3_b4/renders/0_6b276ac61dfd5ede5bd43628.png",
+        "system/outputs/outputs_12-20-11-41-04/lighting40/instance0/tune_leap_d3_b4/renders/2_6b276ceb1dfd5ede5bd43632.png",
+        "system/outputs/outputs_12-20-11-41-04/lighting40/instance0/tune_leap_d3_b4/renders/1_6b276b7a1dfd5ede5bd4362b.png",
+        "system/outputs/outputs_12-20-11-41-04/lighting40/instance0/tune_leap_d3_b4/renders/2_6b276cc51dfd5ede5bd43631.png",
+        "system/outputs/outputs_12-20-11-41-04/lighting40/instance0/tune_leap_d3_b4/renders/0_6b276a9d1dfd5ede5bd43627.png",
+        "system/outputs/outputs_12-20-11-41-04/lighting40/instance0/tune_leap_d3_b4/renders/0_6b276aed1dfd5ede5bd43629.png",
+        "system/outputs/outputs_12-20-11-41-04/lighting40/instance0/tune_leap_d3_b4/renders/1_6b276ba01dfd5ede5bd4362c.png",
+        "system/outputs/outputs_12-20-11-41-04/lighting40/instance0/tune_leap_d3_b4/renders/1_6b276bea1dfd5ede5bd4362e.png",
+        "system/outputs/outputs_12-20-11-41-04/lighting40/instance0/tune_leap_d3_b4/renders/2_6b276c7c1dfd5ede5bd4362f.png",
+        "system/outputs/outputs_12-20-11-41-04/lighting40/instance0/tune_leap_d3_b4/renders/1_6b276bc61dfd5ede5bd4362d.png",
+        "system/outputs/outputs_12-20-11-41-04/lighting40/instance0/tune_leap_d3_b4/renders/2_6b276ca31dfd5ede5bd43630.png",
+        "system/outputs/outputs_12-20-11-41-04/lighting40/instance0/tune_leap_d3_b4/renders/0_6b276b171dfd5ede5bd4362a.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-11-41-04/lighting40/instance0/tune_leap_d3_b4/scripts/2_6b276cc51dfd5ede5bd43631.py",
+      "selected_render_path": "system/outputs/outputs_12-20-11-41-04/lighting40/instance0/tune_leap_d3_b4/renders/2_6b276cc51dfd5ede5bd43631.png"
+    },
+    "lighting8": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting8",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting8/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting8/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/lighting8/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-00-11-12/lighting8/instance0/tune_leap_d3_b4/scripts/2_6b26c9831dfd5e3490b1431c.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-00-11-12/lighting8/instance0/tune_leap_d3_b4/renders/2_6b26c9831dfd5e3490b1431c.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-00-11-12/lighting8/instance0/tune_leap_d3_b4/scripts/2_6b26c9831dfd5e3490b1431c.py",
+      "selected_render_path": "system/outputs/outputs_12-20-00-11-12/lighting8/instance0/tune_leap_d3_b4/renders/2_6b26c9831dfd5e3490b1431c.png"
+    }
+  },
+  "placement": {
+    "placement11": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement11",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement11/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement11/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement11/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-00-07-33/placement11/instance0/tune_leap_d3_b4/scripts/2_6b26c88c1dfd5e28a9ff0469.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-00-07-33/placement11/instance0/tune_leap_d3_b4/renders/2_6b26c88c1dfd5e28a9ff0469.png",
+        "system/outputs/outputs_12-20-00-07-33/placement11/instance0/tune_leap_d3_b4/renders/0_6b26c80f1dfd5e28a9ff0467.png",
+        "system/outputs/outputs_12-20-00-07-33/placement11/instance0/tune_leap_d3_b4/renders/0_6b26c83a1dfd5e28a9ff0468.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-00-07-33/placement11/instance0/tune_leap_d3_b4/scripts/2_6b26c88c1dfd5e28a9ff0469.py",
+      "selected_render_path": "system/outputs/outputs_12-20-00-07-33/placement11/instance0/tune_leap_d3_b4/renders/2_6b26c88c1dfd5e28a9ff0469.png"
+    },
+    "placement12": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement12",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement12/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement12/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement12/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-02-03-47/placement12/instance0/tune_leap_d3_b4/scripts/0_6b26e35a1dfd5efaf08e8814.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-02-03-47/placement12/instance0/tune_leap_d3_b4/renders/0_6b26e35a1dfd5efaf08e8814.png",
+        "system/outputs/outputs_12-20-02-03-47/placement12/instance0/tune_leap_d3_b4/renders/0_6b26e37c1dfd5efaf08e8815.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-02-03-47/placement12/instance0/tune_leap_d3_b4/scripts/0_6b26e35a1dfd5efaf08e8814.py",
+      "selected_render_path": "system/outputs/outputs_12-20-02-03-47/placement12/instance0/tune_leap_d3_b4/renders/0_6b26e35a1dfd5efaf08e8814.png"
+    },
+    "placement17": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement17",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement17/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement17/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement17/goal.py",
+      "proposal_edits_paths": [],
+      "proposal_renders_paths": [],
+      "selected_edit_path": "system//Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement17/start.py",
+      "selected_render_path": "system/outputs/outputs_12-20-02-09-06/placement17/instance0/tune_leap_d3_b4/init_render.png"
+    },
+    "placement20": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement20",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement20/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement20/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement20/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-02-19-55/placement20/instance0/tune_leap_d3_b4/scripts/0_6b26e7151dfd5e33eca6b4e2.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-02-19-55/placement20/instance0/tune_leap_d3_b4/renders/1_6b26e7b31dfd5e33eca6b4e5.png",
+        "system/outputs/outputs_12-20-02-19-55/placement20/instance0/tune_leap_d3_b4/renders/1_6b26e7c81dfd5e33eca6b4e6.png",
+        "system/outputs/outputs_12-20-02-19-55/placement20/instance0/tune_leap_d3_b4/renders/0_6b26e7151dfd5e33eca6b4e2.png",
+        "system/outputs/outputs_12-20-02-19-55/placement20/instance0/tune_leap_d3_b4/renders/0_6b26e72e1dfd5e33eca6b4e3.png",
+        "system/outputs/outputs_12-20-02-19-55/placement20/instance0/tune_leap_d3_b4/renders/2_6b26e8041dfd5e33eca6b4e7.png",
+        "system/outputs/outputs_12-20-02-19-55/placement20/instance0/tune_leap_d3_b4/renders/1_6b26e79e1dfd5e33eca6b4e4.png",
+        "system/outputs/outputs_12-20-02-19-55/placement20/instance0/tune_leap_d3_b4/renders/2_6b26e8141dfd5e33eca6b4e8.png",
+        "system/outputs/outputs_12-20-02-19-55/placement20/instance0/tune_leap_d3_b4/renders/2_6b26e82a1dfd5e33eca6b4e9.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-02-19-55/placement20/instance0/tune_leap_d3_b4/scripts/0_6b26e7151dfd5e33eca6b4e2.py",
+      "selected_render_path": "system/outputs/outputs_12-20-02-19-55/placement20/instance0/tune_leap_d3_b4/renders/0_6b26e7151dfd5e33eca6b4e2.png"
+    },
+    "placement31": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement31",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement31/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement31/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement31/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-02-30-53/placement31/instance0/tune_leap_d3_b4/scripts/2_6b26ea8c1dfd5e53dd791098.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-02-30-53/placement31/instance0/tune_leap_d3_b4/renders/0_6b26e99a1dfd5e53dd791090.png",
+        "system/outputs/outputs_12-20-02-30-53/placement31/instance0/tune_leap_d3_b4/renders/1_6b26ea3d1dfd5e53dd791096.png",
+        "system/outputs/outputs_12-20-02-30-53/placement31/instance0/tune_leap_d3_b4/renders/1_6b26ea511dfd5e53dd791097.png",
+        "system/outputs/outputs_12-20-02-30-53/placement31/instance0/tune_leap_d3_b4/renders/1_6b26ea111dfd5e53dd791094.png",
+        "system/outputs/outputs_12-20-02-30-53/placement31/instance0/tune_leap_d3_b4/renders/2_6b26ead21dfd5e53dd79109b.png",
+        "system/outputs/outputs_12-20-02-30-53/placement31/instance0/tune_leap_d3_b4/renders/1_6b26ea241dfd5e53dd791095.png",
+        "system/outputs/outputs_12-20-02-30-53/placement31/instance0/tune_leap_d3_b4/renders/0_6b26e9ae1dfd5e53dd791091.png",
+        "system/outputs/outputs_12-20-02-30-53/placement31/instance0/tune_leap_d3_b4/renders/2_6b26eaa01dfd5e53dd791099.png",
+        "system/outputs/outputs_12-20-02-30-53/placement31/instance0/tune_leap_d3_b4/renders/2_6b26eab21dfd5e53dd79109a.png",
+        "system/outputs/outputs_12-20-02-30-53/placement31/instance0/tune_leap_d3_b4/renders/2_6b26ea8c1dfd5e53dd791098.png",
+        "system/outputs/outputs_12-20-02-30-53/placement31/instance0/tune_leap_d3_b4/renders/0_6b26e9da1dfd5e53dd791093.png",
+        "system/outputs/outputs_12-20-02-30-53/placement31/instance0/tune_leap_d3_b4/renders/0_6b26e9c21dfd5e53dd791092.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-02-30-53/placement31/instance0/tune_leap_d3_b4/scripts/2_6b26ea8c1dfd5e53dd791098.py",
+      "selected_render_path": "system/outputs/outputs_12-20-02-30-53/placement31/instance0/tune_leap_d3_b4/renders/2_6b26ea8c1dfd5e53dd791098.png"
+    },
+    "placement33": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement33",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement33/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement33/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement33/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-02-43-06/placement33/instance0/tune_leap_d3_b4/scripts/1_6b26ed481dfd5e7684de4940.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-02-43-06/placement33/instance0/tune_leap_d3_b4/renders/0_6b26ec721dfd5e7684de493a.png",
+        "system/outputs/outputs_12-20-02-43-06/placement33/instance0/tune_leap_d3_b4/renders/1_6b26ed211dfd5e7684de493e.png",
+        "system/outputs/outputs_12-20-02-43-06/placement33/instance0/tune_leap_d3_b4/renders/1_6b26ed5a1dfd5e7684de4941.png",
+        "system/outputs/outputs_12-20-02-43-06/placement33/instance0/tune_leap_d3_b4/renders/0_6b26ecc71dfd5e7684de493d.png",
+        "system/outputs/outputs_12-20-02-43-06/placement33/instance0/tune_leap_d3_b4/renders/2_6b26ee051dfd5e7684de4944.png",
+        "system/outputs/outputs_12-20-02-43-06/placement33/instance0/tune_leap_d3_b4/renders/0_6b26ec931dfd5e7684de493b.png",
+        "system/outputs/outputs_12-20-02-43-06/placement33/instance0/tune_leap_d3_b4/renders/1_6b26ed361dfd5e7684de493f.png",
+        "system/outputs/outputs_12-20-02-43-06/placement33/instance0/tune_leap_d3_b4/renders/2_6b26edd01dfd5e7684de4942.png",
+        "system/outputs/outputs_12-20-02-43-06/placement33/instance0/tune_leap_d3_b4/renders/0_6b26eca71dfd5e7684de493c.png",
+        "system/outputs/outputs_12-20-02-43-06/placement33/instance0/tune_leap_d3_b4/renders/2_6b26ede31dfd5e7684de4943.png",
+        "system/outputs/outputs_12-20-02-43-06/placement33/instance0/tune_leap_d3_b4/renders/1_6b26ed481dfd5e7684de4940.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-02-43-06/placement33/instance0/tune_leap_d3_b4/scripts/1_6b26ed481dfd5e7684de4940.py",
+      "selected_render_path": "system/outputs/outputs_12-20-02-43-06/placement33/instance0/tune_leap_d3_b4/renders/1_6b26ed481dfd5e7684de4940.png"
+    },
+    "placement35": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement35",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement35/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement35/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement35/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-02-56-36/placement35/instance0/tune_leap_d3_b4/scripts/0_6b26ef9d1dfd5e178127d106.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-02-56-36/placement35/instance0/tune_leap_d3_b4/renders/0_6b26effa1dfd5e178127d109.png",
+        "system/outputs/outputs_12-20-02-56-36/placement35/instance0/tune_leap_d3_b4/renders/1_6b26f0651dfd5e178127d10c.png",
+        "system/outputs/outputs_12-20-02-56-36/placement35/instance0/tune_leap_d3_b4/renders/2_6b26f0ea1dfd5e178127d10e.png",
+        "system/outputs/outputs_12-20-02-56-36/placement35/instance0/tune_leap_d3_b4/renders/1_6b26f0791dfd5e178127d10d.png",
+        "system/outputs/outputs_12-20-02-56-36/placement35/instance0/tune_leap_d3_b4/renders/0_6b26efd11dfd5e178127d108.png",
+        "system/outputs/outputs_12-20-02-56-36/placement35/instance0/tune_leap_d3_b4/renders/0_6b26efb21dfd5e178127d107.png",
+        "system/outputs/outputs_12-20-02-56-36/placement35/instance0/tune_leap_d3_b4/renders/1_6b26f02e1dfd5e178127d10a.png",
+        "system/outputs/outputs_12-20-02-56-36/placement35/instance0/tune_leap_d3_b4/renders/0_6b26ef9d1dfd5e178127d106.png",
+        "system/outputs/outputs_12-20-02-56-36/placement35/instance0/tune_leap_d3_b4/renders/1_6b26f0461dfd5e178127d10b.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-02-56-36/placement35/instance0/tune_leap_d3_b4/scripts/0_6b26ef9d1dfd5e178127d106.py",
+      "selected_render_path": "system/outputs/outputs_12-20-02-56-36/placement35/instance0/tune_leap_d3_b4/renders/0_6b26ef9d1dfd5e178127d106.png"
+    },
+    "placement36": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement36",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement36/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement36/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement36/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-03-10-03/placement36/instance0/tune_leap_d3_b4/scripts/0_6b26f2e21dfd5e3d17b7bb82.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-03-10-03/placement36/instance0/tune_leap_d3_b4/renders/0_6b26f2e21dfd5e3d17b7bb82.png",
+        "system/outputs/outputs_12-20-03-10-03/placement36/instance0/tune_leap_d3_b4/renders/0_6b26f30b1dfd5e3d17b7bb84.png",
+        "system/outputs/outputs_12-20-03-10-03/placement36/instance0/tune_leap_d3_b4/renders/0_6b26f2c61dfd5e3d17b7bb81.png",
+        "system/outputs/outputs_12-20-03-10-03/placement36/instance0/tune_leap_d3_b4/renders/0_6b26f2f61dfd5e3d17b7bb83.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-03-10-03/placement36/instance0/tune_leap_d3_b4/scripts/0_6b26f2e21dfd5e3d17b7bb82.py",
+      "selected_render_path": "system/outputs/outputs_12-20-03-10-03/placement36/instance0/tune_leap_d3_b4/renders/0_6b26f2e21dfd5e3d17b7bb82.png"
+    },
+    "placement37": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement37",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement37/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement37/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement37/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-08-13-30/placement37/instance0/tune_leap_d3_b4/scripts/1_6b273a601dfd5e0593ea0c2d.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-08-13-30/placement37/instance0/tune_leap_d3_b4/renders/1_6b273a771dfd5e0593ea0c2e.png",
+        "system/outputs/outputs_12-20-08-13-30/placement37/instance0/tune_leap_d3_b4/renders/0_6b2739f91dfd5e0593ea0c2a.png",
+        "system/outputs/outputs_12-20-08-13-30/placement37/instance0/tune_leap_d3_b4/renders/2_6b273b001dfd5e0593ea0c33.png",
+        "system/outputs/outputs_12-20-08-13-30/placement37/instance0/tune_leap_d3_b4/renders/2_6b273ac91dfd5e0593ea0c31.png",
+        "system/outputs/outputs_12-20-08-13-30/placement37/instance0/tune_leap_d3_b4/renders/2_6b273add1dfd5e0593ea0c32.png",
+        "system/outputs/outputs_12-20-08-13-30/placement37/instance0/tune_leap_d3_b4/renders/1_6b273a601dfd5e0593ea0c2d.png",
+        "system/outputs/outputs_12-20-08-13-30/placement37/instance0/tune_leap_d3_b4/renders/1_6b273a891dfd5e0593ea0c2f.png",
+        "system/outputs/outputs_12-20-08-13-30/placement37/instance0/tune_leap_d3_b4/renders/2_6b273b161dfd5e0593ea0c34.png",
+        "system/outputs/outputs_12-20-08-13-30/placement37/instance0/tune_leap_d3_b4/renders/0_6b2739e41dfd5e0593ea0c29.png",
+        "system/outputs/outputs_12-20-08-13-30/placement37/instance0/tune_leap_d3_b4/renders/0_6b273a0c1dfd5e0593ea0c2b.png",
+        "system/outputs/outputs_12-20-08-13-30/placement37/instance0/tune_leap_d3_b4/renders/1_6b273a9c1dfd5e0593ea0c30.png",
+        "system/outputs/outputs_12-20-08-13-30/placement37/instance0/tune_leap_d3_b4/renders/0_6b273a241dfd5e0593ea0c2c.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-08-13-30/placement37/instance0/tune_leap_d3_b4/scripts/1_6b273a601dfd5e0593ea0c2d.py",
+      "selected_render_path": "system/outputs/outputs_12-20-08-13-30/placement37/instance0/tune_leap_d3_b4/renders/1_6b273a601dfd5e0593ea0c2d.png"
+    },
+    "placement38": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement38",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement38/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement38/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement38/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-09-12-32/placement38/instance0/tune_leap_d3_b4/scripts/2_6b274f701dfd5eae61518669.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-09-12-32/placement38/instance0/tune_leap_d3_b4/renders/2_6b274f831dfd5eae6151866a.png",
+        "system/outputs/outputs_12-20-09-12-32/placement38/instance0/tune_leap_d3_b4/renders/0_6b274add1dfd5eae61518660.png",
+        "system/outputs/outputs_12-20-09-12-32/placement38/instance0/tune_leap_d3_b4/renders/0_6b274abb1dfd5eae6151865f.png",
+        "system/outputs/outputs_12-20-09-12-32/placement38/instance0/tune_leap_d3_b4/renders/2_6b274e991dfd5eae61518668.png",
+        "system/outputs/outputs_12-20-09-12-32/placement38/instance0/tune_leap_d3_b4/renders/1_6b274e461dfd5eae61518666.png",
+        "system/outputs/outputs_12-20-09-12-32/placement38/instance0/tune_leap_d3_b4/renders/0_6b274cb81dfd5eae61518662.png",
+        "system/outputs/outputs_12-20-09-12-32/placement38/instance0/tune_leap_d3_b4/renders/2_6b274e871dfd5eae61518667.png",
+        "system/outputs/outputs_12-20-09-12-32/placement38/instance0/tune_leap_d3_b4/renders/1_6b274e1e1dfd5eae61518664.png",
+        "system/outputs/outputs_12-20-09-12-32/placement38/instance0/tune_leap_d3_b4/renders/0_6b274b1e1dfd5eae61518661.png",
+        "system/outputs/outputs_12-20-09-12-32/placement38/instance0/tune_leap_d3_b4/renders/1_6b274cf81dfd5eae61518663.png",
+        "system/outputs/outputs_12-20-09-12-32/placement38/instance0/tune_leap_d3_b4/renders/1_6b274e361dfd5eae61518665.png",
+        "system/outputs/outputs_12-20-09-12-32/placement38/instance0/tune_leap_d3_b4/renders/2_6b274f701dfd5eae61518669.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-09-12-32/placement38/instance0/tune_leap_d3_b4/scripts/2_6b274f701dfd5eae61518669.py",
+      "selected_render_path": "system/outputs/outputs_12-20-09-12-32/placement38/instance0/tune_leap_d3_b4/renders/2_6b274f701dfd5eae61518669.png"
+    },
+    "placement39": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement39",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement39/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement39/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement39/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-10-01-43/placement39/instance0/tune_leap_d3_b4/scripts/2_6b2754961dfd5e3c5ae9cbc3.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-10-01-43/placement39/instance0/tune_leap_d3_b4/renders/1_6b2753c41dfd5e3c5ae9cbbc.png",
+        "system/outputs/outputs_12-20-10-01-43/placement39/instance0/tune_leap_d3_b4/renders/1_6b2753f11dfd5e3c5ae9cbbe.png",
+        "system/outputs/outputs_12-20-10-01-43/placement39/instance0/tune_leap_d3_b4/renders/1_6b2753dd1dfd5e3c5ae9cbbd.png",
+        "system/outputs/outputs_12-20-10-01-43/placement39/instance0/tune_leap_d3_b4/renders/1_6b2754081dfd5e3c5ae9cbbf.png",
+        "system/outputs/outputs_12-20-10-01-43/placement39/instance0/tune_leap_d3_b4/renders/0_6b2753591dfd5e3c5ae9cbbb.png",
+        "system/outputs/outputs_12-20-10-01-43/placement39/instance0/tune_leap_d3_b4/renders/0_6b2753431dfd5e3c5ae9cbba.png",
+        "system/outputs/outputs_12-20-10-01-43/placement39/instance0/tune_leap_d3_b4/renders/2_6b2754771dfd5e3c5ae9cbc2.png",
+        "system/outputs/outputs_12-20-10-01-43/placement39/instance0/tune_leap_d3_b4/renders/2_6b27544a1dfd5e3c5ae9cbc0.png",
+        "system/outputs/outputs_12-20-10-01-43/placement39/instance0/tune_leap_d3_b4/renders/2_6b2754961dfd5e3c5ae9cbc3.png",
+        "system/outputs/outputs_12-20-10-01-43/placement39/instance0/tune_leap_d3_b4/renders/2_6b2754621dfd5e3c5ae9cbc1.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-10-01-43/placement39/instance0/tune_leap_d3_b4/scripts/2_6b2754961dfd5e3c5ae9cbc3.py",
+      "selected_render_path": "system/outputs/outputs_12-20-10-01-43/placement39/instance0/tune_leap_d3_b4/renders/2_6b2754961dfd5e3c5ae9cbc3.png"
+    },
+    "placement42": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement42",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement42/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement42/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement42/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-10-22-59/placement42/instance0/tune_leap_d3_b4/scripts/2_6b2759881dfd5e7b0ccd3b47.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-10-22-59/placement42/instance0/tune_leap_d3_b4/renders/1_6b2758cf1dfd5e7b0ccd3b42.png",
+        "system/outputs/outputs_12-20-10-22-59/placement42/instance0/tune_leap_d3_b4/renders/1_6b2758e31dfd5e7b0ccd3b43.png",
+        "system/outputs/outputs_12-20-10-22-59/placement42/instance0/tune_leap_d3_b4/renders/2_6b2759751dfd5e7b0ccd3b46.png",
+        "system/outputs/outputs_12-20-10-22-59/placement42/instance0/tune_leap_d3_b4/renders/2_6b2759881dfd5e7b0ccd3b47.png",
+        "system/outputs/outputs_12-20-10-22-59/placement42/instance0/tune_leap_d3_b4/renders/2_6b27599c1dfd5e7b0ccd3b48.png",
+        "system/outputs/outputs_12-20-10-22-59/placement42/instance0/tune_leap_d3_b4/renders/0_6b2758821dfd5e7b0ccd3b41.png",
+        "system/outputs/outputs_12-20-10-22-59/placement42/instance0/tune_leap_d3_b4/renders/1_6b27590d1dfd5e7b0ccd3b45.png",
+        "system/outputs/outputs_12-20-10-22-59/placement42/instance0/tune_leap_d3_b4/renders/0_6b2758541dfd5e7b0ccd3b3f.png",
+        "system/outputs/outputs_12-20-10-22-59/placement42/instance0/tune_leap_d3_b4/renders/0_6b27583f1dfd5e7b0ccd3b3e.png",
+        "system/outputs/outputs_12-20-10-22-59/placement42/instance0/tune_leap_d3_b4/renders/1_6b2758f91dfd5e7b0ccd3b44.png",
+        "system/outputs/outputs_12-20-10-22-59/placement42/instance0/tune_leap_d3_b4/renders/0_6b27586a1dfd5e7b0ccd3b40.png",
+        "system/outputs/outputs_12-20-10-22-59/placement42/instance0/tune_leap_d3_b4/renders/2_6b2759b01dfd5e7b0ccd3b49.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-10-22-59/placement42/instance0/tune_leap_d3_b4/scripts/2_6b2759881dfd5e7b0ccd3b47.py",
+      "selected_render_path": "system/outputs/outputs_12-20-10-22-59/placement42/instance0/tune_leap_d3_b4/renders/2_6b2759881dfd5e7b0ccd3b47.png"
+    },
+    "placement45": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement45",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement45/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement45/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement45/goal.py",
+      "proposal_edits_paths": [],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-10-40-48/placement45/instance0/tune_leap_d3_b4/renders/0_6b275c6a1dfd5e2e60584049.png",
+        "system/outputs/outputs_12-20-10-40-48/placement45/instance0/tune_leap_d3_b4/renders/2_6b275f361dfd5e2e60584054.png",
+        "system/outputs/outputs_12-20-10-40-48/placement45/instance0/tune_leap_d3_b4/renders/1_6b275d371dfd5e2e6058404f.png",
+        "system/outputs/outputs_12-20-10-40-48/placement45/instance0/tune_leap_d3_b4/renders/0_6b275cb41dfd5e2e6058404c.png",
+        "system/outputs/outputs_12-20-10-40-48/placement45/instance0/tune_leap_d3_b4/renders/2_6b275efc1dfd5e2e60584052.png",
+        "system/outputs/outputs_12-20-10-40-48/placement45/instance0/tune_leap_d3_b4/renders/0_6b275c811dfd5e2e6058404a.png",
+        "system/outputs/outputs_12-20-10-40-48/placement45/instance0/tune_leap_d3_b4/renders/1_6b275d1b1dfd5e2e6058404e.png",
+        "system/outputs/outputs_12-20-10-40-48/placement45/instance0/tune_leap_d3_b4/renders/2_6b275ee21dfd5e2e60584051.png",
+        "system/outputs/outputs_12-20-10-40-48/placement45/instance0/tune_leap_d3_b4/renders/1_6b275d4e1dfd5e2e60584050.png",
+        "system/outputs/outputs_12-20-10-40-48/placement45/instance0/tune_leap_d3_b4/renders/2_6b275f191dfd5e2e60584053.png",
+        "system/outputs/outputs_12-20-10-40-48/placement45/instance0/tune_leap_d3_b4/renders/1_6b275d051dfd5e2e6058404d.png",
+        "system/outputs/outputs_12-20-10-40-48/placement45/instance0/tune_leap_d3_b4/renders/0_6b275c9b1dfd5e2e6058404b.png"
+      ],
+      "selected_edit_path": "system//Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement45/start.py",
+      "selected_render_path": "system/outputs/outputs_12-20-10-40-48/placement45/instance0/tune_leap_d3_b4/init_render.png"
+    },
+    "placement48": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement48",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement48/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement48/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement48/goal.py",
+      "proposal_edits_paths": [
+        "BlenderGym-Open/system/outputs/outputs_12-20-11-06-58/placement48/instance0/tune_leap_d3_b4/scripts/2_6b2765141dfd5e79e7753413.py"
+      ],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-11-06-58/placement48/instance0/tune_leap_d3_b4/renders/1_6b2764561dfd5e79e775340f.png",
+        "system/outputs/outputs_12-20-11-06-58/placement48/instance0/tune_leap_d3_b4/renders/1_6b27643c1dfd5e79e775340e.png",
+        "system/outputs/outputs_12-20-11-06-58/placement48/instance0/tune_leap_d3_b4/renders/0_6b2762ad1dfd5e79e775340b.png",
+        "system/outputs/outputs_12-20-11-06-58/placement48/instance0/tune_leap_d3_b4/renders/0_6b2762f01dfd5e79e775340d.png",
+        "system/outputs/outputs_12-20-11-06-58/placement48/instance0/tune_leap_d3_b4/renders/2_6b27655a1dfd5e79e7753415.png",
+        "system/outputs/outputs_12-20-11-06-58/placement48/instance0/tune_leap_d3_b4/renders/1_6b27647c1dfd5e79e7753410.png",
+        "system/outputs/outputs_12-20-11-06-58/placement48/instance0/tune_leap_d3_b4/renders/0_6b2762931dfd5e79e775340a.png",
+        "system/outputs/outputs_12-20-11-06-58/placement48/instance0/tune_leap_d3_b4/renders/0_6b2762cd1dfd5e79e775340c.png",
+        "system/outputs/outputs_12-20-11-06-58/placement48/instance0/tune_leap_d3_b4/renders/2_6b2764f81dfd5e79e7753412.png",
+        "system/outputs/outputs_12-20-11-06-58/placement48/instance0/tune_leap_d3_b4/renders/2_6b2765411dfd5e79e7753414.png",
+        "system/outputs/outputs_12-20-11-06-58/placement48/instance0/tune_leap_d3_b4/renders/2_6b2765141dfd5e79e7753413.png",
+        "system/outputs/outputs_12-20-11-06-58/placement48/instance0/tune_leap_d3_b4/renders/1_6b2764961dfd5e79e7753411.png"
+      ],
+      "selected_edit_path": "system/outputs/outputs_12-20-11-06-58/placement48/instance0/tune_leap_d3_b4/scripts/2_6b2765141dfd5e79e7753413.py",
+      "selected_render_path": "system/outputs/outputs_12-20-11-06-58/placement48/instance0/tune_leap_d3_b4/renders/2_6b2765141dfd5e79e7753413.png"
+    },
+    "placement49": {
+      "instance_dir_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement49",
+      "blender_file_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement49/blender_file.blend",
+      "start_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement49/start.py",
+      "goal_script_path": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement49/goal.py",
+      "proposal_edits_paths": [],
+      "proposal_renders_paths": [
+        "system/outputs/outputs_12-20-11-32-05/placement49/instance0/tune_leap_d3_b4/renders/2_6b2769ed1dfd5ec3d3edc508.png",
+        "system/outputs/outputs_12-20-11-32-05/placement49/instance0/tune_leap_d3_b4/renders/1_6b27693f1dfd5ec3d3edc505.png",
+        "system/outputs/outputs_12-20-11-32-05/placement49/instance0/tune_leap_d3_b4/renders/1_6b2769101dfd5ec3d3edc503.png",
+        "system/outputs/outputs_12-20-11-32-05/placement49/instance0/tune_leap_d3_b4/renders/2_6b2769d41dfd5ec3d3edc507.png",
+        "system/outputs/outputs_12-20-11-32-05/placement49/instance0/tune_leap_d3_b4/renders/1_6b2768f31dfd5ec3d3edc502.png",
+        "system/outputs/outputs_12-20-11-32-05/placement49/instance0/tune_leap_d3_b4/renders/1_6b2769261dfd5ec3d3edc504.png",
+        "system/outputs/outputs_12-20-11-32-05/placement49/instance0/tune_leap_d3_b4/renders/2_6b276a0b1dfd5ec3d3edc509.png",
+        "system/outputs/outputs_12-20-11-32-05/placement49/instance0/tune_leap_d3_b4/renders/0_6b2768731dfd5ec3d3edc501.png",
+        "system/outputs/outputs_12-20-11-32-05/placement49/instance0/tune_leap_d3_b4/renders/2_6b2769b91dfd5ec3d3edc506.png"
+      ],
+      "selected_edit_path": "system//Users/reshadmonsur/Documents/Git/hackathon/blendloop/BlenderGym-Open/bench_data/placement49/start.py",
+      "selected_render_path": "system/outputs/outputs_12-20-11-32-05/placement49/instance0/tune_leap_d3_b4/init_render.png"
+    }
+  }
+}
