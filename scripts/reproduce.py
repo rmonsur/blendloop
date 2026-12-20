@@ -18,6 +18,7 @@ Usage:
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -39,6 +40,16 @@ LOCKED_FILES = (
     "reference_meta.json", "start_state.json", "final_state.json", "loop.json", "result.json",
 )
 IGNORED_SUMMARY_KEYS = ("generated_utc",)
+VARIANT_ID_PATTERN = re.compile(r"^variant_\d+$")
+
+
+def _inside(path: Path, root: Path) -> bool:
+    return path.resolve().is_relative_to(root.resolve())
+
+
+def _trusted_variant_ids() -> List[str]:
+    lock = _load(LOCKED_DIR / "goals" / "LOCK.json")
+    return sorted(vid for vid in lock.get("variants", {}) if VARIANT_ID_PATTERN.fullmatch(str(vid)))
 
 
 def _python() -> str:
@@ -94,13 +105,18 @@ def check_rescore(out_name: str) -> Tuple[bool, str, str, float]:
     if not committed_summary.is_file():
         return False, "Re-score %s matches committed result.json" % out_name, "summary.json missing", 0.0
     committed = _load(committed_summary)
-    variant_ids = sorted(row["variant"] for row in committed.get("variants", []))
+    trusted = set(_trusted_variant_ids())
+    variant_ids = sorted(
+        str(row.get("variant")) for row in committed.get("variants", [])
+        if VARIANT_ID_PATTERN.fullmatch(str(row.get("variant"))) and row.get("variant") in trusted
+    )
     with tempfile.TemporaryDirectory(prefix="blendloop_rescore_") as temp:
         temp_root = Path(temp)
         for variant_id in variant_ids:
             variant_source = source_root / variant_id
-            if variant_source.is_dir():
-                _copy_variant_files(variant_source, temp_root / variant_id)
+            target = temp_root / variant_id
+            if variant_source.is_dir() and _inside(variant_source, source_root) and _inside(target, temp_root):
+                _copy_variant_files(variant_source, target)
         result = _run([_python(), str(LOCKED_DIR / "score.py"), "--out", str(temp_root)])
         if result.returncode != 0:
             return (False, "Re-score %s matches committed result.json" % out_name,
@@ -110,6 +126,9 @@ def check_rescore(out_name: str) -> Tuple[bool, str, str, float]:
         for variant_id in variant_ids:
             generated = temp_root / variant_id / "result.json"
             expected = source_root / variant_id / "result.json"
+            if not (_inside(generated, temp_root) and _inside(expected, source_root)):
+                mismatches.append("%s: path outside results root" % variant_id)
+                continue
             if not generated.is_file() or not expected.is_file():
                 mismatches.append("%s: missing result.json" % variant_id)
                 continue

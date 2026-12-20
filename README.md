@@ -5,6 +5,11 @@ scene to a reference image with open-weight vision models on Fireworks Nexus
 and a deterministic pixel + residual-heatmap verifier that checks every edit
 against the reference before it is applied.
 
+**Try it:** [You vs BlendLoop](https://rmonsur.github.io/blendloop/play/) —
+drag the locked voxel objects in 60 seconds, get scored with the same formula
+as `score.py`, then watch BlendLoop's recorded run on the same variant. No
+login, no key, no API calls.
+
 ## For judges
 
 - **Use of Nexus:** every proposal and verifier turn goes through Fireworks
@@ -411,7 +416,11 @@ re-run: success 12/30 (40.0%), lighting 6/15, placement 6/15, $0.94.
 
 - **Live explorer:** https://rmonsur.github.io/blendloop/ — rebuilt from the
   real instances in `bench/results/` (30 P0 + 10 blend-shape; not the mock dataset); the Photo-to-Scene
-  tab embeds the voxel diorama showcase below.
+  tab embeds the voxel diorama showcase below. **You vs BlendLoop:**
+  https://rmonsur.github.io/blendloop/play/ — a static three.js page with the
+  locked voxel island, the reference image, a 60 s timer and a JS port of
+  `score.py` (checked against all 10 committed result states); the BlendLoop
+  playback is labelled as a recorded run and the page makes no API calls.
 
 ### Engineering Measurements (already measured, Blender 5.3.1, 10-core Apple Silicon, 256x256)
 
@@ -435,6 +444,13 @@ five objects and changes the lighting to a sunset mood. BlendLoop matches it
 using only the existing Placement + Lighting edit families, and 3D parameter
 error is measured exactly like BlenderGym because we wrote the goal ourselves.
 Full details, images and reproduction commands: `demo/voxel_diorama/README.md`.
+
+**Loop movie:** `demo/loop_movie/out/variant_04.mp4` is a 21.5 s, 1080p, 24 fps
+EEVEE replay of the logged post-freeze `variant_04` run (ghost preview of each
+round's candidate pose, accepted edits sliding into place, residual-heatmap
+inset, round/V/served-model/tokens-per-second/cost overlay, cross-fade to the
+locked reference). Rebuild with `blender -b --python demo/loop_movie/make_movie.py`;
+details in `demo/loop_movie/README.md`.
 
 | Metric | Start | Final |
 | :--- | ---: | ---: |
