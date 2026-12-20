@@ -1,0 +1,263 @@
+{
+  "beam_v": [
+    1.0618686281141974,
+    1.0675747683003616
+  ],
+  "best_edits": [
+    {
+      "location": [
+        -0.16000000000000003,
+        0.30000000000000004,
+        4.420000000000001
+      ],
+      "object": "Roof",
+      "op": "set_transform"
+    },
+    {
+      "energy": 240,
+      "light": "KeyLight",
+      "op": "set_light"
+    },
+    {
+      "energy": 110,
+      "light": "FillLight",
+      "op": "set_light"
+    }
+  ],
+  "best_v": 1.0618686281141974,
+  "blender_version": "5.3.1",
+  "budget_s": 60.0,
+  "constraint": "keep the Backdrop fixed",
+  "final": {
+    "V": 1.0618686281141974,
+    "est_usd_at_reference_price": 1.1449432,
+    "est_usd_total": 0.069417092,
+    "model_mix": {
+      "deepseek-v4p1-flash-1214-ultrafast": 3,
+      "glm-5p3-flash": 1
+    },
+    "rounds_completed": 4
+  },
+  "final_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/showcase/tmp/renders/render_0015_rgb.png",
+  "images": {
+    "final": "final.png",
+    "reference": "reference.png",
+    "start": "start.png"
+  },
+  "improvement_ratio": 0.9609478054506102,
+  "max_tokens": 8192,
+  "notes": {
+    "blender_version": "5.3.1",
+    "no_hidden_goal": true,
+    "qualitative": true,
+    "reference": "reference.png (user's voxel guard tower image, 2720x1530 RGB; verifier uses the 256x256 center crop)",
+    "score_note": "No 3D parameter score exists for an external reference image; V is the deterministic pixel + heatmap verifier score (lower is better)."
+  },
+  "prefix_hash": "71405ffdc7257e5a92b0f2a761c6f1ea46bfa1d23b82a18fff3670e9fc7bfc8b",
+  "reasoning_effort": "low",
+  "rounds": [
+    {
+      "V_after_polish": 1.0618686281141974,
+      "V_before_polish": 1.0624639891214351,
+      "cache_hit_pct": 5.24927037940271,
+      "cached_tokens": 2626,
+      "candidate_render": "rounds/r0_candidate.png",
+      "completion_tokens": 1389,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -0.16000000000000003,
+                  0.30000000000000004,
+                  4.420000000000001
+                ],
+                "object": "Roof",
+                "op": "set_transform"
+              },
+              {
+                "energy": 240,
+                "light": "KeyLight",
+                "op": "set_light"
+              },
+              {
+                "energy": 110,
+                "light": "FillLight",
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Larger Roof drop plus dimmer Key/Fill to reduce the bright tower silhouette. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.019876882000000002,
+      "est_usd_at_reference_price": 0.21790520000000002,
+      "heatmap": "rounds/r0_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 2609.219375066459,
+      "prompt_tokens": 50026,
+      "render_ms": 2218.825790565461,
+      "requested_model": "auto",
+      "round_idx": 0,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 370.01483923930414,
+      "ttft_ms": 3753.903499804437,
+      "v_score": 1.0618686281141974
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 97.33044310348194,
+      "cached_tokens": 49840,
+      "candidate_render": "rounds/r1_candidate.png",
+      "completion_tokens": 5446,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -0.16000000000000003,
+                  0.30000000000000004,
+                  4.420000000000001
+                ],
+                "object": "Roof",
+                "op": "set_transform"
+              },
+              {
+                "energy": 240,
+                "light": "KeyLight",
+                "op": "set_light"
+              },
+              {
+                "energy": 110,
+                "light": "FillLight",
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Larger Roof drop plus dimmer Key/Fill to reduce the bright tower silhouette. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.009030505,
+      "est_usd_at_reference_price": 0.124356,
+      "heatmap": "rounds/r1_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 51207,
+      "render_ms": 1043.86291699484,
+      "requested_model": "auto",
+      "round_idx": 1,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 841.2203046434383,
+      "ttft_ms": 6473.928375169635,
+      "v_score": 1.0618686281141974
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 98.31618423933219,
+      "cached_tokens": 103290,
+      "candidate_render": "rounds/r2_candidate.png",
+      "completion_tokens": 13669,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -0.16000000000000003,
+                  0.30000000000000004,
+                  4.420000000000001
+                ],
+                "object": "Roof",
+                "op": "set_transform"
+              },
+              {
+                "energy": 240,
+                "light": "KeyLight",
+                "op": "set_light"
+              },
+              {
+                "energy": 110,
+                "light": "FillLight",
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Larger Roof drop plus dimmer Key/Fill to reduce the bright tower silhouette. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.021889905,
+      "est_usd_at_reference_price": 0.301114,
+      "heatmap": "rounds/r2_heatmap.png",
+      "invalid_json_count": 1,
+      "polish_ms": 0.0,
+      "prompt_tokens": 105059,
+      "render_ms": 0.0,
+      "requested_model": "auto",
+      "round_idx": 2,
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "tps": 927.1637531769654,
+      "ttft_ms": 8835.54816711694,
+      "v_score": 1.0618686281141974
+    },
+    {
+      "V_after_polish": null,
+      "V_before_polish": null,
+      "cache_hit_pct": 0.0,
+      "cached_tokens": 0,
+      "candidate_render": "rounds/r3_candidate.png",
+      "completion_tokens": 1260,
+      "dsl": {
+        "candidates": [
+          {
+            "edits": [
+              {
+                "location": [
+                  -0.16000000000000003,
+                  0.30000000000000004,
+                  4.420000000000001
+                ],
+                "object": "Roof",
+                "op": "set_transform"
+              },
+              {
+                "energy": 240,
+                "light": "KeyLight",
+                "op": "set_light"
+              },
+              {
+                "energy": 110,
+                "light": "FillLight",
+                "op": "set_light"
+              }
+            ],
+            "rationale": "Larger Roof drop plus dimmer Key/Fill to reduce the bright tower silhouette. (polished)"
+          }
+        ]
+      },
+      "est_usd": 0.0186198,
+      "est_usd_at_reference_price": 0.501568,
+      "heatmap": "rounds/r3_heatmap.png",
+      "invalid_json_count": 0,
+      "polish_ms": 0.0,
+      "prompt_tokens": 119092,
+      "render_ms": 0.0,
+      "requested_model": "auto",
+      "round_idx": 3,
+      "served_model": "glm-5p3-flash",
+      "tps": 41.361739028445,
+      "ttft_ms": 11846.69724991545,
+      "v_score": 1.0618686281141974
+    }
+  ],
+  "start_render": "/Users/reshadmonsur/Documents/Git/hackathon/blendloop/demo/showcase/tmp/renders/render_0001_rgb.png",
+  "start_v": 1.1050221688328463,
+  "stop_reason": "budget",
+  "success": true,
+  "system": "showcase",
+  "task_text": "Move the tower pieces and adjust the lights so the rendered scene matches the reference image.",
+  "wall_clock_s": 70.5
+}
