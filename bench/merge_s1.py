@@ -38,6 +38,13 @@ S1_METADATA_DIRNAME = "info_saved/s1"
 S1_OUTPUT_DIR_NAME = "outputs_s1"
 S1_METADATA_FILENAME = "s1_official_metadata.json"
 S1_FORMULA_TAG = "amendment-1"
+# Emitted paths end up in BlenderGym's shell-based blender_step: strict allowlist.
+SAFE_PATH_RE = re.compile(r"^[A-Za-z0-9._/-]+$")
+SCRIPT_BASENAME_RE = re.compile(r"^[0-9]+_[A-Za-z0-9]+\.py$")
+START_BASENAME_RE = re.compile(r"^start\.py$")
+BENCH_PATH_KEYS = (
+    "instance_dir_path", "blender_file_path", "start_script_path", "goal_script_path"
+)
 COST_PATTERN = re.compile(r"'cost':\s*([0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)")
 MODEL_PATTERN = re.compile(r"Fireworks served model=(\S+)")
 PROMPT_TOKENS_PATTERN = re.compile(r"'prompt_tokens':\s*(\d+)")
@@ -78,35 +85,43 @@ def build_s1_metadata(clone_dir: Any, out_path: Any) -> Dict[str, Any]:
         for key, value in data.items():
             if key in HEADER_KEYS or not isinstance(value, dict):
                 continue
+            sanitized: Dict[str, Any] = {}
             for blender_id, info in value.items():
-                if isinstance(info, dict):
-                    value[blender_id] = _selected_only_info(clone, info)
-            combined.setdefault(key, {}).update(value)
+                if not isinstance(info, dict):
+                    continue
+                cleaned = _selected_only_info(clone, info)
+                if cleaned is not None:
+                    sanitized[blender_id] = cleaned
+            combined.setdefault(key, {}).update(sanitized)
     atomic_write_json(Path(out_path), combined)
     return combined
 
 
-def _selected_only_info(clone: Path, info: Dict[str, Any]) -> Dict[str, Any]:
-    """Keep only the selected S1 script in proposal_edits_paths.
+def _selected_only_info(clone: Path, info: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Validate every emitted path and keep only the selected S1 script.
 
     evaluation.py renders every proposal; S1's tree has 3-12 proposals per
-    instance and lighting renders cost ~45 s/frame at 512 spp. The headline S1
-    result is the system's selected answer, so we score that single script
-    (plus start and goal, which evaluation.py always renders).
+    instance and lighting renders cost ~45 s/frame at 512 spp, so only the
+    selected answer is scored. Zero-proposal / untrusted selections fall back
+    to a validated start script (selected name "start") with no proposal paths,
+    so the instance stays in the selected-score denominator. Returns None if
+    the instance's own bench_data paths are unsafe.
     """
-    trimmed = dict(info)
+    cleaned = _sanitized_bench_info(clone, info)
+    if cleaned is None:
+        return None
     script = _selected_script(clone, info)
     if script is not None:
-        trimmed["proposal_edits_paths"] = [str(script)]
-    else:
-        # Zero proposals or an untrusted/missing selected path: fall back to the
-        # start script so evaluation.py still scores this instance (selected
-        # name "start") instead of dropping it from the denominator.
-        trimmed["selected_edit_path"] = (
-            info.get("start_script_path") or info.get("selected_edit_path")
+        cleaned["proposal_edits_paths"] = [str(script)]
+        raw_selected = info.get("selected_edit_path")
+        cleaned["selected_edit_path"] = (
+            raw_selected if _is_safe_path_str(raw_selected) else str(script)
         )
-        trimmed["proposal_edits_paths"] = list(info.get("proposal_edits_paths") or [])
-    return trimmed
+    else:
+        cleaned["proposal_edits_paths"] = []
+        start = _start_script(clone, info)
+        cleaned["selected_edit_path"] = str(start) if start is not None else None
+    return cleaned
 
 
 def _sum_log_cost(log_path: Path) -> Optional[float]:
@@ -140,26 +155,69 @@ def _s1_log_telemetry(log_path: Optional[Path]) -> Optional[Dict[str, Any]]:
     }
 
 
-def _selected_script(clone: Path, info: Dict[str, Any]) -> Optional[Path]:
-    """Resolve the selected S1 script, refusing anything outside system/ outputs.
+def _is_safe_path_str(value: Any) -> bool:
+    return isinstance(value, str) and bool(value) and bool(SAFE_PATH_RE.match(value))
 
-    The selected script is executed by BlenderGym's renderer, so it must be a
-    real file (no symlinks) located inside ``<clone>/system`` — traversal
-    targets, absolute paths elsewhere, or missing files all yield None.
+
+def _contained_file(
+    clone: Path, raw: Any, root_name: str, basename_re: Optional[re.Pattern] = None
+) -> Optional[Path]:
+    """Resolve raw to a real non-symlink file under <clone>/<root_name>.
+
+    Rejects shell metacharacters (allowlist), traversal, symlinks and
+    unexpected basenames.
     """
-    selected = info.get("selected_edit_path")
-    if not selected:
+    if not _is_safe_path_str(raw):
         return None
-    root = (clone / "system").resolve()
+    root = (clone / root_name).resolve()
     try:
-        candidate = (clone / str(selected).lstrip("/")).resolve()
+        raw_path = Path(str(raw))
+        base = raw_path if raw_path.is_absolute() else clone / raw_path
+        candidate = base.resolve()
     except OSError:
+        return None
+    if not _is_safe_path_str(str(candidate)):
         return None
     if not candidate.is_file() or candidate.is_symlink():
         return None
     if root not in candidate.parents:
         return None
+    if basename_re is not None and not basename_re.match(candidate.name):
+        return None
     return candidate
+
+
+def _selected_script(clone: Path, info: Dict[str, Any]) -> Optional[Path]:
+    """Selected S1 edit script: must be a generated script under system/."""
+    return _contained_file(clone, info.get("selected_edit_path"), "system", SCRIPT_BASENAME_RE)
+
+
+def _start_script(clone: Path, info: Dict[str, Any]) -> Optional[Path]:
+    return _contained_file(clone, info.get("start_script_path"), "bench_data", START_BASENAME_RE)
+
+
+def _sanitized_bench_info(clone: Path, info: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Validate the four bench_data paths evaluation.py will render; None if bad."""
+    cleaned = dict(info)
+    for key in BENCH_PATH_KEYS:
+        raw = info.get(key)
+        if not _is_safe_path_str(raw):
+            return None
+        root = (clone / "bench_data").resolve()
+        try:
+            raw_path = Path(str(raw))
+            base = raw_path if raw_path.is_absolute() else clone / raw_path
+            resolved = base.resolve()
+        except OSError:
+            return None
+        if not _is_safe_path_str(str(resolved)):
+            return None
+        if root not in resolved.parents and resolved != root:
+            return None
+        if resolved.is_symlink() or not resolved.exists():
+            return None
+        cleaned[key] = str(resolved)
+    return cleaned
 
 
 def s1_metrics_for_instance(

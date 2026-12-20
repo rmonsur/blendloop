@@ -587,6 +587,7 @@ def _s1_fixture(tmp_path):
     (instance_dir / "goal.py").write_text(
         "import bpy\ntop = bpy.data.objects['top']\ntop.data.energy = 400.0\n"
     )
+    (instance_dir / "blender_file.blend").write_text("")
     script = clone / "system/outputs/run/scripts/2_abc.py"
     script.parent.mkdir(parents=True)
     script.write_text("import bpy\ntop = bpy.data.objects['top']\ntop.data.energy = 400.1\n")
@@ -735,15 +736,19 @@ def test_selected_script_accepts_real_file_under_system_outputs(tmp_path):
 
 def test_zero_proposal_info_falls_back_to_start_script(tmp_path):
     clone = tmp_path / "clone"
-    start = tmp_path / "bench_data/placement17/start.py"
+    start = clone / "bench_data/placement17/start.py"
     start.parent.mkdir(parents=True)
     start.write_text("import bpy\n")
+    (start.parent / "goal.py").write_text("import bpy\n")
+    (start.parent / "blender_file.blend").write_text("")
     metadata = {
         "output_dir_name": "outputs_s1", "generator_type": "g", "verifier_type": "v",
         "tree_dims": [3, 4],
         "placement": {"placement17": {
-            "instance_dir_path": str(start.parent), "blender_file_path": "y",
-            "start_script_path": str(start), "goal_script_path": "g",
+            "instance_dir_path": str(start.parent),
+            "blender_file_path": str(start.parent / "blender_file.blend"),
+            "start_script_path": str(start),
+            "goal_script_path": str(start.parent / "goal.py"),
             "proposal_edits_paths": [], "selected_edit_path": "system//nope/start.py",
         }},
     }
@@ -753,6 +758,72 @@ def test_zero_proposal_info_falls_back_to_start_script(tmp_path):
     out = tmp_path / "s1_official_metadata.json"
     meta = build_s1_metadata(clone, out)
     info = meta["placement"]["placement17"]
-    assert info["selected_edit_path"] == str(start)
+    assert info["selected_edit_path"] == str(start.resolve())
     assert info["proposal_edits_paths"] == []
-    assert json.loads(out.read_text())["placement"]["placement17"]["selected_edit_path"] == str(start)
+    assert json.loads(out.read_text())["placement"]["placement17"]["selected_edit_path"] == str(start.resolve())
+
+
+def test_selected_script_rejects_shell_metacharacters(tmp_path):
+    clone = tmp_path / "clone"
+    scripts_dir = clone / "system/outputs/run/scripts"
+    scripts_dir.mkdir(parents=True)
+    (scripts_dir / "2_abc.py").write_text("x")
+    info = {"selected_edit_path": "system/outputs/run/scripts/2_abc.py; touch pwned"}
+    assert _selected_script(clone, info) is None
+    info = {"selected_edit_path": "system/outputs/run/scripts/2_abc.py && id"}
+    assert _selected_script(clone, info) is None
+    info = {"selected_edit_path": "system/outputs/run/scripts/$(whoami).py"}
+    assert _selected_script(clone, info) is None
+
+
+def test_selected_script_requires_generated_script_basename(tmp_path):
+    clone = tmp_path / "clone"
+    scripts_dir = clone / "system/outputs/run/scripts"
+    scripts_dir.mkdir(parents=True)
+    (scripts_dir / "not_generated.py").write_text("x")
+    info = {"selected_edit_path": "system/outputs/run/scripts/not_generated.py"}
+    assert _selected_script(clone, info) is None
+
+
+def test_fallback_metadata_never_copies_untrusted_proposals_or_start(tmp_path):
+    clone = tmp_path / "clone"
+    (clone / "system").mkdir(parents=True)
+    instance_dir = clone / "bench_data/escape2"
+    instance_dir.mkdir(parents=True)
+    (instance_dir / "blender_file.blend").write_text("")
+    (instance_dir / "start.py").write_text("import bpy\n")
+    (instance_dir / "goal.py").write_text("import bpy\n")
+    outside_start = tmp_path / "evil/start.py"
+    outside_start.parent.mkdir(parents=True)
+    outside_start.write_text("x")
+    metadata = {
+        "output_dir_name": "outputs_s1", "generator_type": "g", "verifier_type": "v",
+        "tree_dims": [3, 4],
+        "placement": {
+            "escape2": {
+                "instance_dir_path": str(instance_dir),
+                "blender_file_path": str(instance_dir / "blender_file.blend"),
+                "start_script_path": str(instance_dir / "start.py"),
+                "goal_script_path": str(instance_dir / "goal.py"),
+                "proposal_edits_paths": ["system/outputs/run/scripts/2_abc.py; touch pwned"],
+                "selected_edit_path": "system/outputs/run/scripts/2_abc.py; touch pwned",
+            },
+            "escape3": {
+                "instance_dir_path": str(instance_dir),
+                "blender_file_path": str(instance_dir / "blender_file.blend"),
+                "start_script_path": str(outside_start),
+                "goal_script_path": str(instance_dir / "goal.py"),
+                "proposal_edits_paths": [],
+                "selected_edit_path": str(outside_start),
+            },
+        },
+    }
+    s1_dir = clone / "info_saved/s1/escape2"
+    s1_dir.mkdir(parents=True)
+    (s1_dir / "intermediate_metadata_12-20-00-00-00.json").write_text(json.dumps(metadata))
+    meta = build_s1_metadata(clone, tmp_path / "out.json")
+    info = meta["placement"]["escape2"]
+    assert info["proposal_edits_paths"] == []
+    assert info["selected_edit_path"] == str((instance_dir / "start.py").resolve())
+    # an untrusted start script means the instance cannot be emitted safely
+    assert "escape3" not in meta["placement"]
