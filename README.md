@@ -1,6 +1,8 @@
 # BlendLoop
 
-A Blender 5.3 add-on that moves objects, lights, shape keys, or materials until a scene matches a reference picture. An open AI model on Fireworks Nexus suggests each edit. A simple pixel comparison, with no AI in it, decides whether the edit helped. The model never grades its own work.
+A Blender 5.3 add-on for AI filmmakers and small studios who block shots out in Blender before generating video. It moves the objects and lights until the blockout matches your approved frame, and a plain pixel check, not the AI, decides what to keep. About 3 cents a run, in at most 60 seconds.
+
+AI filmmakers block shots out in Blender so a video model keeps the set steady. The [Higgsfield Blender plugin](https://higgsfield.ai/plugins/blender) and [Blender MCP](https://github.com/ahujasid/blender-mcp) put a blockout in Blender, but they do not check that it matches the frame you approved. BlendLoop checks. On 30 pre-registered BlenderGym scenes it improved 13 of 30, against 14 of 30 for the AI judge, at a fifth of the cost. BlendLoop does not move the camera: fSpy does that today, and BlendLoop matches the objects and lights in front of it.
 
 **Try it:** [You vs BlendLoop](https://rmonsur.github.io/blendloop/play/) lets you move the locked voxel objects in 60 seconds, scores you with the same formula as `score.py`, then plays back BlendLoop's recorded run on the same puzzle. No login, no key, no API calls.
 
@@ -9,23 +11,23 @@ A Blender 5.3 add-on that moves objects, lights, shape keys, or materials until 
 ## For judges
 
 **User value.**
-- **Who it's for:** anyone who needs a 3D scene to look like a picture. That includes indie game and film makers blocking out a shot from concept art, AI filmmakers who use a 3D block-out to keep a set consistent across shots, and people matching a product or room render to a client's reference. The builder is one of them.
-- **The problem:** after block-out, matching the scene to the picture means nudging objects and lights, re-rendering and comparing, again and again.
+- **Who it's for:** AI filmmakers and small studios who block shots out in Blender before generating video. They have an approved frame or concept art, and the blockout has to match it before a paid video generation. The [Higgsfield Blender plugin](https://higgsfield.ai/plugins/blender) and [Blender MCP](https://github.com/ahujasid/blender-mcp) put a blockout in Blender. They do not check it against the picture.
+- **The problem:** an AI-built blockout can be close and still not match the approved frame. Checking by hand means nudging objects and lights, re-rendering and comparing, again and again, before you know whether to spend on a generation.
 - **The benefit, measured** (`bench/value_audit.py`, a post-hoc audit of the 30 pre-registered BlenderGym runs, no API key needed):
-  - **Cost:** about $0.03 per run of at most 60 s ($0.97 for all 30). That's $0.074 per improved task, against $0.386 for BlenderGym's AI-judge pipeline (5.2x).
-  - **Outcome:** the hidden 3D scene got closer to the goal on 13 of 30 tasks (Lighting 8/15, Placement 5/15). When it helped, it removed a median 44% of the 3D error.
-  - **Fewer bad edits than the AI judge:** the 3D scene got worse on 9 of 30 tasks, against 11 of 30 for the AI judge.
-  - **Time:** being measured by hand, not assumed. The protocol was committed before any attempt (`bench/manual_baseline/PROTOCOL.md`). It covers a browser time study anyone can run on the [Play page](https://rmonsur.github.io/blendloop/play/) and the guard tower fixed by hand in Blender, scored by the loop's own verifier (`demo/showcase/score_manual.py`). Results go in `bench/manual_baseline/results.jsonl`, and every attempt is reported.
+  - **About 3 cents a run:** $0.97 for all 30 runs, each capped at 60 s.
+  - **13 of 30 against 14 of 30 at a fifth of the cost:** BlendLoop improved 13 of 30 tasks; BlenderGym's AI judge improved 14 of 30. Cost per improved task was $0.074 against $0.386 (5.2x). When BlendLoop helped, it removed a median 44% of the hidden 3D error.
+- **What the generation test found:** `bench/generation_test` pre-registered a test of whether the BlendLoop-fixed blockout makes a generated frame closer to the approved frame. One Higgsfield model (Nano Banana Pro, image-to-image) made 4 images from each blockout with the same prompt and settings. The fixed blockout did not win on median verifier V: before 0.2712, after 0.4281. The silhouette term slightly favoured after: 0.7371 against 0.7499. The result is reported as-is in `bench/generation_test/result.json`.
 - **Adoption barriers, weighed against that benefit:**
+  - **The camera gap:** BlendLoop does not move the camera. fSpy matches the camera to a still today. BlendLoop matches the objects and lights in front of it, and camera is the next edit family.
   - It needs Blender 5.3 and a Fireworks key, and you pay per run.
   - It only moves objects and lights and adjusts shape keys and materials. It does not model, texture or add objects.
   - It helps on about 4 tasks in 10, and placement is weakest.
-  - One camera cannot see depth: on 9 of 30 tasks the picture matched better while the hidden 3D scene got worse. Always check Before/After. One Ctrl+Z undoes the whole run, and it only touches what you tick (see [Honest limits](#honest-limits)).
+  - **A limit, not the headline:** the hidden 3D scene got worse on 9 of 30 tasks, against 11 of 30 for the AI judge. One camera cannot see depth, so on some tasks the picture matches better while the 3D gets worse. Check Before/After: one Ctrl+Z undoes the whole run, and it only touches what you tick (see [Honest limits](#honest-limits)).
 
 **Technical execution.**
 - **The model never grades itself.** It proposes bounded JSON edits, which are validated against the scene, bounds and scope (`addon/blendloop/dsl.py`). A deterministic numpy pixel, edge, luminance and silhouette score picks the winner (`addon/blendloop/verifier.py`), and warm headless Blender workers render the candidates in parallel.
 - **The evaluation was fixed before any run.** The 30 tasks, the verifier weights and the hypotheses are committed in `bench/PROTOCOL.md`. 3D error is scored against hidden goal scripts the loop never sees. All verdicts are reported, including H1, H3 and H4, which failed, and the post-freeze amendments.
-- **Tests:** 448 tests (`.venv/bin/python -m pytest`).
+- **Tests:** 453 tests (`.venv/bin/python -m pytest`).
 
 **Presentation.** The demo video shows a live add-on run on a real input, the guard-tower example, and the benchmark. To try the core task yourself in a browser with no key, use [You vs BlendLoop](https://rmonsur.github.io/blendloop/play/).
 

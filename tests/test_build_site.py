@@ -138,6 +138,8 @@ def test_all_references_resolve_locally(built):
         collector.feed(html_file.read_text(encoding="utf-8"))
         assert collector.refs, f"no references found in {html_file.name}"
         for tag, attr, ref in collector.refs:
+            if tag == "a" and ref.startswith(("http://", "https://")):
+                continue  # citation links are allowed; assets must stay local
             assert not ref.startswith(("http://", "https://", "//")), (
                 f"external reference {ref} in {html_file.name} breaks offline use"
             )
@@ -529,3 +531,24 @@ def test_voxel_demo_overflow_round_idx_is_normalized(tmp_path):
     html_text = _page(out, "photo-to-scene.html")
     assert "Voxel diorama" in html_text
     assert ">R0<" in html_text
+
+
+def test_home_buyer_copy_and_sources(index_html):
+    assert "About 3 cents a run" in index_html
+    assert "13 of 30 against 14 of 30 at a fifth of the cost" in index_html
+    assert "fSpy" in index_html
+    assert "https://higgsfield.ai/plugins/blender" in index_html
+    assert "https://github.com/ahujasid/blender-mcp" in index_html
+    assert "bench/generation_test" in index_html
+    assert "9 of 30" in index_html
+
+
+def test_readme_buyer_copy_and_sources():
+    text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    assert "About 3 cents a run" in text
+    assert "13 of 30 against 14 of 30 at a fifth of the cost" in text
+    assert "fSpy" in text
+    assert "https://higgsfield.ai/plugins/blender" in text
+    assert "https://github.com/ahujasid/blender-mcp" in text
+    assert "bench/generation_test" in text
+    assert "—" not in text

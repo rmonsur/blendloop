@@ -71,8 +71,8 @@ def render_home(summary, addon_meta):
         for _key, filename, label, blurb in layout.PAGES
     )
     return f"""<section class="home-hero">
-  <h1>Match a 3D scene to a picture. Let a plain pixel check decide if it worked.</h1>
-  <p class="home-lede">BlendLoop is a Blender add-on. You give it a reference picture and pick what it may change. An open AI model on Fireworks Nexus suggests small, safe edits. Blender renders each one, and a simple pixel comparison picks the winner. The model never grades its own work.</p>
+  <h1>Match your Blender blockout to the frame you approved, before you pay to generate video.</h1>
+  <p class="home-lede">BlendLoop is a Blender add-on for AI filmmakers and small studios who block shots out in Blender before generating video. It moves the objects and lights until the blockout matches your approved frame, and a plain pixel check, not the AI, decides what to keep. About 3 cents a run, in at most 60 seconds. On 30 pre-registered scenes it improved 13 of 30, against 14 of 30 for the AI judge, at a fifth of the cost. BlendLoop does not move the camera: fSpy does that today, and BlendLoop matches the objects and lights in front of it.</p>
   <div class="home-actions">
     {download}
     <a class="btn btn-secondary" href="play/index.html">Try the 60-second challenge</a>
@@ -87,22 +87,22 @@ def render_home(summary, addon_meta):
 
 <section class="home-section" aria-labelledby="value-title">
   <h2 id="value-title">Who it is for, and is it worth it?</h2>
-  <p class="section-note">For anyone who needs a 3D scene to look like a picture: indie game and film makers blocking out a shot from concept art, AI filmmakers who use a 3D block-out to keep a set consistent across shots, and people matching a product or room render to a client's reference. The slow part is nudging objects and lights, re-rendering, and comparing, over and over.</p>
+  <p class="section-note">For AI filmmakers and small studios who block shots out in Blender before generating video. Tools such as the <a href="https://higgsfield.ai/plugins/blender">Higgsfield Blender plugin</a> and <a href="https://github.com/ahujasid/blender-mcp">Blender MCP</a> put a blockout in Blender. They do not check that it matches the frame you approved. BlendLoop does.</p>
   <h3>What you get (measured on 30 pre-registered BlenderGym tasks)</h3>
   <ul class="fact-list">
-    <li>About 3 cents and at most 60 seconds per run. All 30 runs together cost $0.97.</li>
-    <li>The hidden 3D scene got closer to the goal on 13 of 30 tasks. When it helped, it removed a median 44% of the error.</li>
-    <li>Fewer bad edits than an AI judge, for less money. The 3D scene got worse on 9 of 30 tasks, compared with 11 of 30 for BlenderGym's AI-judge pipeline, which cost 5.2 times as much per improved task.</li>
-    <li>Time saved by hand is being measured, not assumed. Try the <a href="play/index.html">time study</a> yourself; the protocol is in <code>bench/manual_baseline/PROTOCOL.md</code>.</li>
+    <li>About 3 cents a run, in at most 60 seconds. All 30 runs together cost $0.97.</li>
+    <li>13 of 30 against 14 of 30 at a fifth of the cost: BlendLoop improved 13 of 30 tasks, and BlenderGym's AI judge improved 14 of 30. Cost per improved task was $0.074 against $0.386. When BlendLoop helped, it removed a median 44% of the hidden 3D error.</li>
+    <li>Generation test: <code>bench/generation_test</code> asked whether the fixed blockout makes a generated frame closer to the approved frame. With Nano Banana Pro (image-to-image, 4 images per side, same prompt and settings) the fixed blockout did not win on median verifier V: before 0.2712, after 0.4281. The silhouette term slightly favoured after: 0.7371 against 0.7499. The result is reported as-is in <a href="https://github.com/rmonsur/blendloop/blob/main/bench/generation_test/result.json">bench/generation_test/result.json</a>.</li>
   </ul>
   <h3>What to weigh before you adopt it</h3>
   <ul class="fact-list">
+    <li>The camera gap: BlendLoop does not move the camera. fSpy matches the camera to a still today. BlendLoop matches the objects and lights in front of it, and camera is the next edit family.</li>
     <li>It needs Blender 5.3 and a Fireworks API key, and you pay per run.</li>
     <li>It only moves objects and lights and adjusts shape keys and materials. It does not model, texture or add objects.</li>
     <li>It helps on about 4 tasks in 10, and placement is its weakest family (5 of 15).</li>
-    <li>One camera cannot see depth. On 9 of 30 tasks the picture matched better while the hidden 3D scene got further from the goal. Check Before/After: one Ctrl+Z undoes the whole run, and it only touches what you allow.</li>
+    <li>A limit, not the headline: the hidden 3D scene got worse on 9 of 30 tasks, against 11 of 30 for BlenderGym's AI judge. One camera cannot see depth, so on some tasks the picture matched better while the 3D got further from the goal. Check Before/After: one Ctrl+Z undoes the whole run, and it only touches what you allow.</li>
   </ul>
-  <p class="section-note">Source: <code>bench/value_audit.py</code> recomputes these from <code>bench/results/instances</code>. It is a post-hoc audit, not a pre-registered test.</p>
+  <p class="section-note">Sources: <code>bench/value_audit.py</code> recomputes these from <code>bench/results/instances</code>; it is a post-hoc audit, not a pre-registered test. The generation test is in <code>bench/generation_test</code>.</p>
 </section>
 
 <section class="home-section" aria-labelledby="results-title">
