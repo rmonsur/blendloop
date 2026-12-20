@@ -1,7 +1,7 @@
 {
   "results_schema_version": 1,
   "run_id": "blendloop-results",
-  "generated_utc": "2026-12-20T10:13:13Z",
+  "generated_utc": "2026-12-20T12:01:12Z",
   "n_instances": 40,
   "families": {
     "blend_shapes": 10,
@@ -403,6 +403,276 @@
       {
         "name": "BlenderGym paper: human baseline (published)",
         "score": "reported in paper"
+      }
+    ]
+  },
+  "post_freeze_placement": {
+    "label": "post-freeze",
+    "task_family": "placement",
+    "baseline": "S2b",
+    "candidate": "S2b-v2",
+    "n_paired": 15,
+    "improved": 4,
+    "unchanged": 9,
+    "worse": 2,
+    "median_ratio": {
+      "S2b": 1.0,
+      "S2b-v2": 1.0
+    },
+    "success": {
+      "S2b": 5,
+      "S2b-v2": 4
+    },
+    "stop_reasons": {
+      "S2b": {
+        "budget": 1,
+        "stall": 14
+      },
+      "S2b-v2": {
+        "budget": 3,
+        "stall": 12
+      }
+    },
+    "instances": [
+      {
+        "instance_id": "placement_0011",
+        "ratio": {
+          "S2b": 0.091737,
+          "S2b-v2": 0.091737
+        },
+        "success": {
+          "S2b": true,
+          "S2b-v2": true
+        },
+        "stop_reason": {
+          "S2b": "stall",
+          "S2b-v2": "stall"
+        },
+        "outcome": "unchanged"
+      },
+      {
+        "instance_id": "placement_0012",
+        "ratio": {
+          "S2b": 0.15484,
+          "S2b-v2": 0.080594
+        },
+        "success": {
+          "S2b": true,
+          "S2b-v2": true
+        },
+        "stop_reason": {
+          "S2b": "stall",
+          "S2b-v2": "budget"
+        },
+        "outcome": "improved"
+      },
+      {
+        "instance_id": "placement_0017",
+        "ratio": {
+          "S2b": 0.324155,
+          "S2b-v2": 0.047724
+        },
+        "success": {
+          "S2b": true,
+          "S2b-v2": true
+        },
+        "stop_reason": {
+          "S2b": "stall",
+          "S2b-v2": "stall"
+        },
+        "outcome": "improved"
+      },
+      {
+        "instance_id": "placement_0020",
+        "ratio": {
+          "S2b": 1.0,
+          "S2b-v2": 1.0
+        },
+        "success": {
+          "S2b": false,
+          "S2b-v2": false
+        },
+        "stop_reason": {
+          "S2b": "stall",
+          "S2b-v2": "stall"
+        },
+        "outcome": "unchanged"
+      },
+      {
+        "instance_id": "placement_0031",
+        "ratio": {
+          "S2b": 0.583121,
+          "S2b-v2": 1.0
+        },
+        "success": {
+          "S2b": true,
+          "S2b-v2": false
+        },
+        "stop_reason": {
+          "S2b": "stall",
+          "S2b-v2": "stall"
+        },
+        "outcome": "worse"
+      },
+      {
+        "instance_id": "placement_0033",
+        "ratio": {
+          "S2b": 1.0,
+          "S2b-v2": 1.0
+        },
+        "success": {
+          "S2b": false,
+          "S2b-v2": false
+        },
+        "stop_reason": {
+          "S2b": "stall",
+          "S2b-v2": "stall"
+        },
+        "outcome": "unchanged"
+      },
+      {
+        "instance_id": "placement_0035",
+        "ratio": {
+          "S2b": 0.964742,
+          "S2b-v2": 0.964742
+        },
+        "success": {
+          "S2b": true,
+          "S2b-v2": true
+        },
+        "stop_reason": {
+          "S2b": "budget",
+          "S2b-v2": "budget"
+        },
+        "outcome": "unchanged"
+      },
+      {
+        "instance_id": "placement_0036",
+        "ratio": {
+          "S2b": 1.174049,
+          "S2b-v2": 1.406128
+        },
+        "success": {
+          "S2b": false,
+          "S2b-v2": false
+        },
+        "stop_reason": {
+          "S2b": "stall",
+          "S2b-v2": "budget"
+        },
+        "outcome": "worse"
+      },
+      {
+        "instance_id": "placement_0037",
+        "ratio": {
+          "S2b": 1.0,
+          "S2b-v2": 1.0
+        },
+        "success": {
+          "S2b": false,
+          "S2b-v2": false
+        },
+        "stop_reason": {
+          "S2b": "stall",
+          "S2b-v2": "stall"
+        },
+        "outcome": "unchanged"
+      },
+      {
+        "instance_id": "placement_0038",
+        "ratio": {
+          "S2b": 1.0,
+          "S2b-v2": 1.0
+        },
+        "success": {
+          "S2b": false,
+          "S2b-v2": false
+        },
+        "stop_reason": {
+          "S2b": "stall",
+          "S2b-v2": "stall"
+        },
+        "outcome": "unchanged"
+      },
+      {
+        "instance_id": "placement_0039",
+        "ratio": {
+          "S2b": 1.063407,
+          "S2b-v2": 1.0
+        },
+        "success": {
+          "S2b": false,
+          "S2b-v2": false
+        },
+        "stop_reason": {
+          "S2b": "stall",
+          "S2b-v2": "stall"
+        },
+        "outcome": "improved"
+      },
+      {
+        "instance_id": "placement_0042",
+        "ratio": {
+          "S2b": 1.0,
+          "S2b-v2": 1.0
+        },
+        "success": {
+          "S2b": false,
+          "S2b-v2": false
+        },
+        "stop_reason": {
+          "S2b": "stall",
+          "S2b-v2": "stall"
+        },
+        "outcome": "unchanged"
+      },
+      {
+        "instance_id": "placement_0045",
+        "ratio": {
+          "S2b": 1.0,
+          "S2b-v2": 1.0
+        },
+        "success": {
+          "S2b": false,
+          "S2b-v2": false
+        },
+        "stop_reason": {
+          "S2b": "stall",
+          "S2b-v2": "stall"
+        },
+        "outcome": "unchanged"
+      },
+      {
+        "instance_id": "placement_0048",
+        "ratio": {
+          "S2b": 1.0,
+          "S2b-v2": 1.0
+        },
+        "success": {
+          "S2b": false,
+          "S2b-v2": false
+        },
+        "stop_reason": {
+          "S2b": "stall",
+          "S2b-v2": "stall"
+        },
+        "outcome": "unchanged"
+      },
+      {
+        "instance_id": "placement_0049",
+        "ratio": {
+          "S2b": 1.19901,
+          "S2b-v2": 1.0
+        },
+        "success": {
+          "S2b": false,
+          "S2b-v2": false
+        },
+        "stop_reason": {
+          "S2b": "stall",
+          "S2b-v2": "stall"
+        },
+        "outcome": "improved"
       }
     ]
   }

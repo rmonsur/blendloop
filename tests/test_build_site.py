@@ -184,6 +184,46 @@ def test_misses_gallery_present(index_html, mock_summary):
         assert miss["root_cause"] in index_html
 
 
+def test_post_freeze_placement_comparison_rendered_when_present(tmp_path):
+    copy = tmp_path / "results"
+    shutil.copytree(MOCK_RESULTS, copy)
+    summary_path = copy / "summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    summary["post_freeze_placement"] = {
+        "label": "post-freeze",
+        "task_family": "placement",
+        "baseline": "S2b",
+        "candidate": "S2b-v2",
+        "n_paired": 1,
+        "improved": 1,
+        "unchanged": 0,
+        "worse": 0,
+        "median_ratio": {"S2b": 0.5, "S2b-v2": 0.3},
+        "success": {"S2b": 1, "S2b-v2": 1},
+        "stop_reasons": {"S2b": {"stall": 1}, "S2b-v2": {"budget": 1}},
+        "instances": [
+            {
+                "instance_id": "placement_0011",
+                "ratio": {"S2b": 0.5, "S2b-v2": 0.3},
+                "success": {"S2b": True, "S2b-v2": True},
+                "stop_reason": {"S2b": "stall", "S2b-v2": "budget"},
+                "outcome": "improved",
+            }
+        ],
+    }
+    summary_path.write_text(json.dumps(summary), encoding="utf-8")
+    index = build(copy, tmp_path / "dist", addon_zip=False, demo_dir=False)
+    text = index.read_text(encoding="utf-8")
+    assert "post-freeze" in text.lower()
+    assert "S2b-v2" in text
+    assert "placement_0011" in text
+    assert "improved" in text and "stall" in text and "budget" in text
+
+
+def test_post_freeze_block_absent_on_mock(index_html):
+    assert "post-freeze" not in index_html.lower()
+
+
 def test_navigation_tabs_present(index_html):
     for section_id in ("hero", "explorer", "race", "results", "misses"):
         assert f'id="{section_id}"' in index_html

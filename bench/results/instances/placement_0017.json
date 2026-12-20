@@ -252,6 +252,37 @@
           "deepseek-v4p1-flash-1214-ultrafast": 12
         }
       }
+    },
+    "S2b-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 0.047723600328218,
+      "success": true,
+      "est_usd_total": 0.077932418,
+      "final_param_error": 0.04629988669532567,
+      "best_edits": [
+        {
+          "object": "Book",
+          "op": "set_transform",
+          "location": [
+            0.7,
+            -0.04,
+            0.46
+          ]
+        }
+      ],
+      "stop_reason": "stall",
+      "rounds": 6,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 6,
+        "prompt_tokens": 108650,
+        "cached_tokens": 80024,
+        "invalid_rounds": 4,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214-ultrafast": 6
+        }
+      }
     }
   },
   "race": {

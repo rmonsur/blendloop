@@ -189,6 +189,27 @@
           "glm-5p3-flash": 8
         }
       }
+    },
+    "S2b-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.0,
+      "success": false,
+      "est_usd_total": 0.046246227,
+      "final_param_error": 9.027807345321056,
+      "best_edits": [],
+      "stop_reason": "stall",
+      "rounds": 3,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 3,
+        "prompt_tokens": 171881,
+        "cached_tokens": 141336,
+        "invalid_rounds": 2,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214-ultrafast": 3
+        }
+      }
     }
   },
   "race": {

@@ -266,6 +266,31 @@ ran `deepseek-v4p1-flash-1214` (standard) and S4 ran
 `glm-5p3`, 1 `kimi-k3p1-pro-ultrafast`. All calls used the fixed control
 `reasoning_effort: "low"`, `max_tokens: 4096` (S1 plug-in 8000).
 
+### Post-freeze placement check: S2b vs S2b-v2 (15 pre-registered Placement instances)
+
+Amendment 2 (`bench/PROTOCOL.md`) changed the loop (round-outcome feedback in
+the next round message + 0.01% stall threshold). S2b-v2 was run on the same 15
+pre-registered Placement instances with the same goals, verifier weights,
+model (`auto`), `reasoning_effort: "low"`, micro-polish and 60 s budget.
+Results are stored under `per_system["S2b-v2"]` in
+`bench/results/instances/*.json`; S2b rows and the headline tables above are
+unchanged. Machine-readable block: `summary.json -> post_freeze_placement`.
+
+| Check | Instances | Improved / unchanged / worse | Median ratio S2b -> S2b-v2 | Success S2b -> S2b-v2 | Stop reasons S2b | Stop reasons S2b-v2 |
+| :--- | ---: | :---: | :---: | :---: | :--- | :--- |
+| post-freeze, placement only | 15 | 4 / 9 / 2 | 1.000 -> 1.000 | 5/15 -> 4/15 | stall 14, budget 1 | stall 12, budget 3 |
+
+S2b-v2 did **not** improve the Placement split. Wins: placement_0012
+0.155 -> 0.081, placement_0017 0.324 -> 0.048, placement_0039 1.063 -> 1.000
+and placement_0049 1.199 -> 1.000 (the last two only avoided a worse-than-start
+move; success stays no). Losses: placement_0031 0.583 -> 1.000 (success lost;
+no accepted edit) and placement_0036 1.174 -> 1.406 (moved and scaled the
+sofa). Nine instances tied (including placement_0011 and placement_0035, whose
+identical edits differ by < 1e-6 float noise). 55 rounds total, $0.711;
+served-model mix: 52 `deepseek-v4p1-flash-1214-ultrafast`, 3 `glm-5p3-flash`
+(text-only model routed by `auto` on placement_0011, placement_0036,
+placement_0039).
+
 ### Disclosures and amendments
 
 **Amendment 1 (2026-12-20, post-run, disclosed): light energy error
@@ -470,9 +495,10 @@ with 30-second install steps.
   (`stop_reason = "stall"`, `best_edits = []`): the loop found nothing better
   than the start scene within its 3-round stall window. These pre-freeze S2b
   results were run before Amendment 2 (S2b-v2: round-outcome feedback in the
-  prompt + 0.01% stall threshold) and are kept untouched; the locked voxel
-  demo was re-run under S2b-v2 (`out-post-freeze/`) and the bench runner
-  accepts `--system S2b-v2` for a placement re-run.
+  prompt + 0.01% stall threshold) and are kept untouched. The S2b-v2 Placement
+  re-run is reported above: 4 improved / 9 unchanged / 2 worse, success
+  5/15 -> 4/15 (the loop change helped the locked voxel demo 1/5 -> 3/5 but
+  did not improve the benchmark Placement split).
 - **Output cap on reasoning models:** with `reasoning_effort: "low"` and
   `max_tokens: 4096` (8,000 in the S1 plug-in, 8,192 in the voxel demo) the
   served model still occasionally truncates multi-image rounds; those rounds

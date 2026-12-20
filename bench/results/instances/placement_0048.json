@@ -187,6 +187,27 @@
           "deepseek-v4p1-flash-1214-ultrafast": 140
         }
       }
+    },
+    "S2b-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.0,
+      "success": false,
+      "est_usd_total": 0.05446890299999999,
+      "final_param_error": 5.850615550582816,
+      "best_edits": [],
+      "stop_reason": "stall",
+      "rounds": 3,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 3,
+        "prompt_tokens": 131345,
+        "cached_tokens": 86004,
+        "invalid_rounds": 3,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214-ultrafast": 3
+        }
+      }
     }
   },
   "race": {

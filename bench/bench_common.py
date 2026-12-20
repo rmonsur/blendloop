@@ -259,6 +259,7 @@ def _ablation_row(record: Dict[str, Any]) -> Dict[str, Any]:
         "est_usd_total": (record.get("final") or {}).get("est_usd_total"),
         "final_param_error": ((record.get("param_errors") or {}).get("final") or {}).get("total"),
         "best_edits": list(record.get("best_edits") or []),
+        "stop_reason": record.get("stop_reason"),
         "rounds": (record.get("final") or {}).get("rounds_completed"),
         "b6_heldout": record.get("b6_heldout"),
         "telemetry": _round_telemetry(record.get("rounds") or []),

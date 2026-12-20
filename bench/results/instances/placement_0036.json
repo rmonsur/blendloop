@@ -257,6 +257,43 @@
           "deepseek-v4p1-flash-1214-ultrafast": 20
         }
       }
+    },
+    "S2b-v2": {
+      "b1_photometric": null,
+      "b1_clip": null,
+      "improvement_ratio": 1.4061276686465913,
+      "success": false,
+      "est_usd_total": 0.061416351,
+      "final_param_error": 3.4470634782982357,
+      "best_edits": [
+        {
+          "object": "sofa",
+          "op": "set_transform",
+          "scale": [
+            0.85,
+            0.85,
+            0.85
+          ],
+          "location": [
+            -0.11,
+            -1.0349999999999995,
+            0.7860000000000004
+          ]
+        }
+      ],
+      "stop_reason": "budget",
+      "rounds": 5,
+      "b6_heldout": null,
+      "telemetry": {
+        "rounds_total": 5,
+        "prompt_tokens": 300063,
+        "cached_tokens": 238968,
+        "invalid_rounds": 1,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214-ultrafast": 4,
+          "glm-5p3-flash": 1
+        }
+      }
     }
   },
   "race": {

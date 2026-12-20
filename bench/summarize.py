@@ -28,7 +28,6 @@ SYSTEM_LABELS = {
     "S1": "AI Verifier (BlenderGym default)",
     "S2a": "Deterministic VLM-only",
     "S2b": "Deterministic + Stage-2 Micro-Polish",
-    "S2b-v2": "S2b + round-outcome feedback + stall fix",
     "S3": "Standard speed (60 s race)",
     "S4": "Ultra-fast (60 s race)",
 }
@@ -37,6 +36,7 @@ from bench.summary_sections import (
     HYPOTHESIS_STATEMENTS,
     build_hypotheses,
     build_misses,
+    build_post_freeze_comparison,
     build_ttft_curve,
     load_eval_scores,
 )
@@ -163,7 +163,7 @@ def _metrics_for_system(
         metrics["B1_photometric"] = _round(statistics.mean(photometrics))
         metrics["B1_clip"] = _round(statistics.mean(clips))
         metrics["B1_chamfer"] = None
-    elif system in ("S1", "S2a", "S2b", "S2b-v2"):
+    elif system in ("S1", "S2a", "S2b"):
         metrics["B1_photometric"] = None
         metrics["B1_clip"] = None
         metrics["B1_chamfer"] = None
@@ -178,7 +178,7 @@ def _metrics_for_system(
         metrics["B6_heldout_photometric"] = _round(statistics.mean(heldout_photometrics))
     if heldout_ious:
         metrics["B6_silhouette_iou"] = _round(statistics.mean(heldout_ious))
-    if system in ("S1", "S2a", "S2b", "S2b-v2", "S3", "S4"):
+    if system in ("S1", "S2a", "S2b", "S3", "S4"):
         solved = sum(1 for s in successes if s)
         metrics["B7_usd_total"] = _round(usd_total)
         metrics["B7_usd_per_solved_scene"] = _round(usd_total / solved) if solved else None
@@ -201,7 +201,7 @@ def _add_final_param_error(
     system: str, records: List[Dict[str, Any]], metrics: Dict[str, Any]
 ) -> Dict[str, Any]:
     """Median final B2 parameter error for the S2a/S2b rows (same records)."""
-    if system not in ("S2a", "S2b", "S2b-v2"):
+    if system not in ("S2a", "S2b"):
         return metrics
     final_errors = []
     for record in records:
@@ -258,7 +258,7 @@ def build_summary(
                 rows[system] = _add_final_param_error(system, family_records, metrics)
         if rows:
             family_breakdown[family] = rows
-    return {
+    summary = {
         "results_schema_version": RESULTS_SCHEMA_VERSION,
         "run_id": run_id,
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -272,6 +272,10 @@ def build_summary(
         "misses": build_misses(p0_records),
         "context_b8": CONTEXT_B8,
     }
+    post_freeze = build_post_freeze_comparison(records)
+    if post_freeze:
+        summary["post_freeze_placement"] = post_freeze
+    return summary
 
 
 def summarize(

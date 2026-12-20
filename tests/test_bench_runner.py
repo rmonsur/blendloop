@@ -209,6 +209,60 @@ def test_build_summary_hypothesis_verdicts():
     assert summary["systems"]["S4"]["metrics"]["B5_final_param_error"] == pytest.approx(0.2)
 
 
+def test_build_summary_post_freeze_placement_comparison():
+    records = [
+        _summary_record(
+            instance_id="placement_0011", improvement_ratio=0.5, success=True, stop_reason="stall",
+            per_system={
+                "S2b": {"improvement_ratio": 0.5, "success": True},
+                "S2b-v2": {"improvement_ratio": 0.3, "success": True, "stop_reason": "budget"},
+            },
+        ),
+        _summary_record(
+            instance_id="placement_0012", improvement_ratio=0.5, success=True, stop_reason="stall",
+            per_system={
+                "S2b": {"improvement_ratio": 0.5, "success": True},
+                # same edit, float noise below 1e-6 -> unchanged
+                "S2b-v2": {"improvement_ratio": 0.500000002, "success": True, "stop_reason": "stall"},
+            },
+        ),
+        _summary_record(
+            instance_id="placement_0017", improvement_ratio=1.0, success=False, stop_reason="stall",
+            per_system={
+                "S2b": {"improvement_ratio": 1.0, "success": False},
+                "S2b-v2": {"improvement_ratio": 1.2, "success": False, "stop_reason": "stall"},
+            },
+        ),
+        _summary_record(
+            instance_id="lighting_0008", task_family="lighting", improvement_ratio=0.8, success=True,
+            stop_reason="budget",
+            per_system={"S2b": {"improvement_ratio": 0.8, "success": True}},
+        ),
+    ]
+    summary = build_summary(records)
+    block = summary["post_freeze_placement"]
+    assert block["label"] == "post-freeze"
+    assert block["baseline"] == "S2b" and block["candidate"] == "S2b-v2"
+    assert block["task_family"] == "placement"
+    assert block["n_paired"] == 3
+    assert (block["improved"], block["unchanged"], block["worse"]) == (1, 1, 1)
+    assert block["median_ratio"]["S2b"] == pytest.approx(0.5)
+    assert block["median_ratio"]["S2b-v2"] == pytest.approx(0.5)
+    assert block["success"] == {"S2b": 2, "S2b-v2": 2}
+    assert block["stop_reasons"]["S2b"] == {"stall": 3}
+    assert block["stop_reasons"]["S2b-v2"] == {"budget": 1, "stall": 2}
+    first = block["instances"][0]
+    assert first["instance_id"] == "placement_0011"
+    assert first["outcome"] == "improved"
+    assert first["stop_reason"] == {"S2b": "stall", "S2b-v2": "budget"}
+    assert "S2b-v2" not in summary["systems"]
+
+
+def test_build_summary_omits_post_freeze_block_without_s2b_v2():
+    summary = build_summary([_summary_record()])
+    assert "post_freeze_placement" not in summary
+
+
 # ---------------------------------------------------------------------------
 # bench/heldout_view.py pure helpers
 # ---------------------------------------------------------------------------
@@ -311,9 +365,11 @@ def test_ablation_row_keeps_best_edits_for_recomputation():
     record = _record("S2b", ratio=0.3)
     record["best_edits"] = [{"op": "set_transform", "object": "Chair", "location": [0.1, 0, 0]}]
     record["param_errors"] = {"final": {"total": 0.3}}
+    record["stop_reason"] = "budget"
     merged = run_loop.merge_system_record({"instance_id": "placement_0011", "system": "S2a"}, record)
     assert merged["per_system"]["S2b"]["best_edits"] == record["best_edits"]
     assert merged["per_system"]["S2b"]["final_param_error"] == pytest.approx(0.3)
+    assert merged["per_system"]["S2b"]["stop_reason"] == "budget"
 
 
 # ---------------------------------------------------------------------------

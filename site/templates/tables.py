@@ -74,6 +74,62 @@ def _model_mix(summary):
     return f'  <div class="model-mix-block"><h3>Nexus model mix (<code>response.model</code>)</h3><ul>{"".join(items)}</ul></div>'
 
 
+def _stop_summary(counts):
+    if not counts:
+        return "-"
+    return ", ".join(f"{reason} {count}" for reason, count in sorted(counts.items()))
+
+
+def _post_freeze_section(summary):
+    block = summary.get("post_freeze_placement")
+    if not block:
+        return ""
+    base = block.get("baseline", "S2b")
+    cand = block.get("candidate", "S2b-v2")
+    label = block.get("label", "post-freeze")
+    n_paired = int(block.get("n_paired", 0))
+    median = block.get("median_ratio") or {}
+    success = block.get("success") or {}
+    stops = block.get("stop_reasons") or {}
+    instance_rows = []
+    for item in block.get("instances", []):
+        ratio = item.get("ratio") or {}
+        ok = item.get("success") or {}
+        stop = item.get("stop_reason") or {}
+        instance_rows.append(
+            f'<tr><th scope="row">{util.esc(item.get("instance_id", ""))}</th>'
+            f'<td class="num">{util.esc(util.fmt_num(ratio.get(base), 3))}</td>'
+            f'<td class="num">{util.esc(util.fmt_num(ratio.get(cand), 3))}</td>'
+            f'<td>{util.esc(item.get("outcome", ""))}</td>'
+            f'<td>{util.esc(util.fmt_num(ok.get(base)))} &rarr; {util.esc(util.fmt_num(ok.get(cand)))}</td>'
+            f'<td>{util.esc(stop.get(base) or "-")} &rarr; {util.esc(stop.get(cand) or "-")}</td></tr>'
+        )
+    summary_row = (
+        f'<tr><th scope="row">{util.esc(label)} placement</th>'
+        f'<td class="num">{n_paired}</td>'
+        f'<td class="num">{int(block.get("improved", 0))} / {int(block.get("unchanged", 0))} / {int(block.get("worse", 0))}</td>'
+        f'<td class="num">{util.esc(util.fmt_num(median.get(base), 3))} &rarr; {util.esc(util.fmt_num(median.get(cand), 3))}</td>'
+        f'<td class="num">{int(success.get(base, 0))}/{n_paired} &rarr; {int(success.get(cand, 0))}/{n_paired}</td>'
+        f'<td>{util.esc(_stop_summary(stops.get(base)))}</td>'
+        f'<td>{util.esc(_stop_summary(stops.get(cand)))}</td></tr>'
+    )
+    return f"""  <h3>{util.esc(label)} check: {util.esc(base)} vs {util.esc(cand)} (placement only)</h3>
+  <div class="table-scroll">
+    <table class="post-freeze-table">
+      <caption>{util.esc(label)} S2b vs S2b-v2 on the {n_paired} pre-registered placement instances (same goals, verifier, model and 60 s budget). Lower ratio is better; every instance is listed, misses included as-is.</caption>
+      <thead><tr><th scope="col">Check</th><th scope="col">N</th><th scope="col">Improved / unchanged / worse</th><th scope="col">Median ratio {util.esc(base)} &rarr; {util.esc(cand)}</th><th scope="col">Success {util.esc(base)} &rarr; {util.esc(cand)}</th><th scope="col">Stop reasons {util.esc(base)}</th><th scope="col">Stop reasons {util.esc(cand)}</th></tr></thead>
+      <tbody>{summary_row}</tbody>
+    </table>
+  </div>
+  <div class="table-scroll">
+    <table class="post-freeze-instances-table">
+      <caption>{util.esc(label)} per-instance placement results</caption>
+      <thead><tr><th scope="col">Instance</th><th scope="col">{util.esc(base)} ratio</th><th scope="col">{util.esc(cand)} ratio</th><th scope="col">Outcome</th><th scope="col">Success {util.esc(base)} &rarr; {util.esc(cand)}</th><th scope="col">Stop {util.esc(base)} &rarr; {util.esc(cand)}</th></tr></thead>
+      <tbody>{"".join(instance_rows)}</tbody>
+    </table>
+  </div>"""
+
+
 def _hypotheses(summary):
     cards = []
     for hyp_id, hyp in summary.get("hypotheses", {}).items():
@@ -163,6 +219,7 @@ def render_tables(summary):
   <h3>B1-B8 metrics</h3>
 {_metrics_table(summary)}
 {_model_mix(summary)}
+{_post_freeze_section(summary)}
   <h3>H1-H4 pre-registered hypotheses</h3>
   <div class="hypothesis-grid">
 {_hypotheses(summary)}

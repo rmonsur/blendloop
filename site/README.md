@@ -119,7 +119,7 @@ Required fields marked `*`. Optional fields may be omitted or `null`.
 | `success`* | bool | B3: `improvement_ratio < 1.0` |
 | `b1` | object | official BlenderGym scores: `{ "photometric", "clip_similarity", "chamfer" }` (`chamfer` may be null) |
 | `b6_heldout` | object \| null | `{ "photometric", "silhouette_iou" }` from the unseen camera |
-| `per_system` | object | `{ "S1": {...}, "S2a": {...}, "S2b": {...} }` compact ablation rows: `b1_photometric`, `b1_clip`, `improvement_ratio`, `success`, `est_usd_total` |
+| `per_system` | object | `{ "S1": {...}, "S2a": {...}, "S2b": {...}, "S2b-v2": {...} }` compact ablation rows: `b1_photometric`, `b1_clip`, `improvement_ratio`, `success`, `est_usd_total`, `stop_reason` |
 | `race` | object \| null | only on S3/S4 race instances: `{ "budget_s": 60, "S3": {"model", "rounds", "series": [[t_s, param_error], ...]}, "S4": {...} }` |
 
 ### Artifact 3 — run summary (`summary.json`)
@@ -138,6 +138,7 @@ Required fields marked `*`. Optional fields may be omitted or `null`.
 | `misses` | array | up to 5 worst failures: `{ "instance_id", "task_family", "tag", "root_cause", "improvement_ratio", "images": {"start","goal","final"} }`; tags: `perspective-ambiguity`, `specular-local-minimum`, `invalid-json`, `occlusion-trap` |
 | `context_b8` | object | published BlenderGym leaderboard / human baseline, labeled external context: `{ "note", "rows": [{ "name", "score" }] }` |
 | `photo_to_scene` | array (optional) | qualitative Photo-to-Scene gallery tab; each entry `{ "title", "reference_image", "final_render", "note", "model", "est_usd", "rounds" }` (image paths relative to results root). Absent or empty -> graceful empty state. Optional richer fields turn an entry into a curtain-wipe + round-scrubber showcase: `kind`, `edit_description`, `start_image`, `improvement_ratio`, `success`, `param_errors` (start/final), `cache_hit_pct`, `wall_clock_s`, `stop_reason`, `caveats` (list of strings), `rounds_data` (list of round records with the same fields as Artifact 1). |
+| `post_freeze_placement` | object (optional) | paired baseline-vs-candidate family check rendered as a post-freeze table: `{ "label": "post-freeze", "task_family": "placement", "baseline": "S2b", "candidate": "S2b-v2", "n_paired", "improved", "unchanged", "worse", "median_ratio": {baseline, candidate}, "success": {baseline, candidate}, "stop_reasons": {baseline: {reason: n}, candidate: {...}}, "instances": [{ "instance_id", "ratio": {...}, "success": {...}, "stop_reason": {...}, "outcome": "improved"\|"unchanged"\|"worse" }] }`. Absent -> section not rendered. |
 
 ### Metric IDs inside `systems[*].metrics` (B1–B8)
 

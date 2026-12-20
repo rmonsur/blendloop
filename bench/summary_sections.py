@@ -176,6 +176,107 @@ def build_ttft_curve(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     ]
 
 
+POST_FREEZE_LABEL = "post-freeze"
+POST_FREEZE_FAMILY = "placement"
+POST_FREEZE_BASELINE = "S2b"
+POST_FREEZE_CANDIDATE = "S2b-v2"
+# Ratios are reported to 6 decimals; smaller differences are float noise.
+RATIO_EPSILON = 1e-6
+
+
+def _ratio_of(row: Optional[Dict[str, Any]]) -> Optional[float]:
+    value = (row or {}).get("improvement_ratio")
+    return None if value is None else float(value)
+
+
+def _stop_reason_of(record: Dict[str, Any], row: Dict[str, Any], system: str) -> Optional[str]:
+    value = row.get("stop_reason")
+    if value:
+        return str(value)
+    if record.get("system") == system:
+        return record.get("stop_reason")
+    return None
+
+
+def _reason_counts(reasons: List[Optional[str]]) -> Dict[str, int]:
+    counts: Dict[str, int] = {}
+    for reason in reasons:
+        if reason is not None:
+            counts[reason] = counts.get(reason, 0) + 1
+    return dict(sorted(counts.items()))
+
+
+def build_post_freeze_comparison(
+    records: List[Dict[str, Any]],
+    family: str = POST_FREEZE_FAMILY,
+    baseline: str = POST_FREEZE_BASELINE,
+    candidate: str = POST_FREEZE_CANDIDATE,
+    label: str = POST_FREEZE_LABEL,
+) -> Optional[Dict[str, Any]]:
+    """Paired S2b vs S2b-v2 comparison on one family, misses included as-is."""
+    instances: List[Dict[str, Any]] = []
+    base_ratios: List[float] = []
+    cand_ratios: List[float] = []
+    base_stops: List[Optional[str]] = []
+    cand_stops: List[Optional[str]] = []
+    improved = unchanged = worse = 0
+    base_success = cand_success = 0
+    for record in records:
+        if (record.get("task_family") or "") != family:
+            continue
+        rows = record.get("per_system") or {}
+        base_row, cand_row = rows.get(baseline), rows.get(candidate)
+        if base_row is None or cand_row is None:
+            continue
+        base_ratio, cand_ratio = _ratio_of(base_row), _ratio_of(cand_row)
+        if base_ratio is None or cand_ratio is None:
+            continue
+        if cand_ratio < base_ratio - RATIO_EPSILON:
+            outcome = "improved"
+            improved += 1
+        elif cand_ratio > base_ratio + RATIO_EPSILON:
+            outcome = "worse"
+            worse += 1
+        else:
+            outcome = "unchanged"
+            unchanged += 1
+        base_ok, cand_ok = bool(base_row.get("success")), bool(cand_row.get("success"))
+        base_success += int(base_ok)
+        cand_success += int(cand_ok)
+        base_stop = _stop_reason_of(record, base_row, baseline)
+        cand_stop = _stop_reason_of(record, cand_row, candidate)
+        base_stops.append(base_stop)
+        cand_stops.append(cand_stop)
+        base_ratios.append(base_ratio)
+        cand_ratios.append(cand_ratio)
+        instances.append({
+            "instance_id": record["instance_id"],
+            "ratio": {baseline: round(base_ratio, 6), candidate: round(cand_ratio, 6)},
+            "success": {baseline: base_ok, candidate: cand_ok},
+            "stop_reason": {baseline: base_stop, candidate: cand_stop},
+            "outcome": outcome,
+        })
+    if not instances:
+        return None
+    return {
+        "label": label,
+        "task_family": family,
+        "baseline": baseline,
+        "candidate": candidate,
+        "n_paired": len(instances),
+        "improved": improved,
+        "unchanged": unchanged,
+        "worse": worse,
+        "median_ratio": {
+            baseline: round(statistics.median(base_ratios), 6),
+            candidate: round(statistics.median(cand_ratios), 6),
+        },
+        "success": {baseline: base_success, candidate: cand_success},
+        "stop_reasons": {baseline: _reason_counts(base_stops), candidate: _reason_counts(cand_stops)},
+        "instances": instances,
+    }
+
+
 def build_misses(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     failed = [r for r in records if not r.get("success")]
     failed.sort(key=lambda r: float(r.get("improvement_ratio") or 0.0), reverse=True)
