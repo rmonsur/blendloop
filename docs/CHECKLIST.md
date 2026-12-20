@@ -142,18 +142,27 @@ All findings from the security and code reviews were fixed TDD-style and pushed.
 
 ## Phase 3 - Overnight eval (unattended, Dec 20 01:00-08:00 UTC)
 
-- [ ] Check Nexus pass % used before launching; shrink list from tail if needed
-- [ ] S2b then S2a across pre-registered instances, resumable runner, JSON per instance
+- [x] Check Nexus pass % used before launching; shrink list from tail if needed
+  - Notes: full 30-instance list run (15 Placement + 15 Lighting, SEED=20261219); list not truncated.
+- [x] S2b then S2a across pre-registered instances, resumable runner, JSON per instance
+  - Notes: S2b 30/30 banked; S2a re-run once under the Amendment 1 energy metric (30/30) — see `bench/PROTOCOL.md` Amendment 1.
 - [ ] Official `evaluation.py` + `param_error.py` + B2/B3 banked into `bench/results/`
-- [ ] B6 held-out novel-view scores
-- [ ] Morning audit: exact N, failures categorized
+  - Notes: B2/B3 banked for all systems; B1 official Cycles renders + `evaluation.py` are **still running** — left unticked and marked "pending official evaluation (running)" in the README (no numbers guessed).
+- [x] B6 held-out novel-view scores
+  - Notes: S2b held-out photometric 0.0121, silhouette IoU 0.982.
+- [x] Morning audit: exact N, failures categorized
+  - Notes: N = 30 (15 + 15). Misses tagged (`invalid-json`, `perspective-ambiguity`) in `bench/results/summary.json`; 7 Placement ratio-1.000 cases confirmed as `stop_reason="stall"`, `best_edits=[]`.
 
 ## Phase 4 - S1 race + site live (Dec 20 08:00-17:00 UTC)
 
-- [ ] S1 official AI-verifier run on identical instances (H1)
-- [ ] S3 vs S4 60 s speed race (H2)
-- [ ] `site/` rebuilt from real `bench/results/*.json`; deploy GitHub Pages; incognito verify
-- [ ] README: pitch, numbers, honest misses, install, reproduce, limits, credits (BlenderGym authors, no vendored code)
+- [x] S1 official AI-verifier run on identical instances (H1)
+  - Notes: S1 30/30; success 14/30 (46.7%), median ratio 1.000, $5.40 total ($0.386/solved), cache 40.7%, invalid JSON 0%. H1 FAIL (tie on median ratio; S1 edged S2a 12/30 and S2b 13/30 on success rate).
+- [x] S3 vs S4 60 s speed race (H2)
+  - Notes: S4 4.0 median rounds / 10.13 median final B2 error vs S3 3.5 / 12.79; S3 $0.31, S4 $1.11. H2 PASS.
+- [x] `site/` rebuilt from real `bench/results/*.json`; deploy GitHub Pages; incognito verify
+  - Notes: site rebuilt from the 30 real instances and deployed at https://rmonsur.github.io/blendloop/ (mock data no longer shown); voxel diorama wired into the Photo-to-Scene tab. Incognito check is a human step before submission.
+- [x] README: pitch, numbers, honest misses, install, reproduce, limits, credits (BlenderGym authors, no vendored code)
+  - Notes: README updated with real H1-H4 verdicts (H1/H3/H4 FAIL, H2 PASS), B2-B8 numbers, Amendment 1 old-vs-new table, mixed-speed disclosure, placement stall finding, lighting_0036 diagnosis, honest misses table, voxel diorama showcase, live explorer URL; B1 left "pending official evaluation (running)".
 
 ## Phase 5 - Video + submission (Dec 20 17:00 -> Dec 21 04:00 UTC)
 

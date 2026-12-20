@@ -193,29 +193,101 @@ $0.15 / $0.003 / $0.60; ultra-fast $0.375 / $0.007 / $1.50.
 
 ### Hypotheses
 
-| ID | Hypothesis | Verdict |
-| :--- | :--- | :--- |
-| **H1** | S2a (deterministic verifier) has a lower median B2 improvement ratio than S1 (AI verifier) at equal budget | TBD after overnight run |
-| **H2** | S4 (ultra-fast) beats S3 (standard) on B2 and completed rounds at equal 60 s budget | TBD after overnight run |
-| **H3** | S2b (VLM + micro-polish) beats S2a (VLM-only) on median B2 parameter error with < 3 s extra wall clock | TBD after overnight run |
-| **H4** | S2b improves over the start scene (B3) on at least 65% of evaluated instances | TBD after overnight run |
+| ID | Hypothesis | Verdict | Result (30 instances) |
+| :--- | :--- | :--- | :--- |
+| **H1** | S2a (deterministic verifier) has a lower median B2 improvement ratio than S1 (AI verifier) at equal budget | **FAIL** | Median ratio tie: S2a 1.000 vs S1 1.000. Success rate: S1 14/30 (46.7%) vs S2a 12/30 (40.0%), S2b 13/30 (43.3%). Honest finding: the AI judge edged the deterministic verifier on success rate at this budget. |
+| **H2** | S4 (ultra-fast) beats S3 (standard) on B2 and completed rounds at equal 60 s budget | **PASS** | S4: 4.0 median rounds / 10.13 median final B2 error; S3: 3.5 rounds / 12.79 error. Cost: S3 $0.31, S4 $1.11. |
+| **H3** | S2b (VLM + micro-polish) beats S2a (VLM-only) on median B2 parameter error with < 3 s extra wall clock | **FAIL** | S2b median final B2 error 13.25 vs S2a 10.36 (micro-polish did not lower the median at this budget). |
+| **H4** | S2b improves over the start scene (B3) on at least 65% of evaluated instances | **FAIL** | 43.3% (13/30) improved, below the 65% threshold. |
 
 Every outcome is reported verbatim, including misses (failed tasks, invalid
 JSON rate, perspective-ambiguity traps, cases where the deterministic verifier
-picked wrong).
+picked wrong). All four verdicts are taken from `bench/results/summary.json`
+(30/30 pre-registered instances, 15 Placement + 15 Lighting).
 
 ### Metrics (all reported regardless of outcome)
 
-| ID | Metric | External judge | Result |
+| ID | Metric | External judge | Result (30 instances) |
 | :--- | :--- | :--- | :--- |
-| **B1** | BlenderGym official photometric loss, CLIP similarity, chamfer distance | `evaluation.py` + Stanford goal scenes | TBD |
-| **B2** | 3D parameter error vs hidden goal script: placement position (m) / rotation (deg); light colour (RGB distance), energy (relative %), position (m), rotation (deg); shape-key absolute error | Hidden goal scripts | TBD |
-| **B3** | Success rate: share of instances where final B2 error < start B2 error | Same | TBD |
-| **B4** | Verifier + hybrid ablation: B1-B3 for S1 vs S2a vs S2b at equal generator and budget | Same | TBD |
-| **B5** | Speed race: B1-B3 and completed rounds for S3 vs S4 at fixed 60 s budget | Same | TBD |
-| **B6** | Held-out novel-view check: photometric + depth/silhouette score from a second camera the loop never saw | Rendered from hidden goal scenes | TBD |
-| **B7** | Economics and telemetry: USD per solved scene, total tokens, prompt-cache hit %, TTFT round 1 vs round N, tok/s, `response.model` mix, invalid-JSON rate | Fireworks API telemetry and billing | TBD |
-| **B8** | Context: published BlenderGym leaderboard and human baseline (external context, different time and model versions) | CVPR 2025 paper | TBD |
+| **B1** | BlenderGym official photometric loss, CLIP similarity, chamfer distance | `evaluation.py` + Stanford goal scenes | **Pending official evaluation (running)** — Cycles renders in progress; no numbers guessed. Chamfer is not implemented upstream (`null`). |
+| **B2** | 3D parameter error vs hidden goal script: placement position (m) / rotation (deg); light colour (RGB distance), energy (relative %), position (m), rotation (deg); shape-key absolute error | Hidden goal scripts | Median improvement ratio: S1 1.000, S2a 1.000, S2b 1.000 (after Amendment 1). Median final B2 error: S2a 10.36, S2b 13.25, S3 12.79, S4 10.13. |
+| **B3** | Success rate: share of instances where final B2 error < start B2 error | Same | S1 14/30 (46.7%), S2a 12/30 (40.0%), S2b 13/30 (43.3%), S3 15/30 (50.0%), S4 14/30 (46.7%). S2b by family: Lighting 8/15 (53%), Placement 5/15 (33%). |
+| **B4** | Verifier + hybrid ablation: B1-B3 for S1 vs S2a vs S2b at equal generator and budget | Same | H1 FAIL, H3 FAIL (see verdicts above); B1 cells pending official evaluation (running). |
+| **B5** | Speed race: B1-B3 and completed rounds for S3 vs S4 at fixed 60 s budget | Same | H2 PASS: S4 4.0 median rounds / 10.13 error vs S3 3.5 rounds / 12.79 error; S3 $0.31 total, S4 $1.11 total. |
+| **B6** | Held-out novel-view check: photometric + depth/silhouette score from a second camera the loop never saw | Rendered from hidden goal scenes | S2b: held-out photometric 0.0121, silhouette IoU 0.982 (the 2D match is 3D-consistent from an unseen camera). |
+| **B7** | Economics and telemetry: USD per solved scene, total tokens, prompt-cache hit %, TTFT round 1 vs round N, tok/s, `response.model` mix, invalid-JSON rate | Fireworks API telemetry and billing | S1: $5.40 total, $0.386/solved, cache 40.7%, invalid JSON 0%. S2b: $0.97 total, $0.074/solved, cache 81.4%, invalid-JSON rounds 26.8%, median 4.0 rounds. S2a: $0.94 total, $0.078/solved. Mean TTFT ~3.9-4.5 s across rounds 0-9 (reasoning-model latency dominates; cache hits do not reduce TTFT). Model mix below. |
+| **B8** | Context: published BlenderGym leaderboard and human baseline (external context, different time and model versions) | CVPR 2025 paper | Cited as external context only (`context_b8` in `summary.json`); never re-run or claimed as apples-to-apples. |
+
+### Results tables (`bench/results/summary.json`, 30 instances)
+
+| System | Verifier / search | Success (B3) | Median B2 ratio | Median final B2 error | Cost (USD) | $/solved | Cache % | Invalid JSON | Median rounds |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **S0** | start scene | 0/30 (0%) | 1.000 | — | — | — | — | — | — |
+| **S1** | BlenderGym AI verifier | 14/30 (46.7%) | 1.000 | — | $5.40 | $0.386 | 40.7% | 0% | — |
+| **S2a** | deterministic, VLM-only | 12/30 (40.0%) | 1.000 | 10.36 | $0.94 | $0.078 | n/a (re-run) | n/a (re-run) | — |
+| **S2b** | deterministic + micro-polish | 13/30 (43.3%) | 1.000 | 13.25 | $0.97 | $0.074 | 81.4% | 26.8% | 4.0 |
+| **S3** | standard model, 60 s race | 15/30 (50.0%) | 0.982 | 12.79 | $0.31 | $0.021 | — | — | 3.5 |
+| **S4** | ultra-fast model, 60 s race | 14/30 (46.7%) | 1.000 | 10.13 | $1.11 | $0.079 | — | — | 4.0 |
+
+**Served-model mix (from `response.model`):** every S2a/S2b generator turn on
+`model: "auto"` was served by `deepseek-v4p1-flash-1214-ultrafast` (S2b: 123
+turns, all ultrafast), so S2 is effectively an **ultra-fast-speed** result. S3
+ran `deepseek-v4p1-flash-1214` (standard) and S4 ran
+`deepseek-v4p1-flash-1214-ultrafast`, which is the clean speed comparison. S1
+(AI verifier on `auto`) mixed models: 2510 ultrafast, 47 `glm-5p3-flash`, 1
+`glm-5p3`, 1 `kimi-k3p1-pro-ultrafast`. All calls used the fixed control
+`reasoning_effort: "low"`, `max_tokens: 4096` (S1 plug-in 8000).
+
+### Disclosures and amendments
+
+**Amendment 1 (2026-12-20, post-run, disclosed): light energy error
+denominator.** The protocol was frozen before evaluation. After the S2a/S2b
+runs, review found a metric bug: energy error was a percentage of each light's
+own goal energy, so a light whose goal is 0 W scored any non-zero final value
+as millions of percent (capped at 1e6). lighting_0011 (goal: one 400 W light,
+five 0 W lights; BlendLoop ended at 400.1 W plus ~34 W spill) read 20,000x
+worse than the all-dark start. **Change:** energy error is now
+`100 * |final - goal| / max(brightest goal-light energy, 1 W)` from the goal
+scene only, used identically for start and final. No re-run: recomputed from
+saved `start.py`/`goal.py`/`best_edits` (`bench/recompute_results.py`); S2a was
+re-run once under the amended metric. Frozen weights, instances, budgets and
+hypotheses are unchanged. Full text in `bench/PROTOCOL.md` (Amendment 1).
+
+| S2b (same runs, same edits) | Old (per-light denominator) | New (goal-scene reference) |
+| :--- | ---: | ---: |
+| Success rate (B3) | 10/30 (33.3%) | 13/30 (43.3%) |
+| Lighting success | 5/15 (33%) | 8/15 (53%) |
+| Lighting median ratio | 1.383 | 0.908 |
+| Placement success / median ratio | 5/15 / 1.000 | 5/15 / 1.000 (unchanged) |
+| Mean improvement ratio | 33310 | 13.1 |
+
+S2a pre-amendment rows (success 11/30, median 1.000, lighting 6/15 median
+1.354, $0.766) lacked saved `best_edits` and were replaced by the amended
+re-run: success 12/30 (40.0%), lighting 6/15, placement 6/15, $0.94.
+
+**Other disclosures:**
+- **Mixed speeds in S2:** every S2a/S2b turn on `auto` was served by the
+  ultra-fast model, so S2 is an ultra-fast-speed result, not standard speed.
+- **Placement ratio 1.000:** 7 Placement instances ended at ratio exactly 1.0.
+  All 7 have `stop_reason = "stall"` with `best_edits = []` after 3 rounds —
+  the loop found no candidate better than the start scene (not an early stop
+  or crash). Placement success was 5/15 for S2b (6/15 for S2a).
+- **lighting_0036 (miss):** ratio 288.8 is a genuine verifier/3D mismatch
+  (the verifier accepted a 2D-matching edit whose hidden 3D light parameters
+  were far from the goal), not a formula artifact.
+- **Honest misses** (worst 5 by improvement ratio, from `summary.json`):
+
+| Instance | Family | Tag | Ratio | Root cause |
+| :--- | :--- | :--- | ---: | :--- |
+| lighting_0036 | lighting | invalid-json | 288.8 | Model returned invalid JSON/DSL in at least one round; verifier accepted a bad 3D match. |
+| lighting_0013 | lighting | perspective-ambiguity | 49.8 | Verifier preferred a 2D-matching edit that increased hidden 3D parameter error. |
+| lighting_0012 | lighting | perspective-ambiguity | 30.4 | Verifier preferred a 2D-matching edit that increased hidden 3D parameter error. |
+| lighting_0032 | lighting | perspective-ambiguity | 2.47 | Verifier preferred a 2D-matching edit that increased hidden 3D parameter error. |
+| lighting_0037 | lighting | invalid-json | 1.68 | Model returned invalid JSON/DSL in at least one round. |
+
+- **Live explorer:** https://rmonsur.github.io/blendloop/ — rebuilt from the
+  30 real instances in `bench/results/` (not the mock dataset); the Photo-to-Scene
+  tab embeds the voxel diorama showcase below.
 
 ### Engineering Measurements (already measured, Blender 5.3.1, 10-core Apple Silicon, 256x256)
 
@@ -227,9 +299,34 @@ picked wrong).
 - Headless end-to-end smoke on a synthetic 2-object placement scene (real
   workers, verifier, loop, micro-polish; fake VLM transport): 3 rounds, V
   1.2576 -> 0.9476, winner moved the Chair to the target x = 0.400 in ~7.5 s
-  total including worker spawn. Live Fireworks numbers are TBD (see limits).
+  total including worker spawn. Live benchmark numbers are in the tables above.
 
 ---
+
+## Showcase: Voxel Diorama (Photo-to-Scene)
+
+A blocky voxel-style diorama (island, house, trees, lamp posts, rocks) built
+from cubes in our own palette, with a hidden goal version that moves/rotates
+five objects and changes the lighting to a sunset mood. BlendLoop matches it
+using only the existing Placement + Lighting edit families, and 3D parameter
+error is measured exactly like BlenderGym because we wrote the goal ourselves.
+Full details, images and reproduction commands: `demo/voxel_diorama/README.md`.
+
+| Metric | Start | Final |
+| :--- | ---: | ---: |
+| Verifier V (lower better) | 0.9773 | 0.9551 |
+| Placement position error (m) | 0.477 | 0.394 |
+| Placement rotation error (deg) | 3.51 | 3.51 (no rotation proposed) |
+| Light colour RGB distance | 0.351 | 0.193 |
+| Light energy relative % | 10.46 | 6.76 |
+| Improvement ratio (final/start) | — | **0.7335 (success)** |
+
+5 rounds in a 60 s budget, served `deepseek-v4p1-flash-1214-ultrafast`, 96.4%
+prompt-cache hit, **$0.096** total; winning edits moved the House and Tree1 and
+warmed `KeyLight`. Honest note: one un-cherry-picked run; two rounds hit the
+8,192-token output cap and were counted in `invalid_json_count`; rotations and
+the other object moves were not found in 60 s. Assets and JSON live in
+`demo/voxel_diorama/out/` and are wired into the explorer's Photo-to-Scene tab.
 
 ## Results Explorer (`site/`)
 
@@ -241,9 +338,9 @@ B1-B8 summary tables with H1-H4 verdicts, an honest misses gallery, a
 Photo-to-Scene showcase tab, and a one-click `blendloop-addon.zip` download
 with 30-second install steps.
 
-- Published URL: **https://rmonsur.github.io/blendloop/** (live; currently
-  renders the mock dataset and switches to `bench/results` automatically on
-  the next push to `main` once real results are committed)
+- Published URL: **https://rmonsur.github.io/blendloop/** (live, built from
+  the 30 real instances in `bench/results/`; the mock dataset is no longer
+  shown)
 - Build locally: `.venv/bin/python site/build_site.py bench/results site/dist`
   (or `site/mock_results` for the mock dataset; add `--addon-zip dist/blendloop-addon.zip`
   or `--no-addon` to control the download). Schema in `site/README.md`.
@@ -270,7 +367,22 @@ with 30-second install steps.
   wrong in 3D. The depth/silhouette term (B2/B6) and hidden 3D parameter error
   (B2) are the guards; misses are published.
 - **Verifier weights** are tuned on a small dev split; results are reported for
-  the frozen weights only.
+  the frozen weights only. The one post-freeze metric change (light energy
+  error denominator, Amendment 1) is disclosed above with old and new numbers.
+- **Budget and speed:** S2a/S2b ran on `model: "auto"`, which routed every
+  turn to the ultra-fast model, so S2 is effectively an ultra-fast result;
+  S3 vs S4 is the controlled speed comparison. H1 and H3 failed and H4 failed
+  at 60 s; the deterministic verifier did not beat the AI judge on this split.
+- **Official B1 scores** (Cycles renders + CLIP via `evaluation.py`) are
+  still running and are left as "pending official evaluation (running)" rather
+  than estimated.
+- **Placement stall cases:** 7 Placement instances ended with ratio 1.000
+  (`stop_reason = "stall"`, `best_edits = []`): the loop found nothing better
+  than the start scene within its 3-round stall window.
+- **Output cap on reasoning models:** with `reasoning_effort: "low"` and
+  `max_tokens: 4096` (8,000 in the S1 plug-in, 8,192 in the voxel demo) the
+  served model still occasionally truncates multi-image rounds; those rounds
+  are counted in `invalid_json_count` (26.8% of S2b rounds) rather than hidden.
 - **Reference handling:** reference images are center-cropped to a square and
   resized to 256x256 before scoring and before being sent to the VLM (JPEG
   data URI, PNG fallback). `ttft_ms` in telemetry is the non-streaming request
