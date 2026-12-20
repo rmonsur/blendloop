@@ -1,7 +1,7 @@
 {
   "results_schema_version": 1,
   "run_id": "blendloop-results",
-  "generated_utc": "2026-12-20T06:51:57Z",
+  "generated_utc": "2026-12-20T07:54:25Z",
   "n_instances": 30,
   "families": {
     "lighting": 15,
@@ -18,8 +18,8 @@
     "S1": {
       "label": "AI Verifier (BlenderGym default)",
       "metrics": {
-        "B1_photometric": null,
-        "B1_clip": null,
+        "B1_photometric": 0.004958,
+        "B1_clip": 0.977846,
         "B1_chamfer": null,
         "B2_median_improvement_ratio": 1.0,
         "B3_success_rate": 0.466667,
