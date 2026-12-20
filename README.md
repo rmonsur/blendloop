@@ -234,6 +234,29 @@ official B1 scores. B1 is the mean over views of official `evaluation.py`
 `selected_*` scores on 512x512 Cycles renders (photometric MSE; `n_clip = 1 -
 CLIP ViT-B/32 cosine similarity`); chamfer is `null` upstream.
 
+### Blend-shape (P1) extension (`bench/blendshape_instances.txt`, 10 instances)
+
+Pre-registered list committed **before** the run: `random.Random(20261219).sample`
+over all 85 parseable blend-shape instances (goal keys are a subset of start
+keys; every assignment is a literal shape-key value). S2b only (S1 was not run
+for blend shapes). Shape-key parameter error is the absolute difference between
+the hidden `goal.py` key-block value and the final state (`bench/param_error.py`
++ `bench/goal_parser.py`); the same amended formula and 60 s budget apply.
+Headline P0 tables above stay on the 30 pre-registered Placement + Lighting
+instances; blend-shape numbers live in `summary.json -> family_breakdown.blend_shapes`.
+
+| Metric (S2b, 10 blend-shape instances) | Value |
+| :--- | ---: |
+| Success (B3, final error < start error) | 6/10 (60.0%) |
+| Median improvement ratio (B2) | 0.882 |
+| Total cost | $0.354 |
+| Official B1 (evaluation.py) | not run for blend shapes |
+
+Per-instance ratios: blend_shapes_0041 0.364, 0045 0.582, 0076 0.608,
+0070 0.759, 0023 0.874, 0021 0.890 (successes); misses: 0077 1.000 (no
+improvement), 0068 1.066, 0027 1.130, 0066 1.143. All 10 runs used
+`deepseek-v4p1-flash-1214-ultrafast` (`auto`), `reasoning_effort: "low"`.
+
 **Served-model mix (from `response.model`):** every S2a/S2b generator turn on
 `model: "auto"` was served by `deepseek-v4p1-flash-1214-ultrafast` (S2b: 123
 turns, all ultrafast), so S2 is effectively an **ultra-fast-speed** result. S3
@@ -308,7 +331,7 @@ re-run: success 12/30 (40.0%), lighting 6/15, placement 6/15, $0.94.
 | lighting_0037 | lighting | invalid-json | 1.68 | Model returned invalid JSON/DSL in at least one round. |
 
 - **Live explorer:** https://rmonsur.github.io/blendloop/ — rebuilt from the
-  30 real instances in `bench/results/` (not the mock dataset); the Photo-to-Scene
+  real instances in `bench/results/` (30 P0 + 10 blend-shape; not the mock dataset); the Photo-to-Scene
   tab embeds the voxel diorama showcase below.
 
 ### Engineering Measurements (already measured, Blender 5.3.1, 10-core Apple Silicon, 256x256)
@@ -342,6 +365,28 @@ Full details, images and reproduction commands: `demo/voxel_diorama/README.md`.
 | Light colour RGB distance | 0.351 | 0.193 |
 | Light energy relative % | 10.46 | 6.76 |
 | Improvement ratio (final/start) | — | **0.7335 (success)** |
+
+### Locked voxel demo (`demo/voxel_diorama/locked/`, 5 pre-registered variants)
+
+The locked pipeline commits the hidden goal variants (`goals/LOCK.json` +
+`variant_01..05.json`, commit `493841c`) **before** any run, renders the
+reference from the locked goal (`render_reference.py`), runs BlendLoop seeing
+only the reference PNG + start scene (`run_loop.py`, 60 s, `reasoning_effort:
+low`), and scores against the hidden goal (`score.py`). All 5 variants were
+run; every result cites the lock commit and failures are reported verbatim
+(`demo/voxel_diorama/locked/out/summary.json`).
+
+| Variant | Ratio (final/start mean position error) | Success | Within 0.5 m | Cost |
+| :--- | ---: | :---: | ---: | ---: |
+| variant_01 | 2.056 | no | 3/7 (start 4/7) | $0.034 |
+| variant_02 | 0.743 | **yes** | 4/7 | $0.049 |
+| variant_03 | 1.064 | no | 3/7 (start 4/7) | $0.044 |
+| variant_04 | 1.069 | no | 4/7 | $0.039 |
+| variant_05 | 1.000 | no | 4/7 | $0.084 |
+
+1/5 success on the locked set (the earlier single unlocked showcase run below
+is kept as the qualitative example). Served model: `deepseek-v4p1-flash-1214-ultrafast`
+on every turn.
 
 5 rounds in a 60 s budget, served `deepseek-v4p1-flash-1214-ultrafast`, 96.4%
 prompt-cache hit, **$0.096** total; winning edits moved the House and Tree1 and
