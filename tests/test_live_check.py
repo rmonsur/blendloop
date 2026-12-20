@@ -49,5 +49,6 @@ def test_aha_images_exist_at_1920x1080():
 def test_readme_has_post_hoc_line():
     text = (REPO / "README.md").read_text(encoding="utf-8")
     assert "Post-hoc (not pre-registered):" in text
-    assert "placement_0011 improved under all 8 systems run on it and lighting_0008 under all 7" in text
+    assert "placement_0011 improved under all 8 systems run on it" in text
+    assert "lighting_0008 under all 7 (S2b-v2 was placement-only)" in text
     assert "0.06 to 0.16 and 0.18 to 0.37" in text
