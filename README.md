@@ -30,6 +30,36 @@ against the reference before it is applied.
 
 ---
 
+## Reproduce it
+
+No API key needed (under a minute):
+
+```bash
+.venv/bin/python scripts/reproduce.py
+```
+
+It verifies the locked voxel goal hashes, re-scores `locked/out/` and
+`locked/out-post-freeze/` and diffs every `result.json`, and re-runs
+`bench/summarize.py` against `bench/results/summary.json`. Expected output:
+
+```text
+[PASS] Voxel goal hashes match LOCK.json  (OK: all goal files match LOCK.json, 0.05s)
+[PASS] Re-score out matches committed result.json  (5/5 variants match, 0.33s)
+[PASS] Re-score out-post-freeze matches committed result.json  (5/5 variants match, 0.33s)
+[PASS] bench/results/summary.json matches a fresh summarize run  (n=40, 6 systems, 0.08s)
+total: PASS 4/4 checks in 0.79s
+```
+
+With a key, rerun one locked voxel variant live into a temp directory (the key
+is read from the environment and never printed):
+
+```bash
+set -a; . ./.env.local; set +a
+.venv/bin/python scripts/reproduce.py --live variant_04
+```
+
+---
+
 ## 30-Second Pitch
 
 > **BlendLoop** is a Blender add-on that matches a 3D scene to a reference
