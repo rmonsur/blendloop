@@ -1,7 +1,7 @@
 {
   "results_schema_version": 1,
   "run_id": "blendloop-results",
-  "generated_utc": "2026-12-20T06:51:29Z",
+  "generated_utc": "2026-12-20T06:51:57Z",
   "n_instances": 30,
   "families": {
     "lighting": 15,
@@ -25,10 +25,15 @@
         "B3_success_rate": 0.466667,
         "B7_usd_total": 5.402973,
         "B7_usd_per_solved_scene": 0.385927,
-        "B7_cache_hit_pct": null,
-        "B7_invalid_json_rate": null,
+        "B7_cache_hit_pct": 40.703,
+        "B7_invalid_json_rate": 0.0,
         "B7_rounds_median": null,
-        "B7_model_mix": {}
+        "B7_model_mix": {
+          "deepseek-v4p1-flash-1214-ultrafast": 2510,
+          "glm-5p3": 1,
+          "glm-5p3-flash": 47,
+          "kimi-k3p1-pro-ultrafast": 1
+        }
       }
     },
     "S2a": {
@@ -56,12 +61,16 @@
         "B1_chamfer": null,
         "B2_median_improvement_ratio": 1.0,
         "B3_success_rate": 0.433333,
+        "B6_heldout_photometric": 0.012091,
+        "B6_silhouette_iou": 0.981712,
         "B7_usd_total": 0.966387,
         "B7_usd_per_solved_scene": 0.074337,
-        "B7_cache_hit_pct": null,
-        "B7_invalid_json_rate": null,
-        "B7_rounds_median": null,
-        "B7_model_mix": {},
+        "B7_cache_hit_pct": 81.397,
+        "B7_invalid_json_rate": 0.268293,
+        "B7_rounds_median": 4.0,
+        "B7_model_mix": {
+          "deepseek-v4p1-flash-1214-ultrafast": 123
+        },
         "B2_median_final_param_error": 13.250663
       }
     },

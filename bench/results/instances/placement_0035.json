@@ -261,7 +261,16 @@
       "metric_formula": "amendment-1",
       "source": "s1_official",
       "selected_script": "BlenderGym-Open/system/outputs/outputs_12-20-02-56-36/placement35/instance0/tune_leap_d3_b4/scripts/0_6b26ef9d1dfd5e178127d106.py",
-      "proposals": 9
+      "proposals": 9,
+      "telemetry": {
+        "rounds_total": 76,
+        "prompt_tokens": 74310,
+        "cached_tokens": 36438,
+        "invalid_rounds": 0,
+        "model_mix": {
+          "deepseek-v4p1-flash-1214-ultrafast": 76
+        }
+      }
     }
   },
   "race": {

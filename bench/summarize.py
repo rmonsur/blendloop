@@ -72,6 +72,10 @@ def _system_rows(record: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
     for system, row in (record.get("per_system") or {}).items():
         entry = dict(row)
         entry.setdefault("b1", {})
+        if system == headline and headline in rows:
+            merged = dict(entry)
+            merged.update({k: v for k, v in rows[headline].items() if v is not None})
+            entry = merged
         rows[system] = entry
     return rows
 
@@ -128,15 +132,25 @@ def _metrics_for_system(
                 heldout_ious.append(float(b6["silhouette_iou"]))
         if row.get("rounds") is not None:
             rounds_median_values.append(float(row["rounds"]))
-        for round_record in row.get("rounds_detail") or []:
-            rounds_total += 1
-            if int(round_record.get("invalid_json_count") or 0) > 0:
-                invalid_rounds += 1
-            prompt_tokens += int(round_record.get("prompt_tokens") or 0)
-            cached_tokens += int(round_record.get("cached_tokens") or 0)
-            served = round_record.get("served_model")
-            if served:
-                model_mix[served] = model_mix.get(served, 0) + 1
+        rounds_detail = row.get("rounds_detail") or []
+        telemetry = row.get("telemetry") or {}
+        if rounds_detail:
+            for round_record in rounds_detail:
+                rounds_total += 1
+                if int(round_record.get("invalid_json_count") or 0) > 0:
+                    invalid_rounds += 1
+                prompt_tokens += int(round_record.get("prompt_tokens") or 0)
+                cached_tokens += int(round_record.get("cached_tokens") or 0)
+                served = round_record.get("served_model")
+                if served:
+                    model_mix[served] = model_mix.get(served, 0) + 1
+        elif telemetry:
+            rounds_total += int(telemetry.get("rounds_total") or 0)
+            invalid_rounds += int(telemetry.get("invalid_rounds") or 0)
+            prompt_tokens += int(telemetry.get("prompt_tokens") or 0)
+            cached_tokens += int(telemetry.get("cached_tokens") or 0)
+            for served, count in (telemetry.get("model_mix") or {}).items():
+                model_mix[served] = model_mix.get(served, 0) + int(count)
         race = record.get("race") or {}
         if system in race and isinstance(race[system], dict):
             race_rounds.append(float(race[system].get("rounds") or 0))

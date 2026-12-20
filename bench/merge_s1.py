@@ -39,6 +39,9 @@ S1_OUTPUT_DIR_NAME = "outputs_s1"
 S1_METADATA_FILENAME = "s1_official_metadata.json"
 S1_FORMULA_TAG = "amendment-1"
 COST_PATTERN = re.compile(r"'cost':\s*([0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)")
+MODEL_PATTERN = re.compile(r"Fireworks served model=(\S+)")
+PROMPT_TOKENS_PATTERN = re.compile(r"'prompt_tokens':\s*(\d+)")
+CACHED_TOKENS_PATTERN = re.compile(r"'cached_tokens':\s*(\d+)")
 HEADER_KEYS = ("output_dir_name", "generator_type", "verifier_type", "tree_dims")
 
 
@@ -106,6 +109,28 @@ def _sum_log_cost(log_path: Path) -> Optional[float]:
     return round(sum(costs), 6) if costs else None
 
 
+def _s1_log_telemetry(log_path: Optional[Path]) -> Optional[Dict[str, Any]]:
+    if log_path is None:
+        return None
+    try:
+        text = log_path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    models = MODEL_PATTERN.findall(text)
+    if not models:
+        return None
+    model_mix: Dict[str, int] = {}
+    for model in models:
+        model_mix[model] = model_mix.get(model, 0) + 1
+    return {
+        "rounds_total": len(models),
+        "prompt_tokens": sum(int(v) for v in PROMPT_TOKENS_PATTERN.findall(text)),
+        "cached_tokens": sum(int(v) for v in CACHED_TOKENS_PATTERN.findall(text)),
+        "invalid_rounds": 0,
+        "model_mix": model_mix,
+    }
+
+
 def _selected_script(clone: Path, info: Dict[str, Any]) -> Optional[Path]:
     selected = info.get("selected_edit_path")
     if not selected:
@@ -153,6 +178,7 @@ def s1_metrics_for_instance(
         "source": "s1_official",
         "selected_script": str(script_path) if script_path is not None else None,
         "proposals": len(info.get("proposal_edits_paths") or []),
+        "telemetry": _s1_log_telemetry(log_path),
     }
 
 

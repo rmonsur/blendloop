@@ -227,6 +227,28 @@ def build_instance_record(
     return record
 
 
+def _round_telemetry(rounds: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+    prompt_tokens = 0
+    cached_tokens = 0
+    invalid_rounds = 0
+    model_mix: Dict[str, int] = {}
+    for round_record in rounds or []:
+        prompt_tokens += int(round_record.get("prompt_tokens") or 0)
+        cached_tokens += int(round_record.get("cached_tokens") or 0)
+        if int(round_record.get("invalid_json_count") or 0) > 0:
+            invalid_rounds += 1
+        served = round_record.get("served_model")
+        if served:
+            model_mix[served] = model_mix.get(served, 0) + 1
+    return {
+        "rounds_total": len(rounds or []),
+        "prompt_tokens": prompt_tokens,
+        "cached_tokens": cached_tokens,
+        "invalid_rounds": invalid_rounds,
+        "model_mix": model_mix,
+    }
+
+
 def _ablation_row(record: Dict[str, Any]) -> Dict[str, Any]:
     b1 = record.get("b1") or {}
     return {
@@ -237,6 +259,9 @@ def _ablation_row(record: Dict[str, Any]) -> Dict[str, Any]:
         "est_usd_total": (record.get("final") or {}).get("est_usd_total"),
         "final_param_error": ((record.get("param_errors") or {}).get("final") or {}).get("total"),
         "best_edits": list(record.get("best_edits") or []),
+        "rounds": (record.get("final") or {}).get("rounds_completed"),
+        "b6_heldout": record.get("b6_heldout"),
+        "telemetry": _round_telemetry(record.get("rounds") or []),
     }
 
 
