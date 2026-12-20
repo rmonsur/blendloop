@@ -85,7 +85,6 @@ def _save_resized_png(source: Path, target: Path) -> bool:
     png_io.write_png_rgb(str(target), small)
     return True
 
-
 def _load_scene(instance_dir: Path) -> str:
     """Open the base .blend, execute start.py, return its source text."""
     import bpy
