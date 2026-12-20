@@ -2,24 +2,47 @@
 
 **Nexus for Blender, judged by BlenderGym.** A Blender 5.3 add-on that matches a
 scene to a reference image with open-weight vision models on Fireworks Nexus
-and a deterministic pixel + residual-heatmap verifier that proves every edit
-before it is applied.
+and a deterministic pixel + residual-heatmap verifier that checks every edit
+against the reference before it is applied.
+
+## For judges
+
+- **Use of Nexus:** every proposal and verifier turn goes through Fireworks
+  Nexus (`model: "auto"`, zero closed-provider headers); `response.model` is
+  logged on every turn and the served-model mix is disclosed — see the
+  [results tables](#results-tables-benchresultssummaryjson-30-instances) and
+  `bench/results/summary.json`.
+- **Originality:** a deterministic pixel + residual-heatmap verifier (zero AI,
+  pure numpy) decides every edit, so the model never grades its own work — see
+  [What BlendLoop Is](#what-blendloop-is) and `addon/blendloop/verifier.py`.
+- **Ambition:** a pre-registered BlenderGym benchmark (30 tasks), locked voxel
+  goals, published misses and a post-freeze loop re-run — see
+  [Benchmark Design](#benchmark-design-blendergym-pre-registered) and
+  `bench/PROTOCOL.md`.
+- **Works end to end:** installable Blender 5.3 add-on, headless benchmark
+  runner, locked voxel demo and live explorer —
+  [Install](#install-30-seconds-blender-531),
+  [Reproduce it](#reproduce-it), https://rmonsur.github.io/blendloop/.
+- **Built during the hackathon:** first commit
+  [`a7e5b33`](https://github.com/rmonsur/blendloop/commit/a7e5b33) on Dec 19,
+  2026 at 20:50 Dhaka time. Claude Code was the coding assistant, outside
+  Nexus; every BlendLoop model call goes through Fireworks Nexus.
 
 ---
 
 ## 30-Second Pitch
 
-> **BlendLoop** is a Blender add-on that matches any 3D scene to a reference
-> image in seconds, giving indie game devs and filmmakers studio-grade lighting
-> and placement without hours of manual tweaking. Unlike `blender-mcp`, which
-> blindly runs chat prompts, BlendLoop pairs open-weight vision models on
-> Fireworks Nexus with a deterministic pixel-and-heatmap verifier that proves
-> every edit first. Turn-by-turn routing on Fireworks lets us run dozens of
-> generate-and-check rounds in under a minute for pennies per scene. I make
-> AI-generated games and films on a small budget, and I built this so 3D AI
-> stops guessing blindly. This week we shipped the live add-on and benchmarked
-> it against Stanford's CVPR 2025 BlenderGym answer key — every win and miss
-> published.
+> **BlendLoop** is a Blender add-on that matches a 3D scene to a reference
+> image in about a minute, giving indie game devs and filmmakers better
+> placement and lighting without hours of manual tweaking. Unlike
+> `blender-mcp`, which blindly runs chat prompts, BlendLoop pairs open-weight
+> vision models on Fireworks Nexus with a deterministic pixel-and-heatmap
+> verifier that checks every edit against the reference before applying it.
+> Turn-by-turn routing on Fireworks lets us run about 16 checked candidates in
+> a minute for pennies per scene. I make AI-generated games and films on a
+> small budget, and I built this so 3D AI stops guessing blindly. This week we
+> shipped the live add-on and benchmarked it against the CVPR 2025 BlenderGym
+> answer key — every win and miss published.
 
 ---
 
@@ -99,7 +122,8 @@ JSON + top-3 history) is appended. `K = 4` candidates are validated, rendered
 in parallel, verified, merged into a beam of width 2; a new leader gets 12
 evaluations of coordinate + Nelder-Mead micro-polish (position 0.08 -> 0.015 m,
 rotation 8 -> 1.5 deg, energy 15% -> 3%). The loop stops on wall-clock budget,
-or after 3 consecutive rounds with < 0.5% improvement.
+or after 3 consecutive rounds with < 0.01% improvement (0.5% in the pre-freeze
+S2a/S2b/S3/S4 runs).
 
 **Signed spatial residual heatmap:** per-pixel `delta = reference - candidate`.
 Red = reference brighter (candidate too dark / missing geometry), blue =
