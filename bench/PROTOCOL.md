@@ -264,3 +264,37 @@ instances and goals).**
 the original loop and are kept untouched. The locked voxel demo is re-run under
 S2b-v2 into `demo/voxel_diorama/locked/out-post-freeze/` beside the original
 `out/`. The bench runner accepts `--system S2b-v2` for future placement runs.
+
+## Amendment 3 (2026-12-20, post-freeze, committed before any S3-v2/S4-v2 run): fast lane
+
+**Context.** The 60 s race logs show Ultra-fast (S4) finishing at median 35.4 s
+with 4.0 rounds vs standard (S3) at 62.8 s with 3.5 rounds, then stopping on
+stall with about 25 s of budget unused. Model time dominates each round
+(median call ~3.9 s vs render ~0.65 s), and 26.8% of S2b rounds ended in
+invalid JSON (one voxel round spent 8.4 s generating 16,384 tokens).
+
+**New systems (post-freeze, same 30 pre-registered P0 instances, 60 s budget,
+`reasoning_effort: "low"`, verifier weights, beam width 2, K=4, micro-polish).**
+- `S3-v2`: model `deepseek-v4p1-flash-1214`, `fast_lane=True`.
+- `S4-v2`: model `deepseek-v4p1-flash-1214-ultrafast`, `fast_lane=True`.
+
+**Hypothesis H5 (post-freeze).** S4-v2 completes more rounds than S3-v2 in
+60 s and reaches lower median final B2 parameter error. Reported as a separate
+post-freeze race check; H1-H4 and the S0-S4 tables are unchanged.
+
+**Changes, behind the `fast_lane` flag (S2b/S2b-v2/S3/S4 paths unchanged when
+off):**
+1. Request structured JSON output (`response_format` with the candidate JSON
+   schema); if the API rejects it for the served model, fall back to the
+   current parser and log `structured_output` per round.
+2. Cap `max_tokens` at the measured p95 completion size of valid rounds plus
+   50%: p95 = 5929.25 completion tokens over the 126 valid S2b rounds (of 159)
+   in `bench/results/instances/*.json` before this amendment -> cap **8894**.
+3. Issue K=4 single-candidate requests concurrently instead of one K=4
+   request; validate and render each candidate as soon as it returns.
+4. In race mode, do not stop on stall before the 60 s budget is spent.
+
+**Storage and reporting.** Results are stored under `per_system["S3-v2"]` and
+`per_system["S4-v2"]` (race block under `race["S3-v2"]` / `race["S4-v2"]`);
+existing S2b, S2b-v2, S3 and S4 rows are untouched. Reported: rounds per run,
+median final param error, invalid-JSON rate, cost, wall time, misses included.
