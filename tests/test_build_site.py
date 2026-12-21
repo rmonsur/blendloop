@@ -199,10 +199,10 @@ def test_every_results_page_explains_itself_plainly(pages):
     for page_name, html in pages.items():
         if page_name == "play/index.html":
             assert "What you are looking at" in html, page_name
-            assert "Why this is impressive" in html, page_name
+            assert "Why this matters" in html, page_name
         else:
             assert "What you are looking at" in html, page_name
-            assert "Why this is impressive" in html, page_name
+            assert "Why this matters" in html, page_name
 
 
 def test_every_instance_appears_in_wipe_and_explorer_pages(pages, mock_instances):

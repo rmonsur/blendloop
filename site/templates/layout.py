@@ -57,7 +57,7 @@ def explain_box(what, why):
       <p>{what}</p>
     </div>
     <div class="explain-col">
-      <h2>Why this is impressive</h2>
+      <h2>Why this matters</h2>
       <p>{why}</p>
     </div>
   </section>"""

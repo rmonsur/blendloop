@@ -440,4 +440,28 @@ Key entry points: `addon/blendloop/runner.py` (`prepare_run`, `execute_run`, `ru
 
 - **BlenderGym:** Gu, Huang, Je, Yang, and Guibas (Stanford University), *BlenderGym: Benchmarking Foundational Model Systems for Graphics Editing*, CVPR 2025 Highlight, arXiv:2504.01786. We credit the authors and use their harness, evaluator, and answer key only through `bench/setup_blendergym.sh`. No BlenderGym code is vendored, and the dataset is not re-hosted.
 - **Blender** is a trademark of the Blender Foundation. This project is an independent add-on.
-- **License:** this repository contains only BlendLoop's own code and documentation. A `LICENSE` file for BlendLoop will be added before submission. Third-party components remain under their own terms and are not redistributed here.
+- **License:** MIT. The full text is in `LICENSE` and below. Third-party components remain under their own terms and are not redistributed here.
+
+## License
+
+MIT License
+
+Copyright (c) 2026 Reshad Monsur
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
